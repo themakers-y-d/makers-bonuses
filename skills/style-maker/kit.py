@@ -14,13 +14,14 @@ Commands
   sheet <video>                  12 frames with a percent ruler
   frames <video> <t> [<t> ...]   full frames at given seconds, with ruler and face box
   face <video> [--manual x0 y0 x1 y1]   find the face box, write face.json
-  band <video> [--mode full|split|window] [--captions-top P] [--headline P0 P1]   the safe band, band.json
+  band <video> [--mode full|split|window] [--captions-top P] [--headline P0 P1]   the safe bands (under the chin, above the head), band.json
   palette <image>                5 colors from a logo, with roles and contrast
   transcribe <video> [--model ivrit|medium|small]      word timings, write words.json/words.txt
   strip <video> <from> <to> <y0%> <y1%> [--step 0.1]   caption strip to verify word timings
   scaffold <video>               write a starting scenes.py into the job folder
   sfx                            synthesize the sound library into the studio
   mix <video> <cues.json>        place sounds, add the bed, set loudness, write mix.wav
+  story <video> [--presence overlay|iris|split|window]   hook, empty stretches, speaker time, closing, sourced words
   render <video> --check t [t ...]   stills of the composite, with rule checks
   render <video> [--audio mix.wav] [--out file.mp4]  the full render (long, run in background)
   verify <video.mp4> [--at t ...]    check the delivered file and pull frames from it
@@ -886,16 +887,28 @@ def cmd_band(a):
         bottom = min(bottom, cap_top - 40)
     h = max(0, bottom - top)
     pct = h / H * 100
+    # the band above the head: a face finder box runs from the brow to the chin, so the hair and the wall
+    # above it are free. From the Instagram top margin (or under a burned headline) to the forbidden zone.
+    t_top = 270
+    if head and head[0] < face["forbid"][1]:
+        t_top = max(t_top, head[1] + 40)
+    t_bot = face["forbid"][1] - 20
+    top_h = max(0, t_bot - t_top)
+    top_pct = top_h / H * 100
     if pct >= 18:
         rule = "normal: elements up to 22% of H inside the band"
-    elif pct >= 10:
-        rule = "narrow: one element at a time, no taller than the band; big ideas go to full-screen moments (or side margins if the style never hides the speaker)"
+    elif pct >= 10 or top_pct >= 8:
+        rule = ("narrow: the speaker stays on screen. One element at a time, no taller than its band, in the band "
+                "under the chin (band) or above the head (top_band), whichever fits the idea. At most one full-screen "
+                "moment, for the key line only")
     else:
-        rule = "none: nothing on camera under the face; visuals only in full-screen moments or side margins"
+        rule = "none: nothing on camera under the face or above the head; visuals in side margins, or in at most two full-screen moments"
     side = {}
     for k, (x0, x1) in {"left": (int(0.04 * W), int(face["forbid"][0]) - 20), "right": (int(face["forbid"][2]) + 20, W - 120)}.items():
         side[k] = [x0, x1] if x1 - x0 >= 0.18 * W else "too narrow"
-    data = {"mode": "full", "band": [round(top), round(bottom)], "band_pct": round(pct, 1), "rule": rule, "side_margins_x": side,
+    data = {"mode": "full", "band": [round(top), round(bottom)], "band_pct": round(pct, 1),
+            "top_band": [round(t_top), round(t_bot)] if top_h > 0 else None, "top_band_pct": round(top_pct, 1),
+            "rule": rule, "side_margins_x": side,
             "captions_top": round(cap_top) if cap_top else None, "headline": [round(v) for v in head] if head else None,
             "instagram_safe": {"top": 108, "bottom": H - 320, "right": W - 120}}
     save_json(jd / "band.json", data)
@@ -1730,6 +1743,159 @@ def cmd_wait(a):
     say("STILL RUNNING (run the same wait command again)")
 
 
+# ----------------------------------------------------------------------------- commands: the story check
+
+STORY_THRESHOLDS = {
+    "step": 0.2,          # seconds between sampled moments
+    "min_px": 4000,       # overlay pixels (outside the caption rows) that count as "a visual is on screen"
+    "hook_by": 1.0,       # the first visual lands within this many seconds of the first spoken word
+    "max_gap": 3.0,       # longest stretch of talk with nothing on screen but the face and captions
+    "presence": {"overlay": 85, "iris": 60, "split": 0, "window": 0},   # % of the talk the speaker is on screen
+    "max_full": {"overlay": 1, "iris": 2, "split": 9, "window": 9},     # full-screen moments while talking
+    "max_full_len": 1.5,  # a full-screen card this short is not counted against presence
+}
+HEB_PREFIX = "והבכלמש"
+
+
+def _norm_word(w):
+    w = unicodedata.normalize("NFKD", w)
+    w = "".join(ch for ch in w if not unicodedata.combining(ch))
+    return re.sub(r"[^\w%]", "", w.lower().replace("״", "").replace("׳", "").replace('"', "").replace("'", ""))
+
+
+def _sourced(w, pool):
+    if not w or len(w) <= 1 or w in pool:
+        return True
+    if w[0] in HEB_PREFIX and w[1:] in pool:
+        return True
+    return any(p[0] in HEB_PREFIX and p[1:] == w for p in pool if len(p) > 2)
+
+
+def cmd_story(a):
+    """Measure the story before any render: hook, empty stretches, how much the speaker is on screen,
+    full-screen moments, the closing, and every word written on screen against what was said or answered."""
+    import ast
+    import numpy as np
+    T = STORY_THRESHOLDS
+    video = Path(a[0])
+    jd = job_dir(video)
+    i = a.index("--presence") if "--presence" in a else -1
+    presence = a[i + 1] if 0 <= i < len(a) - 1 else "overlay"
+    if presence not in T["presence"]:
+        die("--presence is overlay, iris, split or window (axis 1 of the style)")
+    scenes = load_scenes(video)
+    wj = load_json(jd / "words.json")
+    if not wj or not wj.get("words"):
+        die("no words.json, run transcribe first")
+    words = wj["words"]
+    band = load_json(jd / "band.json", {}) or {}
+    cap = band.get("captions_top") or band.get("captions_y")
+    rows = (int(cap) - 10, int(cap + 0.11 * H)) if cap else None
+    first_s, last_e = words[0]["s"], words[-1]["e"]
+    end = getattr(scenes, "END", None)
+    end = float(end) if end else float(probe(video)["duration"])
+    samples = []
+    n = int(end / T["step"] + 1e-6)
+    for i in range(n + 1):
+        t = i * T["step"]
+        L = scenes.layout(t)
+        mode = L.get("mode", "full")
+        if mode == "iris":
+            seen = L.get("r", 0) >= 300 and L.get("alpha", 1) > 0.5
+        else:
+            seen = mode in ("full", "split", "window")
+        c = Canvas()
+        scenes.draw(t, c)
+        ov = c.result()
+        px = 0
+        if ov is not None:
+            al = ov[..., 3] > 25
+            if rows:
+                al[max(0, rows[0]):min(H, rows[1])] = False
+            px = int(al.sum())
+        samples.append((round(t, 2), seen, px >= T["min_px"]))
+    problems = []
+    hook = next((t for t, _, v in samples if v), None)
+    hook_dl = round(first_s + T["hook_by"], 2)
+    ok = hook is not None and hook <= hook_dl
+    say(f"STORY hook: first visual at {hook if hook is not None else 'never'}s (first word at {first_s:.2f}s, needs {hook_dl}s or earlier)  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("hook")
+    talk = [x for x in samples if first_s <= x[0] <= last_e]
+    gap, worst, run0 = 0.0, (0, 0), None
+    for t, _, v in talk:
+        if not v and run0 is None:
+            run0 = t
+        if v and run0 is not None:
+            if t - run0 > gap:
+                gap, worst = t - run0, (run0, t)
+            run0 = None
+    if run0 is not None and last_e - run0 > gap:
+        gap, worst = last_e - run0, (run0, last_e)
+    ok = gap <= T["max_gap"]
+    say(f"STORY longest stretch of talk with no visual: {gap:.1f}s ({worst[0]:.1f} to {worst[1]:.1f}), allowed {T['max_gap']}s  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("gap")
+    fulls, r0 = [], None
+    for t, s_, _ in talk + [(last_e + 1, True, False)]:
+        if not s_ and r0 is None:
+            r0 = t
+        if s_ and r0 is not None:
+            fulls.append((r0, min(t, last_e)))
+            r0 = None
+    allowed = T["max_full"][presence]
+    if presence == "overlay" and str(band.get("rule", "")).startswith("none"):
+        allowed = 2  # no free band on camera: the band rule allows up to two full-screen moments
+    # the allowed full-screen moments of up to max_full_len seconds do not count against presence,
+    # so one card on the key line does not fail a short video
+    short = sorted((y - x, x, y) for x, y in fulls if y - x <= T["max_full_len"] + T["step"] + 1e-6)[:allowed]
+    exempt = [(x, y) for _, x, y in short]
+    counted = [x for x in talk if not any(a_ <= x[0] < b_ for a_, b_ in exempt)]
+    seen_pct = 100 * sum(1 for _, s_, _ in counted if s_) / max(1, len(counted))
+    need = T["presence"][presence]
+    ok = seen_pct >= need
+    say(f"STORY speaker on screen {seen_pct:.0f}% of the talk, not counting up to {allowed} full-screen card(s) of "
+        f"{T['max_full_len']}s or less ({presence} style needs {need}%)  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("presence")
+    ok = len(fulls) <= allowed
+    say(f"STORY full-screen moments while talking: {len(fulls)} " + " ".join(f"({x:.1f}-{y:.1f})" for x, y in fulls)
+        + f", {presence} style allows {allowed}  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("full-screen")
+    closing = any(v for t, _, v in samples if t > last_e)
+    want = "--no-closing" not in a
+    ok = closing or not want
+    say(f"STORY closing visual after the last word ({last_e:.2f}s): {'yes' if closing else 'no'}  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("closing")
+    # every literal string written with c.text must come from the transcript or the owner's answers
+    pool = {_norm_word(w["w"]) for w in words}
+    ans = jd / "answers.md"
+    if ans.exists():
+        pool |= {_norm_word(x) for x in re.split(r"\s+", ans.read_text(encoding="utf-8-sig"))}
+    else:
+        say("STORY NOTE no answers.md in the job folder, words are checked against the transcript only")
+    tree = ast.parse((jd / "scenes.py").read_text(encoding="utf-8-sig"))
+    bad = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "text":
+            for arg in node.args[:3]:
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                    for w in arg.value.split():
+                        if not _sourced(_norm_word(w), pool):
+                            bad.append((node.lineno, w))
+    if bad:
+        problems.append("words")
+        say("STORY PROBLEM words on screen that were not said and not in the answers: "
+            + ", ".join(f'line {n} "{w}"' for n, w in bad[:20]))
+    else:
+        say("STORY words on screen: all from the video or the answers  OK")
+    say("STORY OK" if not problems else f"STORY NOT READY: {', '.join(problems)}")
+    if problems:
+        sys.exit(4)
+
+
 def cmd_open(a):
     p = str(Path(a[0]).resolve())
     if sys.platform.startswith("win"):
@@ -1745,7 +1911,7 @@ COMMANDS = {
     "doctor": cmd_doctor, "font": cmd_font, "model": cmd_model, "info": cmd_info, "sheet": cmd_sheet,
     "frames": cmd_frames, "face": cmd_face, "band": cmd_band, "palette": cmd_palette, "transcribe": cmd_transcribe,
     "strip": cmd_strip, "scaffold": cmd_scaffold, "render": cmd_render, "sfx": cmd_sfx, "mix": cmd_mix,
-    "verify": cmd_verify, "remux": cmd_remux, "wait": cmd_wait, "open": cmd_open,
+    "verify": cmd_verify, "remux": cmd_remux, "wait": cmd_wait, "open": cmd_open, "story": cmd_story,
 }
 
 if __name__ == "__main__":
