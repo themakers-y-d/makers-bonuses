@@ -14,14 +14,16 @@ Commands
   sheet <video>                  12 frames with a percent ruler
   frames <video> <t> [<t> ...]   full frames at given seconds, with ruler and face box
   face <video> [--manual x0 y0 x1 y1]   find the face box, write face.json
-  band <video> [--mode full|split|window] [--captions-top P] [--headline P0 P1]   the safe bands (under the chin, above the head), band.json
+  band <video> [--mode full|split|window] [--captions-top P] [--headline P0 P1]   the free band between chin and captions, band.json
   palette <image>                5 colors from a logo, with roles and contrast
   transcribe <video> [--model ivrit|medium|small]      word timings, write words.json/words.txt
   strip <video> <from> <to> <y0%> <y1%> [--step 0.1]   caption strip to verify word timings
   scaffold <video>               write a starting scenes.py into the job folder
   sfx                            synthesize the sound library into the studio
   mix <video> <cues.json>        place sounds, add the bed, set loudness, write mix.wav
-  story <video> [--presence overlay|iris|split|window]   hook, empty stretches, speaker time, closing, sourced words
+  story <video> [--presence overlay|iris|split|window] [--end-ok]   hook, empty stretches, speaker time, labels
+                                 that only repeat the caption, text held under 1.2s, a mid-sentence ending, closing, sourced words
+  cut <video> <second>           cut the end at the last whole sentence (sound fades), job files carried over
   render <video> --check t [t ...]   stills of the composite, with rule checks
   render <video> [--audio mix.wav] [--out file.mp4]  the full render (long, run in background)
   verify <video.mp4> [--at t ...]    check the delivered file and pull frames from it
@@ -209,6 +211,52 @@ def rand(seed, i=0):
     """Deterministic pseudo random in [0, 1) from two integers."""
     v = math.sin(seed * 12.9898 + i * 78.233) * 43758.5453
     return v - math.floor(v)
+
+
+def on_twos(t, fps=12):
+    """Time held in steps of 1/fps (12 = animation on twos): pass it to the material layers, not to the video."""
+    return math.floor(t * fps + 1e-9) / fps
+
+
+def torn(x0, y0, x1, y1, t, seed=1, jitter=6, step=28):
+    """The outline of a torn piece of paper (or any material) as a polygon for c.poly.
+    The edge shakes once per 1/12 s, the same at the same t."""
+    k = int(math.floor(t * 12 + 1e-9))
+    pts = []
+    sides = [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]
+    for si, (a, b) in enumerate(sides):
+        n = max(2, int(math.dist(a, b) / step))
+        for i in range(n):
+            f = i / n
+            j = (rand(seed * 31 + k, si * 997 + i) - 0.5) * 2 * jitter
+            nx, ny = (b[1] - a[1]), -(b[0] - a[0])
+            L = math.hypot(nx, ny) or 1
+            pts.append((a[0] + (b[0] - a[0]) * f + j * nx / L, a[1] + (b[1] - a[1]) * f + j * ny / L))
+    return pts
+
+
+def _resample(points, n):
+    if len(points) < 2:
+        return [tuple(points[0])] * n if points else [(0.0, 0.0)] * n
+    lens = [math.dist(points[i], points[i + 1]) for i in range(len(points) - 1)]
+    total = sum(lens) or 1.0
+    out, i, acc = [], 0, 0.0
+    for k in range(n):
+        want = total * k / (n - 1)
+        while i < len(lens) - 1 and acc + lens[i] < want:
+            acc += lens[i]
+            i += 1
+        f = 0.0 if lens[i] == 0 else min(1.0, max(0.0, (want - acc) / lens[i]))
+        a, b = points[i], points[i + 1]
+        out.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
+    return out
+
+
+def morph(a, b, p, n=64):
+    """One shape becoming the next: two point lists (any lengths) at p 0..1. Use with c.line or c.poly."""
+    p, n = clamp01(p), max(2, int(n))
+    A, B = _resample(list(a), n), _resample(list(b), n)
+    return [(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p) for (x0, y0), (x1, y1) in zip(A, B)]
 
 
 def hexrgb(h):
@@ -443,6 +491,19 @@ class Canvas:
         d.ellipse((cx * S - r * S - X0, cy * S - r * S - Y0, cx * S + r * S - X0, cy * S + r * S - Y0),
                   fill=self._c(fill) if fill else None, outline=self._c(outline) if outline else None,
                   width=int(width * S))
+        self._put(tile, X0, Y0, alpha)
+
+    def poly(self, points, fill=None, outline=None, width=0, alpha=1.0):
+        """A filled polygon (a torn piece of paper, a shape from morph)."""
+        if len(points) < 3:
+            return
+        S = self.S
+        xs, ys = [q[0] for q in points], [q[1] for q in points]
+        tile, d, X0, Y0 = self._tile(min(xs) - width, min(ys) - width, max(xs) + width, max(ys) + width)
+        if outline and width <= 0:
+            width = 3  # an outline with no width would not be drawn at all
+        d.polygon([(x * S - X0, y * S - Y0) for x, y in points], fill=self._c(fill) if fill else None,
+                  outline=self._c(outline) if outline else None, width=max(0, int(width * S)))
         self._put(tile, X0, Y0, alpha)
 
     def line(self, points, color, width=3, progress=1.0, alpha=1.0):
@@ -865,7 +926,7 @@ def cmd_band(a):
             band, cap_y = [900, H - 320], 830
         data = {"mode": mode, "band": band, "band_pct": round((band[1] - band[0]) / H * 100, 1),
                 "rule": "panel: the whole panel is free for the animation; captions sit at captions_y",
-                "captions_y": cap_y, "instagram_safe": {"top": 108, "bottom": H - 320, "right": W - 120}}
+                "captions_y": cap_y, "instagram_safe": {"x": [110, 930], "y": [270, 1600]}}
         save_json(jd / "band.json", data)
         say(json.dumps(data, ensure_ascii=False))
         return
@@ -887,30 +948,22 @@ def cmd_band(a):
         bottom = min(bottom, cap_top - 40)
     h = max(0, bottom - top)
     pct = h / H * 100
-    # the band above the head: a face finder box runs from the brow to the chin, so the hair and the wall
-    # above it are free. From the Instagram top margin (or under a burned headline) to the forbidden zone.
-    t_top = 270
-    if head and head[0] < face["forbid"][1]:
-        t_top = max(t_top, head[1] + 40)
-    t_bot = face["forbid"][1] - 20
-    top_h = max(0, t_bot - t_top)
-    top_pct = top_h / H * 100
+    # never above the head: on a phone that is where the name row and the top crop sit
     if pct >= 18:
         rule = "normal: elements up to 22% of H inside the band"
-    elif pct >= 10 or top_pct >= 8:
-        rule = ("narrow: the speaker stays on screen. One element at a time, no taller than its band, in the band "
-                "under the chin (band) or above the head (top_band), whichever fits the idea. At most one full-screen "
-                "moment, for the key line only")
+    elif pct >= 10:
+        rule = ("narrow: the speaker stays on screen. One element at a time, no taller than the band, between the chin "
+                "and the captions. At most one full-screen moment, for the key line only")
     else:
-        rule = "none: nothing on camera under the face or above the head; visuals in side margins, or in at most two full-screen moments"
+        rule = ("none: small elements (up to about 110 px tall) wherever there is room between the forbidden zone and "
+                "the captions, never above the head or in the margins, and up to two full-screen moments for the big ideas")
     side = {}
     for k, (x0, x1) in {"left": (int(0.04 * W), int(face["forbid"][0]) - 20), "right": (int(face["forbid"][2]) + 20, W - 120)}.items():
         side[k] = [x0, x1] if x1 - x0 >= 0.18 * W else "too narrow"
     data = {"mode": "full", "band": [round(top), round(bottom)], "band_pct": round(pct, 1),
-            "top_band": [round(t_top), round(t_bot)] if top_h > 0 else None, "top_band_pct": round(top_pct, 1),
             "rule": rule, "side_margins_x": side,
             "captions_top": round(cap_top) if cap_top else None, "headline": [round(v) for v in head] if head else None,
-            "instagram_safe": {"top": 108, "bottom": H - 320, "right": W - 120}}
+            "instagram_safe": {"x": [110, 930], "y": [270, 1600]}}
     save_json(jd / "band.json", data)
     say(json.dumps(data, ensure_ascii=False))
 
@@ -1354,7 +1407,7 @@ SCAFFOLD = '''# -*- coding: utf-8 -*-
 import json
 from pathlib import Path
 from kit import (Canvas, W, H, clamp01, seg, back, ease_out_cubic, ease_in_cubic, ease_in_out_cubic, expo_in,
-                 bezier, spring, iris, current_word, caption_chunks, rand, hexrgb)
+                 bezier, spring, iris, current_word, caption_chunks, rand, hexrgb, on_twos, torn, morph)
 
 JOB = Path(__file__).parent
 FACE = json.loads((JOB / "face.json").read_text(encoding="utf-8"))
@@ -1593,6 +1646,10 @@ def cmd_mix(a):
     voice = _read_audio(video, dur)
     seen, problems = {}, []
     sfx = np.zeros_like(voice)
+    toy = sorted({L["sound"] for c in spec.get("cues", []) for L in (c.get("layers") or [{"sound": c["sound"]}])}
+                 & {"chime", "tick-high", "pop"})
+    if toy:
+        say(f"NOTE {', '.join(toy)}: pitched sounds read as toys. Replace with knock, sub or stamp, or leave the beat silent.")
     for c in spec.get("cues", []):
         layers = c.get("layers") or [{"sound": c["sound"]}]
         sig = json.dumps(sorted((L["sound"], L.get("repeat", 1), L.get("pitch", 0)) for L in layers))
@@ -1748,11 +1805,14 @@ def cmd_wait(a):
 STORY_THRESHOLDS = {
     "step": 0.2,          # seconds between sampled moments
     "min_px": 4000,       # overlay pixels (outside the caption rows) that count as "a visual is on screen"
-    "hook_by": 1.0,       # the first visual lands within this many seconds of the first spoken word
+    "hook_by": 0.3,       # the first visual lands within this many seconds of the first spoken word
     "max_gap": 3.0,       # longest stretch of talk with nothing on screen but the face and captions
     "presence": {"overlay": 85, "iris": 60, "split": 0, "window": 0},   # % of the talk the speaker is on screen
     "max_full": {"overlay": 1, "iris": 2, "split": 9, "window": 9},     # full-screen moments while talking
     "max_full_len": 1.5,  # a full-screen card this short is not counted against presence
+    "max_echo": 25,       # % of the visual time that may be a label repeating the caption, with no object
+    "end_tail": 0.3,      # speech closer than this to the end of the file = the video was cut mid-sentence
+    "text_hold": 1.2,     # seconds any text outside the captions stays whole on screen, so it can be read
 }
 HEB_PREFIX = "והבכלמש"
 
@@ -1769,6 +1829,64 @@ def _sourced(w, pool):
     if w[0] in HEB_PREFIX and w[1:] in pool:
         return True
     return any(p[0] in HEB_PREFIX and p[1:] == w for p in pool if len(p) > 2)
+
+
+_OBJECTS = ("rect", "circle", "line", "hand_ellipse", "image", "poly")
+
+
+def _record(c, rows):
+    """Wrap one Canvas so a draw(t, c) call leaves a log: texts and drawn objects outside the caption rows.
+    A card is the background of a label, so the shapes a card draws for itself are not objects."""
+    log = {"texts": [], "objects": 0, "all": []}
+    depth = [0]
+
+    def out_of_caps(y):
+        return not rows or not (rows[0] <= y <= rows[1])
+
+    def wrap(name):
+        import inspect
+        orig = getattr(c, name)
+        sig = inspect.signature(orig)
+
+        def f(*args, **kw):
+            if depth[0] == 0:
+                try:
+                    v = sig.bind(*args, **kw).arguments
+                    if name == "text":
+                        txt = v.get("s")
+                        if isinstance(txt, str) and txt.strip():
+                            log["all"].append(txt)
+                            if out_of_caps(float(v["y"])):
+                                log["texts"].append(txt)
+                    elif name == "rect":
+                        if out_of_caps((float(v["y0"]) + float(v["y1"])) / 2):
+                            log["objects"] += 1
+                    elif name == "line":
+                        pts = [tuple(q) for q in v["points"]]
+                        if pts and out_of_caps(sum(float(q[1]) for q in pts) / len(pts)):
+                            log["objects"] += 1
+                    elif name == "poly":
+                        pts = [tuple(q) for q in v["points"]]
+                        if len(pts) >= 3 and out_of_caps(sum(float(q[1]) for q in pts) / len(pts)):
+                            log["objects"] += 1
+                    elif name in ("circle", "hand_ellipse"):
+                        if out_of_caps(float(v["cy"])):
+                            log["objects"] += 1
+                    elif name == "image":
+                        if out_of_caps(float(v["cy"])):
+                            log["objects"] += 1
+                except (KeyError, IndexError, TypeError, ValueError):
+                    pass
+            depth[0] += 1
+            try:
+                return orig(*args, **kw)
+            finally:
+                depth[0] -= 1
+        setattr(c, name, f)
+
+    for n in _OBJECTS + ("text", "card"):
+        wrap(n)
+    return log
 
 
 def cmd_story(a):
@@ -1794,7 +1912,7 @@ def cmd_story(a):
     first_s, last_e = words[0]["s"], words[-1]["e"]
     end = getattr(scenes, "END", None)
     end = float(end) if end else float(probe(video)["duration"])
-    samples = []
+    samples, logs = [], []
     n = int(end / T["step"] + 1e-6)
     for i in range(n + 1):
         t = i * T["step"]
@@ -1805,6 +1923,7 @@ def cmd_story(a):
         else:
             seen = mode in ("full", "split", "window")
         c = Canvas()
+        log = _record(c, rows)
         scenes.draw(t, c)
         ov = c.result()
         px = 0
@@ -1814,11 +1933,14 @@ def cmd_story(a):
                 al[max(0, rows[0]):min(H, rows[1])] = False
             px = int(al.sum())
         samples.append((round(t, 2), seen, px >= T["min_px"]))
+        logs.append(log)
     problems = []
     hook = next((t for t, _, v in samples if v), None)
     hook_dl = round(first_s + T["hook_by"], 2)
-    ok = hook is not None and hook <= hook_dl
-    say(f"STORY hook: first visual at {hook if hook is not None else 'never'}s (first word at {first_s:.2f}s, needs {hook_dl}s or earlier)  {'OK' if ok else 'PROBLEM'}")
+    # sampled every step seconds, so a visual that starts on time can be first seen up to one step later
+    ok = hook is not None and hook <= hook_dl + T["step"] + 1e-6
+    say(f"STORY hook: first visual at {hook if hook is not None else 'never'}s (first word at {first_s:.2f}s, needs to start by "
+        f"{hook_dl}s, seen by {round(hook_dl + T['step'], 2)}s on the {T['step']}s grid)  {'OK' if ok else 'PROBLEM'}")
     if not ok:
         problems.append("hook")
     talk = [x for x in samples if first_s <= x[0] <= last_e]
@@ -1869,6 +1991,72 @@ def cmd_story(a):
     say(f"STORY closing visual after the last word ({last_e:.2f}s): {'yes' if closing else 'no'}  {'OK' if ok else 'PROBLEM'}")
     if not ok:
         problems.append("closing")
+    # a label that only repeats the caption shown with it adds nothing: the viewer already reads it below
+    echo = vis = 0
+    for (t, _, v), log in zip(samples, logs):
+        if not v or not (first_s <= t <= last_e):
+            continue
+        vis += 1
+        if log["objects"] or not log["texts"]:
+            continue
+        near = {_norm_word(w["w"]) for w in words if w["s"] < t + 0.5 and w["e"] > t - 1.5}
+        said = [_norm_word(x) for txt in log["texts"] for x in txt.split()]
+        if said and all(_sourced(x, near) for x in said):
+            echo += 1
+    echo_pct = 100 * echo / max(1, vis)
+    ok = echo_pct <= T["max_echo"]
+    say(f"STORY labels that only repeat the caption, with no object: {echo_pct:.0f}% of the visual time "
+        f"(allowed {T['max_echo']}%)  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("echo")
+    # text that leaves before it can be read is noise: each text outside the captions stays whole text_hold seconds.
+    # Typing (a text that grows) and counters (numbers only) are one text; a run still on at the end is fine.
+    # After the last word there are no captions, so every text counts (a closing card may sit on the caption rows).
+    def _key(x):
+        return re.sub(r"\s+", " ", x).strip()
+    # the last caption, still on screen after the last word, is a caption and not a closing text
+    talk_idx = [i for i, x in enumerate(samples) if x[0] <= last_e]
+    tail_caps = set()
+    if talk_idx:
+        lg = logs[talk_idx[-1]]
+        tail_caps = {_key(x) for x in lg["all"]} - {_key(x) for x in lg["texts"]}
+    runs, open_ = [], {}
+    for idx, log in enumerate(logs + [{"texts": [], "all": []}]):
+        late = idx < len(samples) and samples[idx][0] > last_e
+        pool = log["texts"] + ([x for x in log["all"] if _key(x) not in tail_caps] if late else [])
+        now = {_key(x) for x in pool if _key(x) and not re.fullmatch(r"[\d.,:%+\-\s]+", _key(x))}
+        for k in list(open_):
+            if k in now:
+                continue
+            grown = next((x for x in now if x != k and (x.startswith(k) or k.startswith(x))), None)
+            if grown is not None and grown not in open_:
+                open_[grown] = open_.pop(k)
+                now.discard(grown)
+                continue
+            start = open_.pop(k)
+            if idx < len(logs):
+                runs.append((k, start, idx))
+        for k in now:
+            open_.setdefault(k, idx)
+    short = [(k, i0 * T["step"], (i1 - i0) * T["step"]) for k, i0, i1 in runs
+             if (i1 - i0) * T["step"] < T["text_hold"] - T["step"] + 1e-6]
+    ok = not short
+    say(f"STORY text outside the captions that leaves before {T['text_hold']}s: {len(short)}"
+        + "".join(f' ("{k[:24]}" at {t0:.1f}s, {d:.1f}s)' for k, t0, d in short[:5]) + f"  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("text-hold")
+    # a video that was cut out of a longer one often ends in the middle of a sentence
+    src_dur = float(probe(video)["duration"])
+    tail = src_dur - last_e
+    ended = re.search(r"[.!?…]$", words[-1]["w"].strip()) is not None
+    if wj.get("cut_at") or "--end-ok" in a or ended or tail >= T["end_tail"]:
+        say(f"STORY the speech ends {tail:.2f}s before the end of the video  OK")
+    else:
+        problems.append("ending")
+        say(f"STORY PROBLEM the speech runs to the last {tail:.2f}s of the video and the last word has no full stop, "
+            "so the video may end mid-sentence. Read the last two lines of words.txt: if the last sentence is cut, "
+            "run `kit cut` at the end of the last whole sentence and continue with the cut file; "
+            "if it is complete, run story again with --end-ok")
     # every literal string written with c.text must come from the transcript or the owner's answers
     pool = {_norm_word(w["w"]) for w in words}
     ans = jd / "answers.md"
@@ -1896,6 +2084,51 @@ def cmd_story(a):
         sys.exit(4)
 
 
+def cmd_cut(a):
+    """Cut the end of the video at a chosen second (the end of the last whole sentence), with a short fade on the sound.
+    The original is never touched. The job folder of the cut file starts as a copy of the original's, with the words trimmed."""
+    import shutil
+    if len(a) < 2:
+        die("usage: cut <video> <second>")
+    video = Path(a[0])
+    try:
+        to = float(a[1].replace(",", "."))
+    except ValueError:
+        die(f"the second must be a number, like 28.7 (got {a[1]})")
+    info = probe(video)
+    if not 1.0 < to < info["duration"]:
+        die(f"the cut must be between 1 and {info['duration']:.2f} seconds")
+    out = free_name(STUDIO / "cut" / f"{video.stem}-cut.mp4")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fade = min(0.08, to / 10)
+    cmd = [ffmpeg_exe(), "-v", "error", "-y", "-i", str(video), "-t", f"{to:.3f}",
+           "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p"]
+    if info["has_audio"]:
+        cmd += ["-af", f"afade=t=out:st={to - fade:.3f}:d={fade:.3f}", "-c:a", "aac", "-b:a", "192k"]
+    cmd += ["-movflags", "+faststart", str(out)]
+    if subprocess.run(cmd).returncode != 0 or not out.exists():
+        die("the cut failed")
+    src = job_dir(video)
+    if (STUDIO / "jobs" / out.stem).exists():
+        die(f"a job folder for {out.stem} already exists and may hold your work. Remove or rename it first: {STUDIO / 'jobs' / out.stem}")
+    dst = job_dir(out)
+    for f in src.iterdir():
+        if f.is_file() and (f.suffix in (".json", ".md") or f.name == "scenes.py"):
+            shutil.copy2(f, dst / f.name)
+    wj = load_json(src / "words.json")
+    if wj and wj.get("words"):
+        wj["words"] = [w for w in wj["words"] if w["e"] <= to + 0.05]
+        wj["lines"] = [dict(l, end=min(l["end"], to)) for l in wj.get("lines", []) if l.get("start", 0) < to]
+        wj["cut_at"] = to
+        save_json(dst / "words.json", wj)
+        (dst / "words.txt").write_text("\n".join(f"{w['s']:7.2f} {w['e']:7.2f}  {w['w']}" for w in wj["words"]),
+                                       encoding="utf-8")
+        last = wj["words"][-1]["w"] if wj["words"] else "(none)"
+        say(f"CUT {out}  ({to:.2f}s, last word: {last}). From here on every command uses this file.")
+    else:
+        say(f"CUT {out}  ({to:.2f}s). No words.json was copied, run transcribe on the cut file.")
+
+
 def cmd_open(a):
     p = str(Path(a[0]).resolve())
     if sys.platform.startswith("win"):
@@ -1912,6 +2145,7 @@ COMMANDS = {
     "frames": cmd_frames, "face": cmd_face, "band": cmd_band, "palette": cmd_palette, "transcribe": cmd_transcribe,
     "strip": cmd_strip, "scaffold": cmd_scaffold, "render": cmd_render, "sfx": cmd_sfx, "mix": cmd_mix,
     "verify": cmd_verify, "remux": cmd_remux, "wait": cmd_wait, "open": cmd_open, "story": cmd_story,
+    "cut": cmd_cut,
 }
 
 if __name__ == "__main__":

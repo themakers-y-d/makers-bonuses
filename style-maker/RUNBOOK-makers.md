@@ -83,7 +83,7 @@ Only when there is a brief. From its colour file and the brief:
 
 **The brief outranks a derived choice.** When a brief rule rules out the option a default or a derivation would pick (a ban on bouncing motion against 5ב, a "never a word" colour against the coloured caption word of 8ב, radius 0 against round shapes of 2א), take the nearest option that respects the brief, and name it in step 6's brief line. A ban on bouncing or oscillating motion also sets the gentle breathing of 5א to zero. When a brief rule rules out an option the owner chose explicitly, do not override them: name the clash in that line and offer the nearest option. When no option keeps the defining feature of what they chose (for example no colour in the brief may carry the coloured caption word), say so plainly and offer the closest option without that feature.
 
-**A fixed rule outranks the brief.** A brief line that contradicts the 18 grammar rules in axes.md (for example "no text over an image", when captions sit on the video) does not enter the style. Caption legibility over video (white fill, dark outline) is one of those fixed rules, not a colour choice. Name what did not enter in the same line.
+**A fixed rule outranks the brief.** A brief line that contradicts the 20 grammar rules in axes.md (for example "no text over an image", when captions sit on the video) does not enter the style. Caption legibility over video (white fill, dark outline) is one of those fixed rules, not a colour choice. Name what did not enter in the same line.
 
 **The brief's "stop and ask me" line is honoured by step 6's brief line.** Everything you chose because the brief did not define it (for example which colour the closing card sits on) is listed there, where the owner can change it.
 
