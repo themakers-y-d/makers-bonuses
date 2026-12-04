@@ -1,0 +1,99 @@
+# Audit only (branch ci-style-maker-windows, never main): runs the style-maker skill of THIS commit the way SKILL.md
+# tells an agent to, on Windows (plain profile and a Hebrew+space profile) and on macOS, after the 03.12.2026 rounds
+# (aa6ee7f: kit story, on_twos/torn/morph/c.poly). Harness copied from branch animation-ci (28.09.2026).
+# The clip is ci/style-maker/test-reel.mp4, the same public sample used on 28.09 (a still NASA portrait with speech),
+# not a real talking head. A job is green only if no recorded step is FAIL (the runner never stops on its own).
+name: style-maker-windows
+on:
+  push:
+    branches: [ci-style-maker-windows]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON_PREFERENCE: only-managed
+  RAW: https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/${{ github.sha }}/skills/style-maker
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [plain, hebrew-space-profile]
+    env:
+      AUDIT_MODEL: ivrit
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hebrew + space profile (C:\Users\דנה כהן), OneDrive Desktop
+        if: matrix.variant == 'hebrew-space-profile'
+        shell: pwsh
+        run: |
+          $p = "C:\Users\דנה כהן"
+          foreach ($d in @($p, "$p\AppData\Local\Temp", "$p\AppData\Roaming")) { New-Item -ItemType Directory -Force $d | Out-Null }
+          "HOME=$p" | Add-Content $env:GITHUB_ENV -Encoding utf8
+          "USERPROFILE=$p" | Add-Content $env:GITHUB_ENV -Encoding utf8
+          "TEMP=$p\AppData\Local\Temp" | Add-Content $env:GITHUB_ENV -Encoding utf8
+          "TMP=$p\AppData\Local\Temp" | Add-Content $env:GITHUB_ENV -Encoding utf8
+          "APPDATA=$p\AppData\Roaming" | Add-Content $env:GITHUB_ENV -Encoding utf8
+          "LOCALAPPDATA=$p\AppData\Local" | Add-Content $env:GITHUB_ENV -Encoding utf8
+      - name: install message steps 1-3, the PowerShell lines of the live page
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills\style-maker" | Out-Null
+          foreach ($f in 'SKILL.md','axes.md','kit.py') { curl.exe -fsSL -o "$env:USERPROFILE\.claude\skills\style-maker\$f" "$env:RAW/$f"; "$f exit=$LASTEXITCODE"; if ($LASTEXITCODE -ne 0) { exit 1 } }
+          Get-ChildItem "$env:USERPROFILE\.claude\skills\style-maker" | Format-Table Name, Length
+          Get-Content "$env:USERPROFILE\.claude\skills\style-maker\SKILL.md" -TotalCount 1
+      - name: place the owner's video (OneDrive Desktop, Hebrew name with a space)
+        shell: bash
+        run: mkdir -p "$HOME/OneDrive/שולחן העבודה" && cp ci/style-maker/test-reel.mp4 "$HOME/OneDrive/שולחן העבודה/הסרטון שלי.mp4"
+      - name: skill part 1 (install base, libs in background, exit)
+        shell: bash
+        run: bash ci/style-maker/run-skill.sh part1
+      - name: skill part 2 (wait, model, doctor, font, info, face, band, transcribe, scenes with the new primitives, story, stills, sfx, mix, render, verify, copy back)
+        shell: bash
+        run: bash ci/style-maker/run-skill.sh part2 "$HOME/OneDrive/שולחן העבודה/הסרטון שלי.mp4"
+      - name: verdict (any FAIL row fails the job)
+        if: always()
+        shell: bash
+        run: |
+          cat audit-logs/results.md || { echo "no results"; exit 1; }
+          ! grep -q '| FAIL |' audit-logs/results.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'win-${{ matrix.variant }}-logs', path: audit-logs }
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      AUDIT_MODEL: ivrit
+    steps:
+      - uses: actions/checkout@v4
+      - name: install message steps 1-3, the Mac lines
+        shell: bash
+        run: |
+          mkdir -p ~/.claude/skills/style-maker
+          for f in SKILL.md axes.md kit.py; do curl -fsSL -o ~/.claude/skills/style-maker/$f "$RAW/$f" || exit 1; done
+          head -1 ~/.claude/skills/style-maker/SKILL.md
+      - name: place the owner's video
+        shell: bash
+        run: mkdir -p ~/Desktop && cp ci/style-maker/test-reel.mp4 ~/Desktop/"הסרטון שלי.mp4"
+      - name: skill part 1
+        shell: bash
+        run: bash ci/style-maker/run-skill.sh part1
+      - name: skill part 2
+        shell: bash
+        run: bash ci/style-maker/run-skill.sh part2 "$HOME/Desktop/הסרטון שלי.mp4"
+      - name: verdict (any FAIL row fails the job)
+        if: always()
+        shell: bash
+        run: |
+          cat audit-logs/results.md || { echo "no results"; exit 1; }
+          ! grep -q '| FAIL |' audit-logs/results.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-logs, path: audit-logs }
