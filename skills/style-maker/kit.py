@@ -29,6 +29,7 @@ Commands
   fix <video> take N | keep N | N "<words>" | done   decide each place; done marks the captions proofread
   web <video> <name> <url | wiki:Title>   a real picture of a site, app or tool the video names, into material/
   add <video> <name> <file>      a photo or screenshot the owner gave, into material/
+  drop <video> <name>            take a picture out of material/ (it does not show what the sentence says)
   render <video> --check t [t ...]   stills of the composite, with rule checks
   render <video> [--audio mix.wav] [--out file.mp4]  the full render (long, run in background)
   verify <video.mp4> [--at t ...]    check the delivered file and pull frames from it
@@ -621,8 +622,8 @@ class Canvas:
         dots: the three colours of the browser bar, from the style tokens.
         pic_bottom: the lowest y of the picture inside the frame (the captions' top minus 20, so they never cover it).
         The frame may run off the bottom of the screen; keep what matters above y 1600."""
-        if scale <= 0 or alpha <= 0:
-            return
+        if scale <= 0 or alpha <= 0 or x1 <= x0 or y1 <= y0:
+            return None
         from PIL import Image, ImageDraw
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         hw, hh = (x1 - x0) / 2 * scale, (y1 - y0) / 2 * scale
@@ -638,9 +639,9 @@ class Canvas:
                 self.circle(x0 + (30 + 26 * i) * scale, y0 + bh / 2 + 2, 8 * scale, fill=col, alpha=alpha)
             top = y0 + bh
         p = pad * scale + border * scale
-        ix0, iy0, ix1, iy1 = x0 + p, top + p, x1 - p, min(y1 - p, 1600, pic_bottom if pic_bottom else 1600)
+        ix0, iy0, ix1, iy1 = x0 + p, top + p, x1 - p, min(y1 - p, 1600, 1600 if pic_bottom is None else pic_bottom)
         if ix1 - ix0 < 4 or iy1 - iy0 < 4:
-            return
+            return None
         im = _material(path)
         S = self.S
         bw, bh2 = (ix1 - ix0) * S, (iy1 - iy0) * S
@@ -657,6 +658,7 @@ class Canvas:
         X0 = int(ix0 * S + (bw - pic.width) / 2)
         Y0 = int(iy0 * S + ((bh2 - pic.height) / 2 if align == "center" else 0))
         self._put(pic, X0, Y0, alpha)
+        return (X0 / S, Y0 / S, (X0 + pic.width) / S, (Y0 + pic.height) / S)   # where the picture itself landed
 
     def image(self, path, cx, cy, w, alpha=1.0, scale=1.0):
         from PIL import Image
@@ -1123,6 +1125,10 @@ def cmd_transcribe(a):
         for w in s.words or []:
             words.append({"w": w.word.strip(), "s": round(w.start, 2), "e": round(w.end, 2), "p": round(w.probability, 2)})
     save_json(jd / "words.json", {"model": name, "words": words, "lines": lines})
+    try:
+        (jd / "proof.json").unlink()   # a proof belongs to the words it was made from
+    except FileNotFoundError:
+        pass
     (jd / "words.txt").write_text("\n".join(f"{w['s']:7.2f} {w['e']:7.2f}  {w['w']}" for w in words), encoding="utf-8")
     if words:
         span = words[-1]["e"] - words[0]["s"]
@@ -1140,6 +1146,8 @@ WIKI_UA = "style-maker-kit/1.0 (reel video tool; python urllib)"
 
 def _get(url, ua=WEB_UA, limit=12 << 20):
     import urllib.request
+    if not url.lower().startswith(("https://", "http://")):
+        raise ValueError("only http and https addresses")
     req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept-Language": "he,en;q=0.8"})
     with urllib.request.urlopen(req, context=ssl_ctx(), timeout=30) as r:
         return r.read(limit), r.headers.get("Content-Type", ""), r.geturl()
@@ -1151,8 +1159,10 @@ def _save_material(jd, name, data, src, page):
     safe = re.sub(r"[^\w\-]+", "-", name, flags=re.UNICODE).strip("-") or "material"
     mdir = jd / "material"
     mdir.mkdir(parents=True, exist_ok=True)
+    from PIL import ImageOps
     im = Image.open(io.BytesIO(data))
     im.load()
+    im = ImageOps.exif_transpose(im)   # a phone photo is stored sideways with a turn flag: apply the turn
     im = im.convert("RGBA")
     if max(im.size) > 1600:
         k = 1600 / max(im.size)
@@ -1258,6 +1268,35 @@ def cmd_add(a):
         die(f"could not open {f.name} as a picture ({e})", 3)
 
 
+def _words_stamp(words):
+    import hashlib
+    return hashlib.sha256(json.dumps(words, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def _apply_proof(base, sugg):
+    """The proofread words: the words kit proof listened to, with every decided place applied by its own
+    position in them (places never overlap), the last place first so earlier positions do not move."""
+    words = [dict(w) for w in base]
+    def key(x):   # at the same position the word is replaced first, then the insert goes in front of it
+        return (x["from"], 0 if x["kind"] == "insert" else 1)
+    for x in sorted((y for y in sugg if y.get("decided") in ("take", "text")), key=key, reverse=True):
+        i1, i2 = x["from"], x["to"] + 1          # an insert has to = from - 1: nothing is replaced
+        if x["decided"] == "take":
+            repl = [{"w": w["w"], "s": w["s"], "e": w["e"], "p": 1.0} for w in x["new_words"]]
+        else:
+            toks = x["text"].split()
+            span = base[i1:i2] or x["new_words"]
+            s0, e0 = (span[0]["s"], span[-1]["e"]) if span else (x["s"], x["e"])
+            tot = sum(len(t) for t in toks) or 1
+            repl, t = [], s0
+            for tk in toks:
+                d = (e0 - s0) * len(tk) / tot
+                repl.append({"w": tk, "s": round(t, 2), "e": round(t + d, 2), "p": 1.0})
+                t += d
+        words[i1:i2] = repl
+    return words
+
+
 def _words_txt(jd, words):
     (jd / "words.txt").write_text("\n".join(f"{w['s']:7.2f} {w['e']:7.2f}  {w['w']}" for w in words), encoding="utf-8")
 
@@ -1331,13 +1370,14 @@ def cmd_proof(a):
     for i in unsure:
         sugg.append({"n": len(sugg) + 1, "kind": "unsure", "from": i, "to": i, "old": words[i]["w"], "new": "",
                      "s": words[i]["s"], "e": words[i]["e"], "new_words": [], "decided": None})
-    save_json(jd / "proof.json", {"suggestions": sugg})
-    wj["proof"] = {"done": False, "open": len(sugg)}
+    stamp = _words_stamp(words)
+    save_json(jd / "proof.json", {"suggestions": sugg, "base": words, "stamp": stamp})
+    wj["proof"] = {"done": False, "open": len(sugg), "stamp": stamp}
     save_json(jd / "words.json", wj)
     say("")
     for x in sugg:
         if x["kind"] == "unsure":
-            say(f"#{x['n']:<3} {x['s']:6.2f}  word {x['from']}  \"{x['old']}\"  the model was unsure of it")
+            say(f"#{x['n']:<3} {x['s']:6.2f}  word {x['from']}  \"{x['old']}\"  the model was unsure of it (keep, or the right words)")
         else:
             say(f"#{x['n']:<3} {x['s']:6.2f}  words {x['from']}-{x['to']}  first \"{x['old']}\"  second \"{x['new']}\"")
     say(f"PROOF {len(sugg)} places to decide. For each one: kit fix <video> take N (the second listen is right), "
@@ -1347,64 +1387,77 @@ def cmd_proof(a):
 
 def cmd_fix(a):
     """Decide the places kit proof printed. fix <video> take N | keep N | N "<words>" | done"""
+    usage = 'usage: fix <video> take N | keep N | N "<words>" | done'
     if len(a) < 2:
-        die('usage: fix <video> take N | keep N | N "<words>" | done')
+        die(usage)
     video = Path(a[0])
     jd = job_dir(video)
     wj = load_json(jd / "words.json")
     pj = load_json(jd / "proof.json")
     if not wj or not pj:
         die("run kit proof first")
-    words, sugg = wj["words"], pj["suggestions"]
+    sugg = pj["suggestions"]
+    stamp = pj.get("stamp")
+    if not stamp or (wj.get("proof") or {}).get("stamp") != stamp or "base" not in pj:
+        die("this proof was made from other words (the video was transcribed again). Run kit proof again", 4)
     if a[1] == "done":
         left = [x["n"] for x in sugg if not x.get("decided")]
         if left:
             die("not done yet, still to decide: " + ", ".join(f"#{n}" for n in left), 4)
-        wj["proof"] = {"done": True, "open": 0, "changed": sum(1 for x in sugg if x["decided"] in ("take", "text"))}
+        words = _apply_proof(pj["base"], sugg)
+        changed = sum(1 for x in sugg if x["decided"] in ("take", "text"))
+        wj["words"] = words
+        wj["proof"] = {"done": True, "open": 0, "changed": changed, "stamp": stamp}
         save_json(jd / "words.json", wj)
-        say(f"PROOF DONE {wj['proof']['changed']} places changed. The captions now follow the proofread words")
+        _words_txt(jd, words)
+        say(f"PROOF DONE {changed} places changed. The captions now follow the proofread words")
         return
-    if a[1] in ("take", "keep"):
-        n, how, text = int(a[2]), a[1], None
-    else:
-        n, how, text = int(a[1]), "text", " ".join(a[2:]).strip()
-        if not text:
-            die('write the words: fix <video> N "<words>"')
+    try:
+        if a[1] in ("take", "keep"):
+            n, how, text = int(a[2]), a[1], None
+        else:
+            n, how, text = int(a[1]), "text", " ".join(a[2:]).strip()
+    except (IndexError, ValueError):
+        die(usage)
+    if how == "text" and not text:
+        die('write the words: fix <video> N "<words>"')
     x = next((y for y in sugg if y["n"] == n), None)
     if not x:
         die(f"no place #{n} in proof.json")
     if x.get("decided"):
         die(f"#{n} is already decided ({x['decided']})")
-    if how != "keep":
-        # replace the words of this place by time (indices shift after earlier changes)
-        s0, e0 = x["s"] - 0.005, x["e"] + 0.005
-        idx = [i for i, w in enumerate(words) if w["s"] >= s0 and w["e"] <= e0] if x["kind"] != "insert" else []
-        if how == "take":
-            repl = [{"w": w["w"], "s": w["s"], "e": w["e"], "p": 1.0} for w in x["new_words"]]
-        else:
-            toks = text.split()
-            span_s = words[idx[0]]["s"] if idx else x["s"]
-            span_e = words[idx[-1]]["e"] if idx else x["e"]
-            tot = sum(len(t) for t in toks) or 1
-            repl, t = [], span_s
-            for tk in toks:
-                d = (span_e - span_s) * len(tk) / tot
-                repl.append({"w": tk, "s": round(t, 2), "e": round(t + d, 2), "p": 1.0})
-                t += d
-        if idx:
-            words[idx[0]:idx[-1] + 1] = repl
-        else:
-            at = next((i for i, w in enumerate(words) if w["s"] > x["s"]), len(words))
-            words[at:at] = repl
-        say(f"#{n}: \"{x['old']}\" is now \"{' '.join(w['w'] for w in repl)}\"")
-    else:
+    if how == "take" and x["kind"] == "unsure":
+        die(f"#{n} is a word the model was unsure of, there is no second version to take. "
+            f"kit fix <video> keep {n} (it is right), or kit fix <video> {n} \"<the right words>\"", 4)
+    x["decided"], x["text"] = how, text
+    words = _apply_proof(pj["base"], sugg)
+    if how == "keep":
         say(f"#{n}: kept \"{x['old']}\"")
-    x["decided"] = how
+    else:
+        now = x["new"] if how == "take" else text
+        say(f"#{n}: \"{x['old']}\" is now \"{now}\"" if now else f"#{n}: \"{x['old']}\" is removed")
     save_json(jd / "proof.json", pj)
     wj["words"] = words
-    wj["proof"] = {"done": False, "open": sum(1 for y in sugg if not y.get("decided"))}
+    wj["proof"] = {"done": False, "open": sum(1 for y in sugg if not y.get("decided")), "stamp": stamp}
     save_json(jd / "words.json", wj)
     _words_txt(jd, words)
+
+
+def cmd_drop(a):
+    """Take a picture out of the material folder (one that does not show what the sentence says):
+    drop <video> <name>"""
+    if len(a) < 2:
+        die("usage: drop <video> <name>")
+    jd = job_dir(Path(a[0]))
+    safe = re.sub(r"[^\w\-]+", "-", a[1], flags=re.UNICODE).strip("-") or "material"
+    mdir = jd / "material"
+    f = mdir / f"{safe}.png"
+    if not f.exists():
+        die(f"no picture {f.name} in {mdir}")
+    f.unlink()
+    rows = [r for r in (load_json(mdir / "sources.json", []) or []) if r.get("file") != f.name]
+    save_json(mdir / "sources.json", rows)
+    say(f"DROPPED {f.name}, {len(list(mdir.glob('*.png')))} pictures left in material/")
 
 
 def cmd_strip(a):
@@ -1587,7 +1640,7 @@ def current_word(t, words, max_hold=0.9):
 
 
 LINK_WORDS = {"של", "את", "על", "עם", "כי", "אם", "או", "גם", "רק", "כל", "לא", "אז", "זה", "זאת", "כמו", "הכי",
-              "אני", "אתם", "אתה", "את", "הוא", "היא", "אנחנו", "שאני", "שאתם", "כש", "יותר", "פשוט", "באמת", "ממש"}
+              "אני", "אתם", "אתה", "הוא", "היא", "אנחנו", "שאני", "שאתם", "כש", "יותר", "פשוט", "באמת", "ממש"}
 
 
 def caption_chunks(words, max_words=3, max_gap=0.35):
@@ -1596,7 +1649,8 @@ def caption_chunks(words, max_words=3, max_gap=0.35):
     semicolon at the end of a chunk is dropped from its text, as in the video editor's captions."""
     out = []
     for w in words:
-        ended = bool(out) and out[-1]["words"][-1]["w"].rstrip()[-1:] in ".?!"   # a sentence ends with its chunk
+        last = out[-1]["words"][-1]["w"].rstrip()[-1:] if out else ""
+        ended = bool(last) and last in ".?!"   # a sentence ends with its chunk
         if out and not ended and len(out[-1]["words"]) < max_words and w["s"] - out[-1]["e"] < max_gap:
             out[-1]["words"].append(w)
             out[-1]["e"] = w["e"]
@@ -2235,6 +2289,9 @@ def _sourced(w, pool):
 _OBJECTS = ("rect", "circle", "line", "hand_ellipse", "image", "poly")
 
 
+PIC_MIN_W = 240   # a picture narrower than this on a 1080 frame reads as an icon, not as the thing itself
+
+
 def _record(c, rows):
     """Wrap one Canvas so a draw(t, c) call leaves a log: texts and drawn objects outside the caption rows.
     A card is the background of a label, so the shapes a card draws for itself are not objects."""
@@ -2276,17 +2333,30 @@ def _record(c, rows):
                     elif name == "image":
                         if out_of_caps(float(v["cy"])):
                             log["objects"] += 1
-                        log["pics"].append(str(v.get("path", "")))
+                        w = float(v["w"]) * float(v.get("scale", 1.0))
+                        if w >= PIC_MIN_W and 0 <= float(v["cy"]) <= 1600 and 0 <= float(v["cx"]) <= W \
+                                and float(v.get("alpha", 1.0)) > 0.3:
+                            log["pics"].append(str(v.get("path", "")))
                     elif name == "shot":
                         log["objects"] += 1
-                        log["pics"].append(str(v.get("path", "")))
                 except (KeyError, IndexError, TypeError, ValueError):
                     pass
             depth[0] += 1
             try:
-                return orig(*args, **kw)
+                r = orig(*args, **kw)
             finally:
                 depth[0] -= 1
+            if depth[0] == 0 and name == "shot" and r:
+                # the picture inside the frame, as drawn: wide enough, and on the screen above y 1600
+                bx0, by0, bx1, by1 = r
+                vis_w = min(bx1, W) - max(bx0, 0)
+                try:
+                    al = float(sig.bind(*args, **kw).arguments.get("alpha", 1.0))
+                except TypeError:
+                    al = 1.0
+                if vis_w >= PIC_MIN_W and by0 < 1600 and by1 > 0 and al > 0.3:
+                    log["pics"].append(str(sig.bind(*args, **kw).arguments.get("path", "")))
+            return r
         setattr(c, name, f)
 
     for n in _OBJECTS + ("text", "card", "shot"):
@@ -2415,7 +2485,8 @@ def cmd_story(a):
     def _real(lg):
         for q in lg["pics"]:
             try:
-                if Path(q).resolve().parent == mdir.resolve():
+                rq = Path(q).resolve()
+                if rq.parent == mdir.resolve() and rq.exists():
                     return True
             except (OSError, ValueError):
                 pass
@@ -2433,7 +2504,8 @@ def cmd_story(a):
             "so drawn objects are the fallback. Say in the story table and in the report which fallback and why  NOTE")
     # the captions were proofread against a second listen (kit proof, kit fix ... done)
     pr = wj.get("proof") or {}
-    ok = bool(pr.get("done"))
+    pjf = load_json(jd / "proof.json") or {}
+    ok = bool(pr.get("done")) and bool(pr.get("stamp")) and pr.get("stamp") == pjf.get("stamp")
     say(f"STORY captions proofread against a second listen: {'yes' if ok else 'no'}"
         + ("" if ok else " (run kit proof, decide every place with kit fix, then kit fix <video> done)")
         + f"  {'OK' if ok else 'PROBLEM'}")
@@ -2600,6 +2672,7 @@ COMMANDS = {
     "strip": cmd_strip, "scaffold": cmd_scaffold, "render": cmd_render, "sfx": cmd_sfx, "mix": cmd_mix,
     "verify": cmd_verify, "remux": cmd_remux, "wait": cmd_wait, "open": cmd_open, "story": cmd_story,
     "cut": cmd_cut, "web": cmd_web, "add": cmd_add, "proof": cmd_proof, "fix": cmd_fix,
+    "drop": cmd_drop,
 }
 
 if __name__ == "__main__":
