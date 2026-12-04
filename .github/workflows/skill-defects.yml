@@ -1,0 +1,45 @@
+# Audit only (branch ci-skill-defects, never main): the 05.12.2026 fixes to two kits that ship with scripts,
+# run from the exact zips that go on themakers.co.il, on Windows (Git Bash, a work folder with Hebrew letters and a
+# space) and on macOS. agent-map: cards visible at once for an automated capture, reveal kept for a person, ?static and
+# reduced motion. inline-editor: the exported file has no editor residue and takes the editor again.
+# Everything is in ci/skill-defects/run.sh, which also runs by hand on a Mac. A job is green only if no row is FAIL.
+name: skill-defects
+on:
+  push:
+    branches: [ci-skill-defects]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout without CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: playwright-core, driving the runner's own Chrome
+        run: npm i --no-save --no-audit --no-fund playwright-core@1.49.1
+      - name: run the kits
+        run: bash ci/skill-defects/run.sh "$(cygpath -u "$RUNNER_TEMP")/ci run"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-logs, path: audit-logs }
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: playwright-core, driving the runner's own Chrome
+        run: npm i --no-save --no-audit --no-fund playwright-core@1.49.1
+      - name: run the kits
+        run: bash ci/skill-defects/run.sh "$RUNNER_TEMP/ci run"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: macos-logs, path: audit-logs }
