@@ -238,8 +238,11 @@ h1{font-size:var(--h1);line-height:.98;margin-block-start:var(--sp-16);max-width
 (function(){
   var root=document.documentElement;
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* בלי אנימציה, והכל גלוי מהרגע הראשון: מי שביקש פחות תנועה, דפדפן אוטומטי שמצלם את העמוד,
+     או כתובת שמסתיימת ב-?static. אחרת צילום של העמוד כולו יוצא עם כרטיסים ריקים */
+  var still=reduce||navigator.webdriver||/HeadlessChrome/.test(navigator.userAgent)||/(^|[?&#])static([=&#]|$)/.test(location.search+location.hash);
   var els=[].slice.call(document.querySelectorAll('.rv'));
-  if('IntersectionObserver' in window && !reduce){
+  if('IntersectionObserver' in window && !still){
     root.classList.add('js');
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
     els.forEach(function(c){io.observe(c)});
