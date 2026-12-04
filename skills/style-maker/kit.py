@@ -26,10 +26,12 @@ Commands
                                  and nothing on the full frame when the face fills it (band none)
   cut <video> <second>           cut the end at the last whole sentence (sound fades), job files carried over
   proof <video> [--terms "..."]  listen a second time, print every place the two listens differ and every unsure word
-  fix <video> take N | keep N | N "<words>" | done   decide each place; done marks the captions proofread
+  fix <video> take N | keep N | N "<words>" | flag I J "<why>" | hide N | done   decide each place; done marks the captions proofread
   web <video> <name> <url | wiki:Title>   a real picture of a site, app or tool the video names, into material/
   add <video> <name> <file>      a photo or screenshot the owner gave, into material/
   drop <video> <name>            take a picture out of material/ (it does not show what the sentence says)
+  crop <video> <name> x0 y0 x1 y1   cut a picture in material/ to what matters, its source stays
+  sense <video> [done]           after the proof: the whole transcript to read for words that make no sense
   render <video> --check t [t ...]   stills of the composite, with rule checks
   render <video> [--audio mix.wav] [--out file.mp4]  the full render (long, run in background)
   verify <video.mp4> [--at t ...]    check the delivered file and pull frames from it
@@ -1255,7 +1257,8 @@ def cmd_web(a):
 
 
 def cmd_add(a):
-    """Put a file the owner gave (photo, screenshot) into the material folder: add <video> <name> <file>."""
+    """Put a file the owner gave (photo, screenshot) into the material folder: add <video> <name> <file>.
+    Only the owner's own files: a picture from the web comes in with kit web, and is cut with kit crop."""
     if len(a) < 3:
         die("usage: add <video> <name> <file>")
     f = Path(a[2])
@@ -1281,7 +1284,7 @@ def _apply_proof(base, sugg):
     words = [dict(w) for w in base]
     def key(x):   # at the same position the word is replaced first, then the insert goes in front of it
         return (x["from"], 0 if x["kind"] == "insert" else 1)
-    for x in sorted((y for y in sugg if y.get("decided") in ("take", "text")), key=key, reverse=True):
+    for x in sorted((y for y in sugg if y.get("decided") in ("take", "text") and y["kind"] != "sense"), key=key, reverse=True):
         i1, i2 = x["from"], x["to"] + 1          # an insert has to = from - 1: nothing is replaced
         if x["decided"] == "take":
             repl = [{"w": w["w"], "s": w["s"], "e": w["e"], "p": 1.0} for w in x["new_words"]]
@@ -1389,7 +1392,7 @@ def cmd_proof(a):
 
 def cmd_fix(a):
     """Decide the places kit proof printed. fix <video> take N | keep N | N "<words>" | done"""
-    usage = 'usage: fix <video> take N | keep N | N "<words>" | done'
+    usage = 'usage: fix <video> take N | keep N | N "<words>" | flag I J "<why>" | hide N | done'
     if len(a) < 2:
         die(usage)
     video = Path(a[0])
@@ -1402,20 +1405,53 @@ def cmd_fix(a):
     stamp = pj.get("stamp")
     if not stamp or (wj.get("proof") or {}).get("stamp") != stamp or "base" not in pj:
         die("this proof was made from other words (the video was transcribed again). Run kit proof again", 4)
+    sense = pj.get("sense")
     if a[1] == "done":
         left = [x["n"] for x in sugg if not x.get("decided")]
         if left:
             die("not done yet, still to decide: " + ", ".join(f"#{n}" for n in left), 4)
-        words = _apply_proof(pj["base"], sugg)
+        if not sense or not sense.get("read"):
+            die("read the whole transcript first: kit sense <video>, flag what makes no sense, then kit sense <video> done", 4)
+        words = _apply_sense(sense["base"], [x for x in sugg if x["kind"] == "sense"])
         changed = sum(1 for x in sugg if x["decided"] in ("take", "text"))
+        hidden = [x for x in sugg if x["kind"] == "sense" and x["decided"] == "hide"]
         wj["words"] = words
-        wj["proof"] = {"done": True, "open": 0, "changed": changed, "stamp": stamp}
+        wj["proof"] = {"done": True, "open": 0, "changed": changed, "stamp": stamp,
+                       "ask_owner": [{"at": x["s"], "heard": x["old"], "why": x.get("why", "")} for x in hidden]}
         save_json(jd / "words.json", wj)
         _words_txt(jd, words)
         say(f"PROOF DONE {changed} places changed. The captions now follow the proofread words")
+        for x in hidden:
+            say(f'ASK THE OWNER at {x["s"]:.1f}s the captions skip "{x["old"]}" ({x.get("why", "")}). '
+                "Ask him what he said there, in the message before the render, or in the report if he said not to wait")
+        return
+    if a[1] == "flag":
+        if not sense or "base" not in sense:
+            die("run kit sense <video> first: flags point at the numbers it prints", 4)
+        if sense.get("read"):
+            die("the reading is marked done. To flag more, the proof has to run again", 4)
+        try:
+            i1, i2, why = int(a[2]), int(a[3]), " ".join(a[4:]).strip()
+        except (IndexError, ValueError):
+            die('usage: fix <video> flag <first> <last> "<why>"')
+        ws = sense["base"]
+        if not (0 <= i1 <= i2 < len(ws)):
+            die(f"the numbers are 0 to {len(ws) - 1}")
+        taken = [y for y in sugg if y["kind"] == "sense" and not (i2 < y["from"] or i1 > y["to"])]
+        if taken:
+            die(f"words {i1}-{i2} overlap place #{taken[0]['n']}")
+        n = max([y["n"] for y in sugg] or [0]) + 1
+        old = " ".join(w["w"] for w in ws[i1:i2 + 1])
+        sugg.append({"n": n, "kind": "sense", "from": i1, "to": i2, "old": old, "new": "", "why": why,
+                     "s": ws[i1]["s"], "e": ws[i2]["e"], "new_words": [], "decided": None})
+        save_json(jd / "proof.json", pj)
+        wj["proof"] = {"done": False, "open": sum(1 for y in sugg if not y.get("decided")), "stamp": stamp}
+        save_json(jd / "words.json", wj)
+        say(f'#{n} flagged: "{old}" ({why}). Decide it: kit fix <video> {n} "<the words one of the two listens heard>" '
+            f"when a listen had it right, or kit fix <video> hide {n} when no listen did: the captions skip it and you ask the owner")
         return
     try:
-        if a[1] in ("take", "keep"):
+        if a[1] in ("take", "keep", "hide"):
             n, how, text = int(a[2]), a[1], None
         else:
             n, how, text = int(a[1]), "text", " ".join(a[2:]).strip()
@@ -1428,12 +1464,24 @@ def cmd_fix(a):
         die(f"no place #{n} in proof.json")
     if x.get("decided"):
         die(f"#{n} is already decided ({x['decided']})")
+    if x["kind"] == "sense" and how in ("take", "keep"):
+        die(f"#{n} makes no sense as heard, it is never shown silently. kit fix <video> {n} \"<words one listen heard>\", "
+            f"or kit fix <video> hide {n} and ask the owner", 4)
+    if x["kind"] != "sense" and how == "hide":
+        die(f"hide is for places flagged with kit fix flag (#{n} is a place of the second listen)", 4)
+    if x["kind"] != "sense" and sense and "base" in sense:
+        die("the proof places are locked once kit sense started. To change one, run kit proof again", 4)
     if how == "take" and x["kind"] == "unsure":
         die(f"#{n} is a word the model was unsure of, there is no second version to take. "
             f"kit fix <video> keep {n} (it is right), or kit fix <video> {n} \"<the right words>\"", 4)
     x["decided"], x["text"] = how, text
-    words = _apply_proof(pj["base"], sugg)
-    if how == "keep":
+    if x["kind"] == "sense":
+        words = _apply_sense(sense["base"], [y for y in sugg if y["kind"] == "sense"])
+    else:
+        words = _apply_proof(pj["base"], sugg)
+    if how == "hide":
+        say(f"#{n}: \"{x['old']}\" is hidden from the captions. Ask the owner what he said at {x['s']:.1f}s")
+    elif how == "keep":
         say(f"#{n}: kept \"{x['old']}\"")
     else:
         now = x["new"] if how == "take" else text
@@ -1443,6 +1491,95 @@ def cmd_fix(a):
     wj["proof"] = {"done": False, "open": sum(1 for y in sugg if not y.get("decided")), "stamp": stamp}
     save_json(jd / "words.json", wj)
     _words_txt(jd, words)
+
+
+def cmd_crop(a):
+    """Cut a picture in the material folder to the part that matters, keeping where it came from:
+    crop <video> <name> <x0> <y0> <x1> <y1>   in pixels of the picture (kit web prints its size)"""
+    if len(a) < 6:
+        die("usage: crop <video> <name> <x0> <y0> <x1> <y1>")
+    from PIL import Image
+    jd = job_dir(Path(a[0]))
+    safe = re.sub(r"[^\w\-]+", "-", a[1], flags=re.UNICODE).strip("-") or "material"
+    f = jd / "material" / f"{safe}.png"
+    if not f.exists():
+        die(f"no picture {f.name} in material/. Bring it first with kit web (or kit add for the owner's own file)")
+    try:
+        x0, y0, x1, y1 = (int(float(v)) for v in a[2:6])
+    except ValueError:
+        die("usage: crop <video> <name> <x0> <y0> <x1> <y1>")
+    im = Image.open(f).convert("RGBA")
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(im.width, x1), min(im.height, y1)
+    if x1 - x0 < 8 or y1 - y0 < 8:
+        die(f"the box is outside the picture ({im.width}x{im.height})")
+    im.crop((x0, y0, x1, y1)).save(f)
+    src = f.parent / "sources.json"
+    rows = load_json(src, []) or []
+    for r in rows:
+        if r.get("file") == f.name:
+            r["cropped"] = [x0, y0, x1, y1]
+    save_json(src, rows)
+    say(f"CROPPED {f.name} to {x1 - x0}x{y1 - y0}, the source stays as it was")
+
+
+def _apply_sense(base, places):
+    words = [dict(w) for w in base]
+    for x in sorted((y for y in places if y.get("decided") in ("text", "hide")), key=lambda y: y["from"], reverse=True):
+        i1, i2 = x["from"], x["to"] + 1
+        if x["decided"] == "hide":
+            for w in words[i1:i2]:
+                w["hide"] = True
+            continue
+        toks = x["text"].split()
+        s0, e0 = base[i1]["s"], base[i2 - 1]["e"]
+        tot = sum(len(tk) for tk in toks) or 1
+        repl, t = [], s0
+        for tk in toks:
+            d = (e0 - s0) * len(tk) / tot
+            repl.append({"w": tk, "s": round(t, 2), "e": round(t + d, 2), "p": 1.0})
+            t += d
+        words[i1:i2] = repl
+    return words
+
+
+def cmd_sense(a):
+    """After every proof place is decided: print the whole transcript, numbered, to read for words that are not real
+    Hebrew words or make no sense where they stand. sense <video> prints it; flag with kit fix <video> flag I J "why";
+    sense <video> done when you read it all."""
+    if not a:
+        die("usage: sense <video> [done]")
+    jd = job_dir(Path(a[0]))
+    wj = load_json(jd / "words.json")
+    pj = load_json(jd / "proof.json")
+    if not wj or not pj:
+        die("run kit proof first")
+    if (wj.get("proof") or {}).get("stamp") != pj.get("stamp"):
+        die("this proof was made from other words. Run kit proof again", 4)
+    left = [x["n"] for x in pj["suggestions"] if x["kind"] != "sense" and not x.get("decided")]
+    if left:
+        die("decide the proof places first: " + ", ".join(f"#{n}" for n in left), 4)
+    sense = pj.setdefault("sense", {})
+    if "base" not in sense:
+        sense["base"] = _apply_proof(pj["base"], pj["suggestions"])
+        sense["read"] = False
+    if len(a) > 1 and a[1] == "done":
+        sense["read"] = True
+        save_json(jd / "proof.json", pj)
+        flagged = [x for x in pj["suggestions"] if x["kind"] == "sense"]
+        say(f"SENSE READ {len(flagged)} places flagged. Decide each one, then kit fix <video> done")
+        return
+    save_json(jd / "proof.json", pj)
+    ws = sense["base"]
+    say("Read every line as a sentence of the owner. Flag every run of words that is not a real Hebrew word, or that "
+        "makes no sense where it stands (a word cut in two, a word that sounds like the right one but is another):")
+    say('  kit fix <video> flag <first> <last> "<why, in a few words>"')
+    line, start = [], 0
+    for i, w in enumerate(ws):
+        line.append(f"{w['w']}({i})")
+        if len(line) >= 10 or w["w"].rstrip()[-1:] in ".?!" or i == len(ws) - 1:
+            say(f"{ws[start]['s']:6.2f}  " + " ".join(line))
+            line, start = [], i + 1
+    say("When you read it all (flagged or not): kit sense <video> done")
 
 
 def cmd_drop(a):
@@ -1628,8 +1765,36 @@ def half(t, open_at, close_at, face, bg, h=None):
     return {"mode": "split", "h": cur, "focus_y": fy, "bg": bg, "panel_top": cur}
 
 
+KINETIC_MIN = 110   # a text this big or bigger is kinetic type (the key word itself), not a label
+
+
+def punch(c, t, word, t0, top, bottom, color, x0=110, x1=970, weight=800, until=None):
+    """The spoken key word as big kinetic type: it lands from large (1.25) on its onset t0 and springs back to 1,
+    as in the punch cards of the MAKERS reels. One or two words, as said. It fills the width x0..x1 and the height
+    top..bottom (on a half-frame: L["panel_top"] + 40 to captions_top - 40), about 250 px tall when there is room.
+    until: when it leaves (a quick fade over 0.15 s). Returns its box, or None when it is not on screen."""
+    if t < t0 - 0.05 or (until is not None and t >= until + 0.15):
+        return None
+    room_h = bottom - top
+    if room_h < 80:
+        return None
+    size = min(330, room_h / 1.3)          # room for the landing at 1.25 times the size
+    w = c.text_width(word, size, weight) * 1.25
+    if w > (x1 - x0):
+        size = size * (x1 - x0) / w
+    size = max(KINETIC_MIN, size)
+    p = clamp01((t - (t0 - 0.05)) / 0.45)
+    k = 1.25 - 0.25 * spring(p, dur=0.45)
+    al = clamp01((t - (t0 - 0.05)) / 0.08)
+    if until is not None and t > until:
+        al *= 1 - clamp01((t - until) / 0.15)
+    return c.text((x0 + x1) / 2, (top + bottom) / 2, word, size * k, color, weight=weight, anchor="mm", alpha=al)
+
+
 def current_word(t, words, max_hold=0.9):
-    """The word on screen at time t for one-word captions: from its onset until the next onset, at most max_hold."""
+    """The word on screen at time t for one-word captions: from its onset until the next onset, at most max_hold.
+    A word kit fix hid (it makes no sense and goes to the owner as a question) is never shown."""
+    words = [w for w in words if not w.get("hide")]
     cur = None
     for i, w in enumerate(words):
         if w["s"] <= t:
@@ -1651,6 +1816,8 @@ def caption_chunks(words, max_words=3, max_gap=0.35):
     semicolon at the end of a chunk is dropped from its text, as in the video editor's captions."""
     out = []
     for w in words:
+        if w.get("hide"):   # hidden by kit fix: it makes no sense, it goes to the owner as a question, never on screen
+            continue
         last = out[-1]["words"][-1]["w"].rstrip()[-1:] if out else ""
         ended = bool(last) and last in ".?!"   # a sentence ends with its chunk
         if out and not ended and len(out[-1]["words"]) < max_words and w["s"] - out[-1]["e"] < max_gap:
@@ -1854,7 +2021,7 @@ SCAFFOLD = '''# -*- coding: utf-8 -*-
 import json
 from pathlib import Path
 from kit import (Canvas, W, H, clamp01, seg, back, ease_out_cubic, ease_in_cubic, ease_in_out_cubic, expo_in,
-                 bezier, spring, iris, half, current_word, caption_chunks, rand, hexrgb, on_twos, torn, morph)
+                 bezier, spring, iris, half, current_word, caption_chunks, rand, hexrgb, on_twos, torn, morph, punch)
 
 JOB = Path(__file__).parent
 FACE = json.loads((JOB / "face.json").read_text(encoding="utf-8"))
@@ -1886,9 +2053,10 @@ FULLSCREEN = [
 # Styles that never hide the speaker, when band.json says "none": a clean cut instead of the iris,
 # return {"mode": "hidden", "bg": BG} between hide_at and show_at.
 HALF = [
-    # (open_at, close_at)   only when band.json says "none" (the face fills the frame): every idea of the story
-    # table gets one. layout returns half(t, open_at, close_at, FACE, BG), and draw places the object on the panel,
-    # between L["panel_top"] + 40 and the captions, at least half the width. Nothing is drawn on the full frame.
+    # (open_at, close_at, bg)   only when band.json says "none" (the face fills the frame), only for an idea that has
+    # something to show. layout returns half(t, open_at, close_at, FACE, bg). On the panel: a real picture in a frame
+    # that runs off the bottom (c.shot, y1=H + 60), or the key word as big type (punch) on a colour panel
+    # (bg = a token colour, not BG). Nothing drawn for itself, and nothing on the full frame while he talks.
 ]
 
 
@@ -1897,9 +2065,9 @@ def layout(t):
     for hide_at, show_at, dot in FULLSCREEN:
         if hide_at - 0.25 <= t < (show_at + 0.35 if show_at is not None else float("inf")):
             return iris(t, hide_at, show_at, FACE["center"], dot, BG, INK)
-    for open_at, close_at in HALF:
+    for open_at, close_at, bg in HALF:
         if open_at - 0.15 <= t < close_at + 0.25:
-            return half(t, open_at, close_at, FACE, BG)
+            return half(t, open_at, close_at, FACE, bg)
     return {"mode": "full", "bg": BG, "panel_top": H}
 
 
@@ -1913,10 +2081,9 @@ def draw(t, c):
             p_out = seg(t, s["until"], s["until"] + 0.27)         # leaves faster than it came
             k = back(p_in) * (1 - expo_in(p_out))
             if k > 0:
-                # an example element; replace with the visual from the story table
-                c.card(240, mid - 70, 840, mid + 70, fill=PRIMARY, ink=INK, border=BORDER, radius=RADIUS,
-                       shadow=SHADOW, shadow_fill=ACCENT, scale=k)
-                c.text(540, mid, "מילה", 56, INK, 600)
+                # an example; replace with the visual of the story table: a real picture in a frame
+                # (c.shot(str(MATERIAL / "name.png"), ...)), or the spoken key word as big type:
+                punch(c, t, "מילה", s["t"], top, bottom, INK, until=s["until"])
 '''
 
 
@@ -2297,7 +2464,8 @@ PIC_MIN_W = 240   # a picture narrower than this on a 1080 frame reads as an ico
 def _record(c, rows):
     """Wrap one Canvas so a draw(t, c) call leaves a log: texts and drawn objects outside the caption rows.
     A card is the background of a label, so the shapes a card draws for itself are not objects."""
-    log = {"texts": [], "objects": 0, "all": [], "pics": []}
+    log = {"texts": [], "objects": 0, "all": [], "pics": [], "tinfo": [], "shapes": [], "cards": [], "frames": [],
+           "picbox": [], "imgs": []}
     depth = [0]
 
     def out_of_caps(y):
@@ -2321,6 +2489,31 @@ def _record(c, rows):
                     elif name == "rect":
                         if out_of_caps((float(v["y0"]) + float(v["y1"])) / 2):
                             log["objects"] += 1
+                    if name in ("rect", "line", "poly", "circle", "hand_ellipse") and float(v.get("alpha", 1.0)) > 0.05:
+                        # a shape drawn for itself, not the frame of a card, a picture or a word
+                        if name == "rect":
+                            yy = (float(v["y0"]) + float(v["y1"])) / 2
+                        elif name in ("line", "poly"):
+                            pts = [tuple(q) for q in v["points"]]
+                            yy = sum(float(q[1]) for q in pts) / max(1, len(pts))
+                        else:
+                            yy = float(v["cy"])
+                        # a flat colour ground under a full-screen card (half the frame or more) is not a shape
+                        big = name == "rect" and (abs(float(v["x1"]) - float(v["x0"])) * abs(float(v["y1"]) - float(v["y0"]))
+                                                  >= 0.5 * W * H)
+                        if out_of_caps(yy) and not big:
+                            log["shapes"].append((name, round(yy)))
+                    if name == "card" and float(v.get("alpha", 1.0)) > 0.05 and float(v.get("scale", 1.0)) > 0:
+                        sc = float(v.get("scale", 1.0))
+                        cx, cy = (float(v["x0"]) + float(v["x1"])) / 2, (float(v["y0"]) + float(v["y1"])) / 2
+                        hw, hh = (float(v["x1"]) - float(v["x0"])) / 2 * sc, (float(v["y1"]) - float(v["y0"])) / 2 * sc
+                        log["cards"].append((cx - hw, cy - hh, cx + hw, cy + hh))
+                    if name == "shot" and float(v.get("alpha", 1.0)) > 0.05 and float(v.get("scale", 1.0)) > 0:
+                        sc = float(v.get("scale", 1.0))
+                        cx, cy = (float(v["x0"]) + float(v["x1"])) / 2, (float(v["y0"]) + float(v["y1"])) / 2
+                        hw, hh = (float(v["x1"]) - float(v["x0"])) / 2 * sc, (float(v["y1"]) - float(v["y0"])) / 2 * sc
+                        log["frames"].append((cx - hw, cy - hh, cx + hw, cy + hh))
+                        log["objects"] += 1
                     elif name == "line":
                         pts = [tuple(q) for q in v["points"]]
                         if pts and out_of_caps(sum(float(q[1]) for q in pts) / len(pts)):
@@ -2335,12 +2528,13 @@ def _record(c, rows):
                     elif name == "image":
                         if out_of_caps(float(v["cy"])):
                             log["objects"] += 1
+                        if float(v.get("alpha", 1.0)) > 0.05:
+                            w2 = float(v["w"]) * float(v.get("scale", 1.0))
+                            log["imgs"].append((str(v.get("path", "")), float(v["cx"]), float(v["cy"]), w2))
                         w = float(v["w"]) * float(v.get("scale", 1.0))
                         if w >= PIC_MIN_W and 0 <= float(v["cy"]) <= 1600 and 0 <= float(v["cx"]) <= W \
                                 and float(v.get("alpha", 1.0)) > 0.3:
                             log["pics"].append(str(v.get("path", "")))
-                    elif name == "shot":
-                        log["objects"] += 1
                 except (KeyError, IndexError, TypeError, ValueError):
                     pass
             depth[0] += 1
@@ -2348,7 +2542,17 @@ def _record(c, rows):
                 r = orig(*args, **kw)
             finally:
                 depth[0] -= 1
+            if depth[0] == 0 and name == "text" and r:
+                try:
+                    v = sig.bind(*args, **kw).arguments
+                    txt = v.get("s")
+                    if isinstance(txt, str) and txt.strip() and float(v.get("alpha", 1.0)) > 0.05:
+                        log["tinfo"].append({"s": txt, "y": float(v["y"]), "size": float(v["size"]),
+                                             "box": tuple(float(q) for q in r), "cap": not out_of_caps(float(v["y"]))})
+                except (KeyError, TypeError, ValueError):
+                    pass
             if depth[0] == 0 and name == "shot" and r:
+                log["picbox"].append(tuple(float(q) for q in r))
                 # the picture inside the frame, as drawn: wide enough, and on the screen above y 1600
                 bx0, by0, bx1, by1 = r
                 vis_w = min(bx1, W) - max(bx0, 0)
@@ -2389,7 +2593,8 @@ def cmd_story(a):
     first_s, last_e = words[0]["s"], words[-1]["e"]
     end = getattr(scenes, "END", None)
     end = float(end) if end else float(probe(video)["duration"])
-    samples, logs, on_full = [], [], []
+    samples, logs, on_full, strip = [], [], [], []
+    base_bg = tuple(getattr(scenes, "BG", ()) or ())
     n = int(end / T["step"] + 1e-6)
     for i in range(n + 1):
         t = i * T["step"]
@@ -2418,6 +2623,24 @@ def cmd_story(a):
             low = int(al2.sum())
         on_full.append(mode == "full" and low >= T["min_px"])
         logs.append(log)
+        # the part of the frame under the captions while the half-frame panel is open: the video, the panel's own
+        # colour (a colour card), or what is drawn there; empty base background does not count
+        fr = None
+        if rows and mode == "split":
+            hv = int(L.get("h", H))
+            y_a = max(rows[1], 0)
+            if hv < H - 20 and y_a < H - 20:
+                pbg = tuple(L.get("bg", ()) or ())
+                if base_bg and pbg and tuple(round(float(q)) for q in pbg[:3]) != tuple(round(float(q)) for q in base_bg[:3]):
+                    fr = 1.0
+                else:
+                    cov = np.zeros((H - y_a, W), bool)
+                    if ov is not None:
+                        cov |= ov[y_a:H, :, 3] > 25
+                    if hv > y_a:
+                        cov[:hv - y_a] = True
+                    fr = float(cov.mean())
+        strip.append((fr, int(L.get("h", H)) if mode == "split" else None))
     problems = []
     hook = next((t for t, _, v in samples if v), None)
     hook_dl = round(first_s + T["hook_by"], 2)
@@ -2504,6 +2727,75 @@ def cmd_story(a):
     else:
         say(f"STORY real material on screen: {mat_pct:.0f}% of the visual time; material/ has {len(pics)} picture(s), "
             "so drawn objects are the fallback. Say in the story table and in the report which fallback and why  NOTE")
+    # rule 16: while he talks, nothing drawn for itself. A shape, a bar, a dot, an abstract timeline or progress bar
+    # reads as a placeholder (round 5, 04.12). What may be on screen: a real picture from material/ (c.shot, c.image),
+    # the spoken key word as big type (punch), and a card that carries words.
+    talk = [i for i, x in enumerate(samples) if first_s <= x[0] <= last_e]
+    drawn = []
+    for i in talk:
+        lg = logs[i]
+        why = [n for n, _ in lg["shapes"]]
+        for b in lg["cards"]:
+            if not any(b[0] <= ti["box"][0] + 2 and ti["box"][2] - 2 <= b[2] and b[1] - 2 <= (ti["box"][1] + ti["box"][3]) / 2 <= b[3] + 2
+                       for ti in lg["tinfo"]) and not (rows and rows[0] - 6 <= b[1] and b[3] <= rows[1] + 6):
+                why.append("empty card")
+        for path, cx, cy, w2 in lg["imgs"]:
+            try:
+                ok_pic = Path(path).resolve().parent == mdir.resolve()
+            except (OSError, ValueError):
+                ok_pic = False
+            if not ok_pic:
+                why.append("picture not from material/")
+        if why:
+            drawn.append((samples[i][0], why[0]))
+    ok = not drawn
+    say(f"STORY drawn shapes while he talks: {len(drawn) * T['step']:.1f}s"
+        + (f" (from {drawn[0][0]:.1f}s: {drawn[0][1]})" if drawn else "")
+        + ", allowed 0: a real picture (c.shot), the key word as big type (punch), or the panel stays closed  "
+        + ("OK" if ok else "PROBLEM"))
+    if not ok:
+        problems.append("drawn-shape")
+    # rule 3: a caption never collides with a card, a picture or a word drawn above it
+    hit = []
+    if rows:
+        r0, r1 = rows
+        def crosses(y0, y1):   # an edge inside the caption rows; a card wholly behind them (a backdrop) is fine
+            inside = r0 - 6 <= y0 and y1 <= r1 + 6
+            return not inside and ((r0 < y0 < r1) or (r0 < y1 < r1))
+        for i in talk:
+            lg = logs[i]
+            why = None
+            for ti in lg["tinfo"]:
+                if not ti["cap"] and ti["box"][1] < r1 and ti["box"][3] > r0:
+                    why = f'the text "{ti["s"]}"'
+            for b in lg["picbox"]:
+                if b[1] < r0 + 4 and b[3] > r0 + 4:
+                    why = "a picture"
+            for b in lg["cards"] + lg["frames"]:
+                if crosses(b[1], b[3]):
+                    why = "the edge of a card or frame"
+            if why:
+                hit.append((samples[i][0], why))
+    ok = not hit
+    say(f"STORY captions collide with something drawn: {len(hit) * T['step']:.1f}s"
+        + (f" (from {hit[0][0]:.1f}s: {hit[0][1]})" if hit else "") + f", allowed 0  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("caption-collision")
+    # no empty strip: while the panel is open, what is under the captions is the material, a colour card or the video
+    # only while the panel stands still: it rises and falls in a quarter second, with its content riding along
+    def _still(i):
+        hv = strip[i][1]
+        return all(0 <= j < len(strip) and strip[j][1] == hv for j in (i - 1, i + 1))
+    open_s = [(samples[i][0], strip[i][0]) for i in talk if strip[i][0] is not None and _still(i)]
+    empty = [x for x, fr in open_s if fr < 0.5]
+    if open_s:
+        ok = not empty
+        say(f"STORY empty strip under the captions while the panel is open: {len(empty) * T['step']:.1f}s"
+            + (f" (from {empty[0]:.1f}s)" if empty else "")
+            + ", allowed 0: a frame that runs off the bottom (c.shot), or a colour panel, half(..., bg=<colour>)  "
+            + ("OK" if ok else "PROBLEM"))
+        if not ok:
+            problems.append("empty-strip")
     # the captions were proofread against a second listen (kit proof, kit fix ... done)
     pr = wj.get("proof") or {}
     pjf = load_json(jd / "proof.json") or {}
@@ -2525,10 +2817,11 @@ def cmd_story(a):
         if not v or not (first_s <= t <= last_e):
             continue
         vis += 1
-        if log["objects"] or not log["texts"]:
+        small = [ti["s"] for ti in log["tinfo"] if not ti["cap"] and ti["size"] < KINETIC_MIN]
+        if log["objects"] or not small:
             continue
         near = {_norm_word(w["w"]) for w in words if w["s"] < t + 0.5 and w["e"] > t - 1.5}
-        said = [_norm_word(x) for txt in log["texts"] for x in txt.split()]
+        said = [_norm_word(x) for txt in small for x in txt.split()]
         if said and all(_sourced(x, near) for x in said):
             echo += 1
     echo_pct = 100 * echo / max(1, vis)
@@ -2674,7 +2967,7 @@ COMMANDS = {
     "strip": cmd_strip, "scaffold": cmd_scaffold, "render": cmd_render, "sfx": cmd_sfx, "mix": cmd_mix,
     "verify": cmd_verify, "remux": cmd_remux, "wait": cmd_wait, "open": cmd_open, "story": cmd_story,
     "cut": cmd_cut, "web": cmd_web, "add": cmd_add, "proof": cmd_proof, "fix": cmd_fix,
-    "drop": cmd_drop,
+    "drop": cmd_drop, "crop": cmd_crop, "sense": cmd_sense,
 }
 
 if __name__ == "__main__":
