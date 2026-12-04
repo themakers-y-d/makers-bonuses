@@ -1596,13 +1596,14 @@ def caption_chunks(words, max_words=3, max_gap=0.35):
     semicolon at the end of a chunk is dropped from its text, as in the video editor's captions."""
     out = []
     for w in words:
-        if out and len(out[-1]["words"]) < max_words and w["s"] - out[-1]["e"] < max_gap:
+        ended = bool(out) and out[-1]["words"][-1]["w"].rstrip()[-1:] in ".?!"   # a sentence ends with its chunk
+        if out and not ended and len(out[-1]["words"]) < max_words and w["s"] - out[-1]["e"] < max_gap:
             out[-1]["words"].append(w)
             out[-1]["e"] = w["e"]
         else:
             # a chunk that ends on "של", "את", "כי"... cuts the phrase in two: carry that word to the next chunk
             moved = []
-            if out and w["s"] - out[-1]["e"] < max_gap and len(out[-1]["words"]) > 1 \
+            if out and not ended and w["s"] - out[-1]["e"] < max_gap and len(out[-1]["words"]) > 1 \
                     and out[-1]["words"][-1]["w"].strip(".,") in LINK_WORDS:
                 moved = [out[-1]["words"].pop()]
                 out[-1]["e"] = out[-1]["words"][-1]["e"]
