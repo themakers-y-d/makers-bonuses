@@ -22,7 +22,8 @@ Commands
   sfx                            synthesize the sound library into the studio
   mix <video> <cues.json>        place sounds, add the bed, set loudness, write mix.wav
   story <video> [--presence overlay|iris|split|window] [--end-ok]   hook, empty stretches, speaker time, labels
-                                 that only repeat the caption, text held under 1.2s, a mid-sentence ending, closing, sourced words
+                                 that only repeat the caption, text held under 1.2s, a mid-sentence ending, closing, sourced words,
+                                 and nothing on the full frame when the face fills it (band none)
   cut <video> <second>           cut the end at the last whole sentence (sound fades), job files carried over
   render <video> --check t [t ...]   stills of the composite, with rule checks
   render <video> [--audio mix.wav] [--out file.mp4]  the full render (long, run in background)
@@ -955,8 +956,10 @@ def cmd_band(a):
         rule = ("narrow: the speaker stays on screen. One element at a time, no taller than the band, between the chin "
                 "and the captions. At most one full-screen moment, for the key line only")
     else:
-        rule = ("none: small elements (up to about 110 px tall) wherever there is room between the forbidden zone and "
-                "the captions, never above the head or in the margins, and up to two full-screen moments for the big ideas")
+        rule = ("none: the face fills the frame, so nothing is drawn on the full frame while he talks. Each idea opens a "
+                "half-frame: half(t, ...) lifts the video (cropped, never shrunk, the whole face stays) and a panel rises "
+                "under it, where the object is at least half the width, 1.25 to 3 s. Never above the head or in the margins. "
+                "Up to two full-screen punch cards")
     side = {}
     for k, (x0, x1) in {"left": (int(0.04 * W), int(face["forbid"][0]) - 20), "right": (int(face["forbid"][2]) + 20, W - 120)}.items():
         side[k] = [x0, x1] if x1 - x0 >= 0.18 * W else "too narrow"
@@ -1193,6 +1196,38 @@ def iris(t, hide_at, show_at, face_c, dot, bg, ink=(26, 26, 26), ring=6):
     return {"mode": "iris", "cx": face_c[0], "cy": face_c[1], "r": 38 + (rf - 38) * p, "bg": bg, "ink": ink, "ring": ring}
 
 
+def half(t, open_at, close_at, face, bg, h=None):
+    """The half-frame numbers, ready to return from layout(t), for a face that fills the frame (band.json says none).
+
+    The video is lifted and cropped, never shrunk: the whole face stays in the top part at full size, and a panel in
+    bg rises under it, where the object of the line is drawn big (at least half the width).
+    open_at:  the word the object lands on. The panel starts rising 0.15 s before, over 0.30 s (ease out).
+    close_at: when the object has left. The panel goes down over 0.25 s (ease in), faster than it came (rule 9).
+    h: the height of the video part once open. By default the face box plus 6% of H, between 45% and 62% of H.
+    The answer has "panel_top": the y where the panel starts at time t (H when closed), for draw to place the object.
+    Outside [open_at - 0.15, close_at + 0.25] the answer is simply full screen.
+    """
+    box = face["box"]
+    if h is None:
+        h = (box[3] - box[1]) + 0.06 * H
+    h = int(min(0.62 * H, max(0.45 * H, h)))
+    fy = (box[1] + box[3]) / 2
+    o0, o1 = open_at - 0.15, open_at + 0.15
+    c0, c1 = close_at, close_at + 0.25
+    if t < o0 or t >= c1:
+        return {"mode": "full", "bg": bg, "panel_top": H}
+    if t < o1:
+        k = ease_out_cubic(seg(t, o0, o1))
+    elif t < c0:
+        k = 1.0
+    else:
+        k = 1 - ease_in_cubic(seg(t, c0, c1))
+    cur = int(round(H + (h - H) * k))
+    if cur >= H:
+        return {"mode": "full", "bg": bg, "panel_top": H}
+    return {"mode": "split", "h": cur, "focus_y": fy, "bg": bg, "panel_top": cur}
+
+
 def current_word(t, words, max_hold=0.9):
     """The word on screen at time t for one-word captions: from its onset until the next onset, at most max_hold."""
     cur = None
@@ -1407,7 +1442,7 @@ SCAFFOLD = '''# -*- coding: utf-8 -*-
 import json
 from pathlib import Path
 from kit import (Canvas, W, H, clamp01, seg, back, ease_out_cubic, ease_in_cubic, ease_in_out_cubic, expo_in,
-                 bezier, spring, iris, current_word, caption_chunks, rand, hexrgb, on_twos, torn, morph)
+                 bezier, spring, iris, half, current_word, caption_chunks, rand, hexrgb, on_twos, torn, morph)
 
 JOB = Path(__file__).parent
 FACE = json.loads((JOB / "face.json").read_text(encoding="utf-8"))
@@ -1437,6 +1472,11 @@ FULLSCREEN = [
 ]
 # Styles that never hide the speaker, when band.json says "none": a clean cut instead of the iris,
 # return {"mode": "hidden", "bg": BG} between hide_at and show_at.
+HALF = [
+    # (open_at, close_at)   only when band.json says "none" (the face fills the frame): every idea of the story
+    # table gets one. layout returns half(t, open_at, close_at, FACE, BG), and draw places the object on the panel,
+    # between L["panel_top"] + 40 and the captions, at least half the width. Nothing is drawn on the full frame.
+]
 
 
 def layout(t):
@@ -1444,6 +1484,9 @@ def layout(t):
     for hide_at, show_at, dot in FULLSCREEN:
         if hide_at - 0.25 <= t < (show_at + 0.35 if show_at is not None else float("inf")):
             return iris(t, hide_at, show_at, FACE["center"], dot, BG, INK)
+    for open_at, close_at in HALF:
+        if open_at - 0.15 <= t < close_at + 0.25:
+            return half(t, open_at, close_at, FACE, BG)
     return {"mode": "full", "bg": BG}
 
 
@@ -1912,7 +1955,7 @@ def cmd_story(a):
     first_s, last_e = words[0]["s"], words[-1]["e"]
     end = getattr(scenes, "END", None)
     end = float(end) if end else float(probe(video)["duration"])
-    samples, logs = [], []
+    samples, logs, on_full = [], [], []
     n = int(end / T["step"] + 1e-6)
     for i in range(n + 1):
         t = i * T["step"]
@@ -1933,6 +1976,7 @@ def cmd_story(a):
                 al[max(0, rows[0]):min(H, rows[1])] = False
             px = int(al.sum())
         samples.append((round(t, 2), seen, px >= T["min_px"]))
+        on_full.append(mode == "full" and px >= T["min_px"])
         logs.append(log)
     problems = []
     hook = next((t for t, _, v in samples if v), None)
@@ -1985,6 +2029,16 @@ def cmd_story(a):
         + f", {presence} style allows {allowed}  {'OK' if ok else 'PROBLEM'}")
     if not ok:
         problems.append("full-screen")
+    # the face fills the frame (band none): an element drawn on the full frame can only be small, and a small
+    # element reads as an empty icon (round 3, 04.12). Every idea goes on a half-frame panel or a punch card.
+    if presence == "overlay" and str(band.get("rule", "")).startswith("none"):
+        small = [samples[i][0] for i in range(len(samples)) if on_full[i] and first_s <= samples[i][0] <= last_e]
+        ok = not small
+        say(f"STORY drawn on the full frame while he talks, with the face filling it: {len(small) * T['step']:.1f}s"
+            + (f" (from {small[0]:.1f}s)" if small else "") + ", allowed 0: put the object on a half-frame panel, "
+            "half(t, ...)  " + ("OK" if ok else "PROBLEM"))
+        if not ok:
+            problems.append("small-on-face")
     closing = any(v for t, _, v in samples if t > last_e)
     want = "--no-closing" not in a
     ok = closing or not want
