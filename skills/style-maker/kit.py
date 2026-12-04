@@ -25,6 +25,10 @@ Commands
                                  that only repeat the caption, text held under 1.2s, a mid-sentence ending, closing, sourced words,
                                  and nothing on the full frame when the face fills it (band none)
   cut <video> <second>           cut the end at the last whole sentence (sound fades), job files carried over
+  proof <video> [--terms "..."]  listen a second time, print every place the two listens differ and every unsure word
+  fix <video> take N | keep N | N "<words>" | done   decide each place; done marks the captions proofread
+  web <video> <name> <url | wiki:Title>   a real picture of a site, app or tool the video names, into material/
+  add <video> <name> <file>      a photo or screenshot the owner gave, into material/
   render <video> --check t [t ...]   stills of the composite, with rule checks
   render <video> [--audio mix.wav] [--out file.mp4]  the full render (long, run in background)
   verify <video.mp4> [--at t ...]    check the delivered file and pull frames from it
@@ -607,9 +611,56 @@ class Canvas:
     def text_width(self, s, size, weight=700, which="main"):
         return font(size * self.S, weight, which).getlength(visual(s)) / self.S
 
+    def shot(self, path, x0, y0, x1, y1, fill=(255, 255, 255), ink="#1a1a1a", border=5, radius=21, bar=False,
+             fit="contain", pad=14, shadow=None, shadow_fill=None, align="top", dots=("#ff6c4c", "#ffc83d", "#00a896"),
+             pic_bottom=None, scale=1.0, alpha=1.0):
+        """Real material in a frame: a card (like c.card) with the picture fitted inside it, corners rounded.
+        path: a file in the job's material folder (kit web / kit add). bar=True draws a browser bar on top.
+        fit="contain" shows the whole picture, fit="cover" fills the frame and crops the edges.
+        align="top" puts the picture at the top of the frame (right for a frame that runs off the bottom), or "center".
+        dots: the three colours of the browser bar, from the style tokens.
+        pic_bottom: the lowest y of the picture inside the frame (the captions' top minus 20, so they never cover it).
+        The frame may run off the bottom of the screen; keep what matters above y 1600."""
+        if scale <= 0 or alpha <= 0:
+            return
+        from PIL import Image, ImageDraw
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        hw, hh = (x1 - x0) / 2 * scale, (y1 - y0) / 2 * scale
+        x0, x1, y0, y1 = cx - hw, cx + hw, cy - hh, cy + hh
+        self.card(x0, y0, x1, y1, fill=fill, border=border, ink=ink, radius=radius, shadow=shadow,
+                  shadow_fill=shadow_fill, alpha=alpha)
+        top = y0
+        if bar:
+            bh = 46 * scale
+            self.rect(x0 + border * scale / 2, y0 + border * scale / 2, x1 - border * scale / 2, y0 + bh,
+                      fill=ink, radius=radius * scale, alpha=alpha)
+            for i, col in enumerate(dots):
+                self.circle(x0 + (30 + 26 * i) * scale, y0 + bh / 2 + 2, 8 * scale, fill=col, alpha=alpha)
+            top = y0 + bh
+        p = pad * scale + border * scale
+        ix0, iy0, ix1, iy1 = x0 + p, top + p, x1 - p, min(y1 - p, 1600, pic_bottom if pic_bottom else 1600)
+        if ix1 - ix0 < 4 or iy1 - iy0 < 4:
+            return
+        im = _material(path)
+        S = self.S
+        bw, bh2 = (ix1 - ix0) * S, (iy1 - iy0) * S
+        k = (max if fit == "cover" else min)(bw / im.width, bh2 / im.height)
+        w2, h2 = max(1, int(im.width * k)), max(1, int(im.height * k))
+        pic = im.resize((w2, h2), Image.LANCZOS)
+        if fit == "cover":
+            l, t = (w2 - int(bw)) // 2, (h2 - int(bh2)) // 2
+            pic = pic.crop((l, t, l + int(bw), t + int(bh2)))
+        mask = Image.new("L", pic.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, pic.width - 1, pic.height - 1), radius=max(0, (radius - 6) * S * scale), fill=255)
+        a = Image.composite(pic.getchannel("A"), mask, mask)
+        pic.putalpha(a)
+        X0 = int(ix0 * S + (bw - pic.width) / 2)
+        Y0 = int(iy0 * S + ((bh2 - pic.height) / 2 if align == "center" else 0))
+        self._put(pic, X0, Y0, alpha)
+
     def image(self, path, cx, cy, w, alpha=1.0, scale=1.0):
         from PIL import Image
-        im = Image.open(path).convert("RGBA")
+        im = _material(path).copy()
         w2 = max(1, int(w * scale * self.S))
         h2 = max(1, int(im.height * w2 / im.width))
         im = im.resize((w2, h2), Image.LANCZOS)
@@ -636,6 +687,18 @@ class Canvas:
 
 
 # ----------------------------------------------------------------------------- video io
+
+_MATERIAL_CACHE = {}
+
+
+def _material(path):
+    """A picture opened once per run (frames are many, files are few)."""
+    from PIL import Image
+    key = str(path)
+    if key not in _MATERIAL_CACHE:
+        _MATERIAL_CACHE[key] = Image.open(path).convert("RGBA")
+    return _MATERIAL_CACHE[key]
+
 
 def vf_fit():
     return (f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=bicubic,"
@@ -968,6 +1031,7 @@ def cmd_band(a):
         # half-frame: the panel starts near 55% of H, so captions above about 76% would sit where the object goes.
         # Our captions move down to 76% of H for the whole video (one place, never jumping); burned ones cannot move.
         cap_top = max(cap_top or 0, 0.76 * H)
+        bottom = max(top, min(H - 320, cap_top - 40))
     data = {"mode": "full", "band": [round(top), round(bottom)], "band_pct": round(pct, 1),
             "rule": rule, "side_margins_x": side,
             "captions_top": round(cap_top) if cap_top else None, "headline": [round(v) for v in head] if head else None,
@@ -1066,6 +1130,281 @@ def cmd_transcribe(a):
     else:
         say("PROBLEM the model heard no speech. Check that the video has sound, or try --lang auto")
         sys.exit(2)
+
+
+# ----------------------------------------------------------------------------- real material and the caption proof
+
+WEB_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+WIKI_UA = "style-maker-kit/1.0 (reel video tool; python urllib)"
+
+
+def _get(url, ua=WEB_UA, limit=12 << 20):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept-Language": "he,en;q=0.8"})
+    with urllib.request.urlopen(req, context=ssl_ctx(), timeout=30) as r:
+        return r.read(limit), r.headers.get("Content-Type", ""), r.geturl()
+
+
+def _save_material(jd, name, data, src, page):
+    import io
+    from PIL import Image
+    safe = re.sub(r"[^\w\-]+", "-", name, flags=re.UNICODE).strip("-") or "material"
+    mdir = jd / "material"
+    mdir.mkdir(parents=True, exist_ok=True)
+    im = Image.open(io.BytesIO(data))
+    im.load()
+    im = im.convert("RGBA")
+    if max(im.size) > 1600:
+        k = 1600 / max(im.size)
+        im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+    out = mdir / f"{safe}.png"
+    im.save(out)
+    src_file = mdir / "sources.json"
+    rows = load_json(src_file, []) or []
+    rows = [r for r in rows if r.get("file") != out.name] + [{"file": out.name, "name": name, "from": src, "page": page}]
+    save_json(src_file, rows)
+    say(f"MATERIAL {out}  {im.width}x{im.height}  from {src}")
+    if min(im.size) < 200:
+        say("NOTE small picture: fine for a logo or an icon inside a frame, too small to fill a frame")
+    return out
+
+
+def cmd_web(a):
+    """Bring a real picture of something the video names (a site, an app, a tool) into the job's material folder.
+    web <video> <name> <https://...>   the page's own share picture (og:image), or its icon
+    web <video> <name> wiki:<Title>    the picture of that Wikipedia article (wiki:he:<Title> for Hebrew Wikipedia)"""
+    import html as htmlmod
+    import urllib.parse
+    if len(a) < 3:
+        die("usage: web <video> <name> <https://... | wiki:Title>")
+    video, name, where = Path(a[0]), a[1], a[2]
+    jd = job_dir(video)
+    try:
+        if where.startswith("wiki:"):
+            rest = where[5:]
+            lang, title = ("he", rest[3:]) if rest.startswith("he:") else ("en", rest)
+            api = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(title.replace(" ", "_"))
+            j = json.loads(_get(api, WIKI_UA)[0].decode("utf-8"))
+            img = (j.get("originalimage") or {}).get("source") or ""
+            if not img or img.lower().split("?")[0].endswith(".svg") or (j.get("originalimage") or {}).get("width", 0) < 400:
+                img = (j.get("thumbnail") or {}).get("source") or img
+            if not img:
+                die(f"NO IMAGE the article {title} has no picture. Try the official site of the thing instead", 3)
+            data = None
+            # a bigger render of the same picture, in the sizes Wikimedia serves
+            for size in ((960, 500, 330) if "/thumb/" in img else (0,)):
+                try:
+                    data = _get(re.sub(r"/\d+px-", f"/{size}px-", img) if size else img, WIKI_UA)[0]
+                    img = re.sub(r"/\d+px-", f"/{size}px-", img) if size else img
+                    break
+                except Exception as e:
+                    say(f"SKIP size {size}: {e}")
+            if data is None:
+                die(f"NO IMAGE could not download the picture of {title}", 3)
+            _save_material(jd, name, data, img, j.get("content_urls", {}).get("desktop", {}).get("page", api))
+            return
+        data, ctype, final = _get(where)
+        if ctype.startswith("image/") and "svg" not in ctype:
+            _save_material(jd, name, data, final, where)
+            return
+        page = data.decode("utf-8", "ignore")
+        cands = []
+        for m in re.finditer(r"<meta\b[^>]*>", page, re.I):
+            tag = m.group(0)
+            if re.search(r"""(?:property|name)\s*=\s*["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["']""", tag, re.I):
+                c = re.search(r"""content\s*=\s*["']([^"']+)["']""", tag, re.I)
+                if c:
+                    cands.append(c.group(1))
+        icons = []
+        for m in re.finditer(r"<link\b[^>]*>", page, re.I):
+            tag = m.group(0)
+            if re.search(r"""rel\s*=\s*["'][^"']*(?:apple-touch-icon|icon)[^"']*["']""", tag, re.I):
+                c = re.search(r"""href\s*=\s*["']([^"']+)["']""", tag, re.I)
+                if c and not c.group(1).startswith("data:") and not c.group(1).lower().split("?")[0].endswith(".svg"):
+                    sz = re.search(r"""sizes\s*=\s*["'](\d+)""", tag, re.I)
+                    icons.append((int(sz.group(1)) if sz else (180 if "apple-touch" in tag else 16), c.group(1)))
+        cands += [u for _, u in sorted(icons, key=lambda x: -x[0])]   # the biggest icon first
+        for c in cands:
+            url = urllib.parse.urljoin(final, htmlmod.unescape(c))
+            try:
+                d2, ct2, _ = _get(url)
+                if "svg" in ct2:
+                    continue
+                _save_material(jd, name, d2, url, where)
+                return
+            except Exception as e:
+                say(f"SKIP {url}: {e}")
+        die(f"NO IMAGE the page {where} has no share picture or icon that can be read. "
+            "Try wiki:<the name> or another official page", 3)
+    except SystemExit:
+        raise
+    except Exception as e:
+        die(f"NO IMAGE could not read {where} ({e}). Try wiki:<the name> or another official page", 3)
+
+
+def cmd_add(a):
+    """Put a file the owner gave (photo, screenshot) into the material folder: add <video> <name> <file>."""
+    if len(a) < 3:
+        die("usage: add <video> <name> <file>")
+    f = Path(a[2])
+    if not f.exists():
+        die(f"no such file: {f}")
+    if f.suffix.lower() in (".heic", ".heif"):
+        die("HEIC photos cannot be read here. Ask the owner to send it as JPG or PNG (on iPhone: share, save as JPEG), "
+            "or to take a screenshot of the photo", 3)
+    try:
+        _save_material(job_dir(Path(a[0])), a[1], f.read_bytes(), str(f.name), "from the owner")
+    except Exception as e:
+        die(f"could not open {f.name} as a picture ({e})", 3)
+
+
+def _words_txt(jd, words):
+    (jd / "words.txt").write_text("\n".join(f"{w['s']:7.2f} {w['e']:7.2f}  {w['w']}" for w in words), encoding="utf-8")
+
+
+def cmd_proof(a):
+    """Listen to the video a second time, piece by piece, with the names of the video as context, and print every
+    place where the two listens differ, plus every word the model was unsure of. Nothing changes until kit fix.
+    proof <video> [--terms "Claude Code, After Effects, ..."]"""
+    import difflib
+    import wave
+    import numpy as np
+    video = Path(a[0])
+    jd = job_dir(video)
+    wj = load_json(jd / "words.json")
+    if not wj or not wj.get("words"):
+        die("no words.json, run transcribe first")
+    words = wj["words"]
+    terms = a[a.index("--terms") + 1] if "--terms" in a else ""
+    wav = jd / "proof16k.wav"
+    subprocess.run([ffmpeg_exe(), "-v", "error", "-y", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000",
+                    "-c:a", "pcm_s16le", str(wav)], check=True)
+    with wave.open(str(wav), "rb") as wf:
+        audio = np.frombuffer(wf.readframes(wf.getnframes()), np.int16).astype(np.float32) / 32768.0
+    from faster_whisper import WhisperModel
+    name = wj.get("model", "ivrit")
+    say(f"loading model {name} for the second listen")
+    model = WhisperModel(MODELS.get(name, MODELS["ivrit"]), device="cpu", compute_type="int8",
+                         download_root=str(STUDIO / "models"), revision=MODEL_REVISIONS.get(MODELS.get(name, "")))
+    # pieces of up to 9 s, cut at pauses, so each piece is a sentence or two
+    pieces, cur = [], [words[0]]
+    for w in words[1:]:
+        if w["e"] - cur[0]["s"] > 9 or w["s"] - cur[-1]["e"] > 0.6:
+            pieces.append(cur)
+            cur = []
+        cur.append(w)
+    pieces.append(cur)
+    new = []
+    prompt = (terms + ".") if terms else None
+    for pc in pieces:
+        s0, e0 = max(0.0, pc[0]["s"] - 0.3), pc[-1]["e"] + 0.3
+        seg_audio = audio[int(s0 * 16000):int(e0 * 16000)]
+        segs, _ = model.transcribe(seg_audio, language="he", beam_size=5, initial_prompt=prompt, word_timestamps=True,
+                                   condition_on_previous_text=False, vad_filter=False)
+        got = []
+        for sg in segs:
+            for w in sg.words or []:
+                t0 = s0 + w.start
+                # only words of this piece: the padding hears the edge of the next and previous ones
+                last_mid = (pc[-1]["s"] + pc[-1]["e"]) / 2
+                if pc[0]["s"] - 0.15 <= t0 < last_mid:
+                    got.append({"w": w.word.strip(), "s": round(t0, 2), "e": round(s0 + w.end, 2), "p": round(w.probability, 2)})
+        new += got
+        say(f"[{pc[0]['s']:6.2f}] first:  {' '.join(x['w'] for x in pc)}")
+        say(f"[{pc[0]['s']:6.2f}] second: {' '.join(x['w'] for x in got)}")
+    A = [_norm_word(w["w"]) for w in words]
+    B = [_norm_word(w["w"]) for w in new]
+    sm = difflib.SequenceMatcher(None, A, B, autojunk=False)
+    sugg = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            continue
+        old_ws, new_ws = words[i1:i2], new[j1:j2]
+        k = j2 - j1
+        if op == "insert" and (A[max(0, i1 - k):i1] == B[j1:j2] or A[i1:i1 + k] == B[j1:j2]):
+            continue   # the same words heard twice at the edge of two pieces
+        sugg.append({"n": len(sugg) + 1, "kind": op, "from": i1, "to": i2 - 1,
+                     "old": " ".join(w["w"] for w in old_ws), "new": " ".join(w["w"] for w in new_ws),
+                     "s": (old_ws or new_ws)[0]["s"], "e": (old_ws or new_ws)[-1]["e"], "new_words": new_ws,
+                     "decided": None})
+    unsure = [i for i, w in enumerate(words) if w.get("p", 1) < 0.6 and not any(x["from"] <= i <= x["to"] for x in sugg)]
+    for i in unsure:
+        sugg.append({"n": len(sugg) + 1, "kind": "unsure", "from": i, "to": i, "old": words[i]["w"], "new": "",
+                     "s": words[i]["s"], "e": words[i]["e"], "new_words": [], "decided": None})
+    save_json(jd / "proof.json", {"suggestions": sugg})
+    wj["proof"] = {"done": False, "open": len(sugg)}
+    save_json(jd / "words.json", wj)
+    say("")
+    for x in sugg:
+        if x["kind"] == "unsure":
+            say(f"#{x['n']:<3} {x['s']:6.2f}  word {x['from']}  \"{x['old']}\"  the model was unsure of it")
+        else:
+            say(f"#{x['n']:<3} {x['s']:6.2f}  words {x['from']}-{x['to']}  first \"{x['old']}\"  second \"{x['new']}\"")
+    say(f"PROOF {len(sugg)} places to decide. For each one: kit fix <video> take N (the second listen is right), "
+        "kit fix <video> keep N (the first is right), or kit fix <video> N \"<words>\" (join a word that was cut in two, "
+        "or the right spelling of a name). Only words one of the two listens heard. Then: kit fix <video> done")
+
+
+def cmd_fix(a):
+    """Decide the places kit proof printed. fix <video> take N | keep N | N "<words>" | done"""
+    if len(a) < 2:
+        die('usage: fix <video> take N | keep N | N "<words>" | done')
+    video = Path(a[0])
+    jd = job_dir(video)
+    wj = load_json(jd / "words.json")
+    pj = load_json(jd / "proof.json")
+    if not wj or not pj:
+        die("run kit proof first")
+    words, sugg = wj["words"], pj["suggestions"]
+    if a[1] == "done":
+        left = [x["n"] for x in sugg if not x.get("decided")]
+        if left:
+            die("not done yet, still to decide: " + ", ".join(f"#{n}" for n in left), 4)
+        wj["proof"] = {"done": True, "open": 0, "changed": sum(1 for x in sugg if x["decided"] in ("take", "text"))}
+        save_json(jd / "words.json", wj)
+        say(f"PROOF DONE {wj['proof']['changed']} places changed. The captions now follow the proofread words")
+        return
+    if a[1] in ("take", "keep"):
+        n, how, text = int(a[2]), a[1], None
+    else:
+        n, how, text = int(a[1]), "text", " ".join(a[2:]).strip()
+        if not text:
+            die('write the words: fix <video> N "<words>"')
+    x = next((y for y in sugg if y["n"] == n), None)
+    if not x:
+        die(f"no place #{n} in proof.json")
+    if x.get("decided"):
+        die(f"#{n} is already decided ({x['decided']})")
+    if how != "keep":
+        # replace the words of this place by time (indices shift after earlier changes)
+        s0, e0 = x["s"] - 0.005, x["e"] + 0.005
+        idx = [i for i, w in enumerate(words) if w["s"] >= s0 and w["e"] <= e0] if x["kind"] != "insert" else []
+        if how == "take":
+            repl = [{"w": w["w"], "s": w["s"], "e": w["e"], "p": 1.0} for w in x["new_words"]]
+        else:
+            toks = text.split()
+            span_s = words[idx[0]]["s"] if idx else x["s"]
+            span_e = words[idx[-1]]["e"] if idx else x["e"]
+            tot = sum(len(t) for t in toks) or 1
+            repl, t = [], span_s
+            for tk in toks:
+                d = (span_e - span_s) * len(tk) / tot
+                repl.append({"w": tk, "s": round(t, 2), "e": round(t + d, 2), "p": 1.0})
+                t += d
+        if idx:
+            words[idx[0]:idx[-1] + 1] = repl
+        else:
+            at = next((i for i, w in enumerate(words) if w["s"] > x["s"]), len(words))
+            words[at:at] = repl
+        say(f"#{n}: \"{x['old']}\" is now \"{' '.join(w['w'] for w in repl)}\"")
+    else:
+        say(f"#{n}: kept \"{x['old']}\"")
+    x["decided"] = how
+    save_json(jd / "proof.json", pj)
+    wj["words"] = words
+    wj["proof"] = {"done": False, "open": sum(1 for y in sugg if not y.get("decided"))}
+    save_json(jd / "words.json", wj)
+    _words_txt(jd, words)
 
 
 def cmd_strip(a):
@@ -1247,6 +1586,10 @@ def current_word(t, words, max_hold=0.9):
     return cur
 
 
+LINK_WORDS = {"של", "את", "על", "עם", "כי", "אם", "או", "גם", "רק", "כל", "לא", "אז", "זה", "זאת", "כמו", "הכי",
+              "אני", "אתם", "אתה", "את", "הוא", "היא", "אנחנו", "שאני", "שאתם", "כש", "יותר", "פשוט", "באמת", "ממש"}
+
+
 def caption_chunks(words, max_words=3, max_gap=0.35):
     """Group words into caption chunks of up to max_words, breaking on pauses longer than max_gap.
     Each chunk: {"text", "s", "e", "words"}. Draw the chunk whose s <= t < e. A comma, period or
@@ -1257,7 +1600,13 @@ def caption_chunks(words, max_words=3, max_gap=0.35):
             out[-1]["words"].append(w)
             out[-1]["e"] = w["e"]
         else:
-            out.append({"words": [w], "s": w["s"], "e": w["e"]})
+            # a chunk that ends on "של", "את", "כי"... cuts the phrase in two: carry that word to the next chunk
+            moved = []
+            if out and w["s"] - out[-1]["e"] < max_gap and len(out[-1]["words"]) > 1 \
+                    and out[-1]["words"][-1]["w"].strip(".,") in LINK_WORDS:
+                moved = [out[-1]["words"].pop()]
+                out[-1]["e"] = out[-1]["words"][-1]["e"]
+            out.append({"words": moved + [w], "s": (moved or [w])[0]["s"], "e": w["e"]})
     for ch in out:
         t = " ".join(x["w"] for x in ch["words"]).rstrip()
         while t and t[-1] in ".,…،;":
@@ -1454,6 +1803,7 @@ JOB = Path(__file__).parent
 FACE = json.loads((JOB / "face.json").read_text(encoding="utf-8"))
 BAND = json.loads((JOB / "band.json").read_text(encoding="utf-8"))["band"]      # [top, bottom] in px
 WORDS = json.loads((JOB / "words.json").read_text(encoding="utf-8"))["words"]   # [{"w","s","e"}]
+MATERIAL = JOB / "material"   # real pictures from kit web / kit add: c.shot(str(MATERIAL / "name.png"), x0, y0, x1, y1, ...)
 
 # ---- tokens: copy them from the style file (the tokens block), nowhere else
 BG = hexrgb("#fffbf1")
@@ -1862,6 +2212,7 @@ STORY_THRESHOLDS = {
     "max_echo": 25,       # % of the visual time that may be a label repeating the caption, with no object
     "end_tail": 0.3,      # speech closer than this to the end of the file = the video was cut mid-sentence
     "text_hold": 1.2,     # seconds any text outside the captions stays whole on screen, so it can be read
+    "material_min": 40,   # % of the visual time during the talk that shows real material, once material/ has 2+ pictures
 }
 HEB_PREFIX = "והבכלמש"
 
@@ -1886,7 +2237,7 @@ _OBJECTS = ("rect", "circle", "line", "hand_ellipse", "image", "poly")
 def _record(c, rows):
     """Wrap one Canvas so a draw(t, c) call leaves a log: texts and drawn objects outside the caption rows.
     A card is the background of a label, so the shapes a card draws for itself are not objects."""
-    log = {"texts": [], "objects": 0, "all": []}
+    log = {"texts": [], "objects": 0, "all": [], "pics": []}
     depth = [0]
 
     def out_of_caps(y):
@@ -1924,6 +2275,10 @@ def _record(c, rows):
                     elif name == "image":
                         if out_of_caps(float(v["cy"])):
                             log["objects"] += 1
+                        log["pics"].append(str(v.get("path", "")))
+                    elif name == "shot":
+                        log["objects"] += 1
+                        log["pics"].append(str(v.get("path", "")))
                 except (KeyError, IndexError, TypeError, ValueError):
                     pass
             depth[0] += 1
@@ -1933,7 +2288,7 @@ def _record(c, rows):
                 depth[0] -= 1
         setattr(c, name, f)
 
-    for n in _OBJECTS + ("text", "card"):
+    for n in _OBJECTS + ("text", "card", "shot"):
         wrap(n)
     return log
 
@@ -2052,6 +2407,37 @@ def cmd_story(a):
             "half(t, ...)  " + ("OK" if ok else "PROBLEM"))
         if not ok:
             problems.append("small-on-face")
+    # real material: once the material folder has pictures, objects are built from them, not drawn
+    mdir = jd / "material"
+    pics = sorted(p.name for p in mdir.glob("*.png")) if mdir.is_dir() else []
+    vis_talk = [(x, lg) for x, lg in zip(samples, logs) if x[2] and first_s <= x[0] <= last_e]
+    def _real(lg):
+        for q in lg["pics"]:
+            try:
+                if Path(q).resolve().parent == mdir.resolve():
+                    return True
+            except (OSError, ValueError):
+                pass
+        return False
+    real = sum(1 for _, lg in vis_talk if _real(lg))
+    mat_pct = 100 * real / max(1, len(vis_talk))
+    if len(pics) >= 2:
+        ok = mat_pct >= T["material_min"]
+        say(f"STORY real material on screen: {mat_pct:.0f}% of the visual time, from {len(pics)} pictures in material/ "
+            f"(needs {T['material_min']}%)  {'OK' if ok else 'PROBLEM'}")
+        if not ok:
+            problems.append("material")
+    else:
+        say(f"STORY real material on screen: {mat_pct:.0f}% of the visual time; material/ has {len(pics)} picture(s), "
+            "so drawn objects are the fallback. Say in the story table and in the report which fallback and why  NOTE")
+    # the captions were proofread against a second listen (kit proof, kit fix ... done)
+    pr = wj.get("proof") or {}
+    ok = bool(pr.get("done"))
+    say(f"STORY captions proofread against a second listen: {'yes' if ok else 'no'}"
+        + ("" if ok else " (run kit proof, decide every place with kit fix, then kit fix <video> done)")
+        + f"  {'OK' if ok else 'PROBLEM'}")
+    if not ok:
+        problems.append("captions-proof")
     closing = any(v for t, _, v in samples if t > last_e)
     want = "--no-closing" not in a
     ok = closing or not want
@@ -2212,7 +2598,7 @@ COMMANDS = {
     "frames": cmd_frames, "face": cmd_face, "band": cmd_band, "palette": cmd_palette, "transcribe": cmd_transcribe,
     "strip": cmd_strip, "scaffold": cmd_scaffold, "render": cmd_render, "sfx": cmd_sfx, "mix": cmd_mix,
     "verify": cmd_verify, "remux": cmd_remux, "wait": cmd_wait, "open": cmd_open, "story": cmd_story,
-    "cut": cmd_cut,
+    "cut": cmd_cut, "web": cmd_web, "add": cmd_add, "proof": cmd_proof, "fix": cmd_fix,
 }
 
 if __name__ == "__main__":
