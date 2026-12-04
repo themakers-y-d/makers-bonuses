@@ -1318,7 +1318,8 @@ def cmd_proof(a):
     wj = load_json(jd / "words.json")
     if not wj or not wj.get("words"):
         die("no words.json, run transcribe first")
-    words = wj["words"]
+    words = [{k: v for k, v in w.items() if k != "hide"} for w in wj["words"]]
+    wj["words"] = words
     terms = a[a.index("--terms") + 1] if "--terms" in a else ""
     wav = jd / "proof16k.wav"
     subprocess.run([ffmpeg_exe(), "-v", "error", "-y", "-i", str(video), "-vn", "-ac", "1", "-ar", "16000",
@@ -1768,9 +1769,10 @@ def half(t, open_at, close_at, face, bg, h=None):
 KINETIC_MIN = 110   # a text this big or bigger is kinetic type (the key word itself), not a label
 
 
-def punch(c, t, word, t0, top, bottom, color, x0=110, x1=970, weight=800, until=None):
+def punch(c, t, word, t0, top, bottom, color, x0=110, x1=930, weight=800, until=None):
     """The spoken key word as big kinetic type: it lands from large (1.25) on its onset t0 and springs back to 1,
-    as in the punch cards of the MAKERS reels. One or two words, as said. It fills the width x0..x1 and the height
+    as in the punch cards of the MAKERS reels. One or two words, as said. It fills the width x0..x1 (the Instagram-safe
+    x 110 to 930) and the height
     top..bottom (on a half-frame: L["panel_top"] + 40 to captions_top - 40), about 250 px tall when there is room.
     until: when it leaves (a quick fade over 0.15 s). Returns its box, or None when it is not on screen."""
     if t < t0 - 0.05 or (until is not None and t >= until + 0.15):
@@ -2492,17 +2494,19 @@ def _record(c, rows):
                     if name in ("rect", "line", "poly", "circle", "hand_ellipse") and float(v.get("alpha", 1.0)) > 0.05:
                         # a shape drawn for itself, not the frame of a card, a picture or a word
                         if name == "rect":
-                            yy = (float(v["y0"]) + float(v["y1"])) / 2
+                            bx = (float(v["x0"]), float(v["y0"]), float(v["x1"]), float(v["y1"]))
                         elif name in ("line", "poly"):
-                            pts = [tuple(q) for q in v["points"]]
-                            yy = sum(float(q[1]) for q in pts) / max(1, len(pts))
+                            pts = [(float(q[0]), float(q[1])) for q in v["points"]]
+                            bx = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts)) \
+                                if pts else (0, 0, 0, 0)
+                        elif name == "circle":
+                            r_ = float(v["r"])
+                            bx = (float(v["cx"]) - r_, float(v["cy"]) - r_, float(v["cx"]) + r_, float(v["cy"]) + r_)
                         else:
-                            yy = float(v["cy"])
-                        # a flat colour ground under a full-screen card (half the frame or more) is not a shape
-                        big = name == "rect" and (abs(float(v["x1"]) - float(v["x0"])) * abs(float(v["y1"]) - float(v["y0"]))
-                                                  >= 0.5 * W * H)
-                        if out_of_caps(yy) and not big:
-                            log["shapes"].append((name, round(yy)))
+                            bx = (float(v["cx"]) - float(v["rx"]), float(v["cy"]) - float(v["ry"]),
+                                  float(v["cx"]) + float(v["rx"]), float(v["cy"]) + float(v["ry"]))
+                        if out_of_caps((bx[1] + bx[3]) / 2):
+                            log["shapes"].append((name, bx))
                     if name == "card" and float(v.get("alpha", 1.0)) > 0.05 and float(v.get("scale", 1.0)) > 0:
                         sc = float(v.get("scale", 1.0))
                         cx, cy = (float(v["x0"]) + float(v["x1"])) / 2, (float(v["y0"]) + float(v["y1"])) / 2
@@ -2590,10 +2594,13 @@ def cmd_story(a):
     band = load_json(jd / "band.json", {}) or {}
     cap = band.get("captions_top") or band.get("captions_y")
     rows = (int(cap) - 10, int(cap + 0.11 * H)) if cap else None
+    if not band.get("captions_top") and band.get("captions_y"):
+        cy_ = float(band["captions_y"])          # split and window: captions_y is the middle of the caption line
+        rows = (int(cy_ - 0.055 * H), int(cy_ + 0.055 * H))
     first_s, last_e = words[0]["s"], words[-1]["e"]
     end = getattr(scenes, "END", None)
     end = float(end) if end else float(probe(video)["duration"])
-    samples, logs, on_full, strip = [], [], [], []
+    samples, logs, on_full, strip, lays = [], [], [], [], []
     base_bg = tuple(getattr(scenes, "BG", ()) or ())
     n = int(end / T["step"] + 1e-6)
     for i in range(n + 1):
@@ -2626,7 +2633,7 @@ def cmd_story(a):
         # the part of the frame under the captions while the half-frame panel is open: the video, the panel's own
         # colour (a colour card), or what is drawn there; empty base background does not count
         fr = None
-        if rows and mode == "split":
+        if rows and mode == "split" and str(band.get("rule", "")).startswith("none"):
             hv = int(L.get("h", H))
             y_a = max(rows[1], 0)
             if hv < H - 20 and y_a < H - 20:
@@ -2641,6 +2648,7 @@ def cmd_story(a):
                         cov[:hv - y_a] = True
                     fr = float(cov.mean())
         strip.append((fr, int(L.get("h", H)) if mode == "split" else None))
+        lays.append(L)
     problems = []
     hook = next((t for t, _, v in samples if v), None)
     hook_dl = round(first_s + T["hook_by"], 2)
@@ -2726,15 +2734,34 @@ def cmd_story(a):
             problems.append("material")
     else:
         say(f"STORY real material on screen: {mat_pct:.0f}% of the visual time; material/ has {len(pics)} picture(s), "
-            "so drawn objects are the fallback. Say in the story table and in the report which fallback and why  NOTE")
+            "so an idea with no picture gets the key word as big type (punch) or the panel stays closed. "
+            "Say in the story table and in the report which ideas got the word  NOTE")
     # rule 16: while he talks, nothing drawn for itself. A shape, a bar, a dot, an abstract timeline or progress bar
     # reads as a placeholder (round 5, 04.12). What may be on screen: a real picture from material/ (c.shot, c.image),
     # the spoken key word as big type (punch), and a card that carries words.
     talk = [i for i, x in enumerate(samples) if first_s <= x[0] <= last_e]
+    def _meets(a_, b_, pad=6):
+        return a_[0] < b_[2] + pad and b_[0] < a_[2] + pad and a_[1] < b_[3] + pad and b_[1] < a_[3] + pad
     drawn = []
     for i in talk:
-        lg = logs[i]
-        why = [n for n, _ in lg["shapes"]]
+        if samples[i][0] >= words[-1]["s"]:
+            continue
+        lg, Lx = logs[i], lays[i]
+        why = []
+        marks = [ti["box"] for ti in lg["tinfo"] if not ti["cap"]] + list(lg["picbox"])
+        for n, bx in lg["shapes"]:
+            if n == "rect":
+                cw = max(0.0, min(bx[2], W) - max(bx[0], 0)) * max(0.0, min(bx[3], H) - max(bx[1], 0))
+                if cw >= 0.5 * W * H:
+                    continue          # a flat colour ground under a full-screen card
+                if Lx.get("mode") == "window":
+                    wx, wy, ww, wh = (float(Lx.get(k, 0)) for k in ("x", "y", "w", "h"))
+                    if bx[0] <= wx + 2 and bx[1] <= wy + 2 and bx[2] >= wx + ww - 2 and bx[3] >= wy + wh - 2 \
+                            and bx[0] >= wx - 60 and bx[1] >= wy - 60 and bx[2] <= wx + ww + 60 and bx[3] <= wy + wh + 60:
+                        continue      # the frame of the speaker's window (axis 1d)
+            if n in ("line", "hand_ellipse") and any(_meets(bx, m) for m in marks):
+                continue              # a marker that circles, underlines or joins a word or a picture
+            why.append(n)
         for b in lg["cards"]:
             if not any(b[0] <= ti["box"][0] + 2 and ti["box"][2] - 2 <= b[2] and b[1] - 2 <= (ti["box"][1] + ti["box"][3]) / 2 <= b[3] + 2
                        for ti in lg["tinfo"]) and not (rows and rows[0] - 6 <= b[1] and b[3] <= rows[1] + 6):
@@ -2763,6 +2790,8 @@ def cmd_story(a):
             inside = r0 - 6 <= y0 and y1 <= r1 + 6
             return not inside and ((r0 < y0 < r1) or (r0 < y1 < r1))
         for i in talk:
+            if samples[i][0] >= words[-1]["s"]:
+                continue          # the closing card may land on the last word, with the captions stopped
             lg = logs[i]
             why = None
             for ti in lg["tinfo"]:
