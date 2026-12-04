@@ -3,7 +3,8 @@
 #   agent-map: the zip that ships on themakers.co.il/map (sha256 from install.txt), extracted with python -m zipfile,
 #              build_map.py --help, a map from a sample map.json, then the browser checks in check.cjs
 #   inline-editor: the zip that ships on themakers.co.il/editor, add_editor.py on a sample landing page, then edit,
-#              export and check the exported file is the page without any editor residue
+#              export and check the exported file is the page without any editor residue,
+#              and that the exported page given the editor again gets its own storage key
 # Usage: bash ci/skill-defects/run.sh "<empty work folder>"     Also runs by hand on a Mac.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -38,6 +39,8 @@ if [ -f "$W/landing/index-editable.html" ]; then
   if [ -f "$LOG/exported-index.html" ]; then
     mkdir -p "$W/again" && cp "$LOG/exported-index.html" "$W/again/index.html"
     $PY "$S/inline-editor/tools/add_editor.py" "$W/again/index.html" && row "editor: the exported page takes the editor again" PASS || row "editor: the exported page takes the editor again" FAIL
+    k1=$(grep -o "EDITOR_STORAGE_KEY = '[^']*'" "$W/landing/index-editable.html"); k2=$(grep -o "EDITOR_STORAGE_KEY = '[^']*'" "$W/again/index-editable.html" 2>/dev/null)
+    [ -n "$k2" ] && [ "$k1" != "$k2" ] && row "editor: the page given the editor again starts clean (own storage key)" PASS || row "editor: storage key reused on the re-edited page ($k1 / $k2)" FAIL
   fi
 fi
 cat "$R"
