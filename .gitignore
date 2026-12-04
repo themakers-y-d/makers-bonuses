@@ -2,3 +2,4 @@
 **/.walkthrough/.snap-*
 **/.walkthrough/vault-git-snapshot/
 .DS_Store
+__pycache__/
