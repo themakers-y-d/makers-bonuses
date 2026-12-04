@@ -698,6 +698,8 @@ def _material(path):
     from PIL import Image
     key = str(path)
     if key not in _MATERIAL_CACHE:
+        if not Path(path).is_file():
+            die(f"picture {Path(path).name} is not in material/ (kit drop took it out?). Take it out of scenes.py too")
         _MATERIAL_CACHE[key] = Image.open(path).convert("RGBA")
     return _MATERIAL_CACHE[key]
 
