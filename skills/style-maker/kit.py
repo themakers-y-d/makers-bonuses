@@ -2596,7 +2596,7 @@ def cmd_story(a):
     rows = (int(cap) - 10, int(cap + 0.11 * H)) if cap else None
     if not band.get("captions_top") and band.get("captions_y"):
         cy_ = float(band["captions_y"])          # split and window: captions_y is the middle of the caption line
-        rows = (int(cy_ - 0.055 * H), int(cy_ + 0.055 * H))
+        rows = (int(cy_ - 0.03 * H), int(cy_ + 0.03 * H))   # one caption line; band.json's band starts below it
     first_s, last_e = words[0]["s"], words[-1]["e"]
     end = getattr(scenes, "END", None)
     end = float(end) if end else float(probe(video)["duration"])
@@ -2748,7 +2748,7 @@ def cmd_story(a):
             continue
         lg, Lx = logs[i], lays[i]
         why = []
-        marks = [ti["box"] for ti in lg["tinfo"] if not ti["cap"]] + list(lg["picbox"])
+        marks = [ti["box"] for ti in lg["tinfo"] if not ti["cap"]]   # a marker is on a word, never on a screenshot (10b)
         for n, bx in lg["shapes"]:
             if n == "rect":
                 cw = max(0.0, min(bx[2], W) - max(bx[0], 0)) * max(0.0, min(bx[3], H) - max(bx[1], 0))
@@ -2760,7 +2760,7 @@ def cmd_story(a):
                             and bx[0] >= wx - 60 and bx[1] >= wy - 60 and bx[2] <= wx + ww + 60 and bx[3] <= wy + wh + 60:
                         continue      # the frame of the speaker's window (axis 1d)
             if n in ("line", "hand_ellipse") and any(_meets(bx, m) for m in marks):
-                continue              # a marker that circles, underlines or joins a word or a picture
+                continue              # a marker that circles, underlines or joins a word
             why.append(n)
         for b in lg["cards"]:
             if not any(b[0] <= ti["box"][0] + 2 and ti["box"][2] - 2 <= b[2] and b[1] - 2 <= (ti["box"][1] + ti["box"][3]) / 2 <= b[3] + 2
