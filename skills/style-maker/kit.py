@@ -958,11 +958,16 @@ def cmd_band(a):
     else:
         rule = ("none: the face fills the frame, so nothing is drawn on the full frame while he talks. Each idea opens a "
                 "half-frame: half(t, ...) lifts the video (cropped, never shrunk, the whole face stays) and a panel rises "
-                "under it, where the object is at least half the width, 1.25 to 3 s. Never above the head or in the margins. "
-                "Up to two full-screen punch cards")
+                "under it, where the object is at least half the width, 1.25 to 3 s, between panel_top + 40 and captions_top - 40. "
+                "Our captions sit at captions_top (76% of H or lower) for the whole video. Never above the head or in the "
+                "margins. Up to two full-screen punch cards")
     side = {}
     for k, (x0, x1) in {"left": (int(0.04 * W), int(face["forbid"][0]) - 20), "right": (int(face["forbid"][2]) + 20, W - 120)}.items():
         side[k] = [x0, x1] if x1 - x0 >= 0.18 * W else "too narrow"
+    if pct < 10:
+        # half-frame: the panel starts near 55% of H, so captions above about 76% would sit where the object goes.
+        # Our captions move down to 76% of H for the whole video (one place, never jumping); burned ones cannot move.
+        cap_top = max(cap_top or 0, 0.76 * H)
     data = {"mode": "full", "band": [round(top), round(bottom)], "band_pct": round(pct, 1),
             "rule": rule, "side_margins_x": side,
             "captions_top": round(cap_top) if cap_top else None, "headline": [round(v) for v in head] if head else None,
@@ -1203,7 +1208,8 @@ def half(t, open_at, close_at, face, bg, h=None):
     bg rises under it, where the object of the line is drawn big (at least half the width).
     open_at:  the word the object lands on. The panel starts rising 0.15 s before, over 0.30 s (ease out).
     close_at: when the object has left. The panel goes down over 0.25 s (ease in), faster than it came (rule 9).
-    h: the height of the video part once open. By default the face box plus 6% of H, between 45% and 62% of H.
+    h: the height of the video part once open. By default the face box plus 6% of H, between 45% and 62% of H
+       (a face taller than about 62% of H is cropped at the chin, never shrunk).
     The answer has "panel_top": the y where the panel starts at time t (H when closed), for draw to place the object.
     Outside [open_at - 0.15, close_at + 0.25] the answer is simply full screen.
     """
@@ -1487,7 +1493,7 @@ def layout(t):
     for open_at, close_at in HALF:
         if open_at - 0.15 <= t < close_at + 0.25:
             return half(t, open_at, close_at, FACE, BG)
-    return {"mode": "full", "bg": BG}
+    return {"mode": "full", "bg": BG, "panel_top": H}
 
 
 def draw(t, c):
@@ -1976,7 +1982,13 @@ def cmd_story(a):
                 al[max(0, rows[0]):min(H, rows[1])] = False
             px = int(al.sum())
         samples.append((round(t, 2), seen, px >= T["min_px"]))
-        on_full.append(mode == "full" and px >= T["min_px"])
+        low = 0
+        if ov is not None and mode == "full":
+            al2 = ov[..., 3] > 25
+            if rows:
+                al2[max(0, rows[0]):] = False      # captions and everything under them are not "on the face frame"
+            low = int(al2.sum())
+        on_full.append(mode == "full" and low >= T["min_px"])
         logs.append(log)
     problems = []
     hook = next((t for t, _, v in samples if v), None)
@@ -2032,7 +2044,8 @@ def cmd_story(a):
     # the face fills the frame (band none): an element drawn on the full frame can only be small, and a small
     # element reads as an empty icon (round 3, 04.12). Every idea goes on a half-frame panel or a punch card.
     if presence == "overlay" and str(band.get("rule", "")).startswith("none"):
-        small = [samples[i][0] for i in range(len(samples)) if on_full[i] and first_s <= samples[i][0] <= last_e]
+        # until the last word starts: the closing card may land on the last word (axis 12)
+        small = [samples[i][0] for i in range(len(samples)) if on_full[i] and first_s <= samples[i][0] < words[-1]["s"]]
         ok = not small
         say(f"STORY drawn on the full frame while he talks, with the face filling it: {len(small) * T['step']:.1f}s"
             + (f" (from {small[0]:.1f}s)" if small else "") + ", allowed 0: put the object on a half-frame panel, "
