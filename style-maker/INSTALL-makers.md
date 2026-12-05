@@ -95,7 +95,7 @@ cd ~/.claude/skills/style-maker && grep -l '^404' SKILL.md axes.md kit.py makers
 
 Expected: the line `---`, then `# MAKERS layer for style-maker`, then a number of at least 2 (the skill knows about the layer), then a size for each of the four files and a total, none of them zero, and the last line printing nothing.
 
-Anything wrong: download the bad file once more. If it fails again, tell the owner in one line that the download from GitHub does not go through, and stop. Nothing is deleted: pasting the install message again later finishes the job, and an older working version keeps working until then except for the file that failed.
+Anything wrong: download the bad file once more. If it fails again, tell the owner in one line that the download from GitHub does not go through, and stop. Nothing is deleted: pasting the install message again later finishes the job, and an older working version keeps working until then except for the file that failed. If SKILL.md and axes.md end up from two different versions, the skill notices it, says the install did not finish, and stops; pasting the install message again fixes it.
 
 All as expected: continue to step 5 without a message; the owner does not need the numbers.
 
