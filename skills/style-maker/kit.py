@@ -14,7 +14,8 @@ Commands
   sheet <video>                  12 frames with a percent ruler
   frames <video> <t> [<t> ...]   full frames at given seconds, with ruler and face box
   face <video> [--manual x0 y0 x1 y1]   find the face box, write face.json
-  band <video> [--mode full|split|window] [--captions-top P] [--headline P0 P1]   the free band between chin and captions, band.json
+  band <video> [--mode full|split|window] [--captions-top P] [--headline P0 P1] [--owner keep|half]
+                                 the free band between chin and captions, band.json; --owner records his answer when the face fills the frame
   palette <image>                5 colors from a logo, with roles and contrast
   transcribe <video> [--model ivrit|medium|small]      word timings, write words.json/words.txt
   strip <video> <from> <to> <y0%> <y1%> [--step 0.1]   caption strip to verify word timings
@@ -23,13 +24,15 @@ Commands
   mix <video> <cues.json>        place sounds, add the bed, set loudness, write mix.wav
   story <video> [--presence overlay|iris|split|window] [--end-ok]   hook, empty stretches, speaker time, labels
                                  that only repeat the caption, text held under 1.2s, a mid-sentence ending, closing, sourced words,
-                                 and nothing on the full frame when the face fills it (band none)
+                                 nothing on the full frame when the face fills it (band none), and in an overlay
+                                 style no half-frame or split unless the owner agreed (band --owner half)
   cut <video> <second>           cut the end at the last whole sentence (sound fades), job files carried over
   proof <video> [--terms "..."]  listen a second time, print every place the two listens differ and every unsure word
   fix <video> take N | keep N | N "<words>" | flag I J "<why>" | hide N | done   decide each place; done marks the captions proofread
+  fix <video> spell "<as written>" "<right>" | owner "<flagged>" ["<right>"]   after done: a spelling fix, or a caption the owner flagged
   web <video> <name> <url | wiki:Title>   a real picture of a site, app or tool the video names, into material/
   add <video> <name> <file>      a photo or screenshot the owner gave, into material/
-  drop <video> <name>            take a picture out of material/ (it does not show what the sentence says)
+  drop <video> <name> [words|blurry|unrelated]   take a picture out of material/, with the reason kit summary counts
   crop <video> <name> x0 y0 x1 y1   cut a picture in material/ to what matters, its source stays
   sense <video> [done]           after the proof: the whole transcript to read for words that make no sense
   render <video> --check t [t ...]   stills of the composite, with rule checks
@@ -37,6 +40,7 @@ Commands
   verify <video.mp4> [--at t ...]    check the delivered file and pull frames from it
   remux <video.mp4> <mix.wav>    replace only the sound of a rendered file (after a sound note)
   wait <log> <marker>            wait up to 90 s for a background job, print its latest line
+  summary <video> <mp4>          the report's lines (checked, caught, not fixed, time) from what the checks really found
   open <path>                    open a file with the system viewer
 
 Every frame is a function of time only (no clock, no unseeded randomness).
@@ -422,6 +426,7 @@ class Canvas:
     Drawing happens at 2x and is scaled down, so edges are smooth.
     Each element is drawn on its own small tile and blended, so alpha works.
     """
+    seen = None     # the full render sets a set here: every string drawn with text(), for kit summary
 
     def __init__(self):
         self.S = SS
@@ -564,6 +569,8 @@ class Canvas:
             s = s[:max(0, int(reveal))]
         if not s or size * self.S < 2 or alpha <= 0:
             return (x, y, x, y)
+        if Canvas.seen is not None and alpha > 0.05 and s.strip():
+            Canvas.seen.add(s.strip())
         S = self.S
         f = font(size * S, weight, which)
         vs = visual(s)
@@ -1033,17 +1040,33 @@ def cmd_band(a):
     side = {}
     for k, (x0, x1) in {"left": (int(0.04 * W), int(face["forbid"][0]) - 20), "right": (int(face["forbid"][2]) + 20, W - 120)}.items():
         side[k] = [x0, x1] if x1 - x0 >= 0.18 * W else "too narrow"
+    owner = a[a.index("--owner") + 1] if "--owner" in a and a.index("--owner") + 1 < len(a) else None
+    if owner not in (None, "keep", "half"):
+        die("--owner is keep (he stays full screen, as he chose) or half (he agreed to the half-frame for this video)")
     if pct < 10:
         # half-frame: the panel starts near 55% of H, so captions above about 76% would sit where the object goes.
         # Our captions move down to 76% of H for the whole video (one place, never jumping); burned ones cannot move.
         cap_top = max(cap_top or 0, 0.76 * H)
+        if owner == "keep":
+            # the owner's answer wins over the footage (05.12): he stays full screen, the animation is small,
+            # one element at a time between the chin and the captions, never on the face
+            top = min(top, face["forbid"][3] + 20)
+            rule = ("kept: the face fills the frame and the owner chose to stay full screen, so the video never moves "
+                    "(no half-frame). One element at a time in the band, as tall as the band and up to the full safe "
+                    "width, never on the face. Up to two full-screen punch cards for the key lines")
         bottom = max(top, min(H - 320, cap_top - 40))
     data = {"mode": "full", "band": [round(top), round(bottom)], "band_pct": round(pct, 1),
             "rule": rule, "side_margins_x": side,
             "captions_top": round(cap_top) if cap_top else None, "headline": [round(v) for v in head] if head else None,
             "instagram_safe": {"x": [110, 930], "y": [270, 1600]}}
+    if pct < 10:
+        data["owner"] = owner
     save_json(jd / "band.json", data)
     say(json.dumps(data, ensure_ascii=False))
+    if pct < 10 and owner is None:
+        say("ASK THE OWNER the face fills the frame. In an overlay style (axis 1a) he chose to stay full screen: ask him "
+            "in one line whether to keep that (small animation under the chin) or move to a half-frame for this video "
+            "only, then run band again with --owner keep or --owner half. Never switch without his answer")
 
 
 def cmd_palette(a):
@@ -1377,7 +1400,8 @@ def cmd_proof(a):
         sugg.append({"n": len(sugg) + 1, "kind": "unsure", "from": i, "to": i, "old": words[i]["w"], "new": "",
                      "s": words[i]["s"], "e": words[i]["e"], "new_words": [], "decided": None})
     stamp = _words_stamp(words)
-    save_json(jd / "proof.json", {"suggestions": sugg, "base": words, "stamp": stamp})
+    kept = (load_json(jd / "proof.json", {}) or {}).get("spelled", [])   # spelling fixes and owner flags stay on record
+    save_json(jd / "proof.json", {"suggestions": sugg, "base": words, "stamp": stamp, "spelled": kept})
     wj["proof"] = {"done": False, "open": len(sugg), "stamp": stamp}
     save_json(jd / "words.json", wj)
     say("")
@@ -1393,7 +1417,8 @@ def cmd_proof(a):
 
 def cmd_fix(a):
     """Decide the places kit proof printed. fix <video> take N | keep N | N "<words>" | done"""
-    usage = 'usage: fix <video> take N | keep N | N "<words>" | flag I J "<why>" | hide N | done'
+    usage = ('usage: fix <video> take N | keep N | N "<words>" | flag I J "<why>" | hide N | done'
+             ' | spell "<as written>" "<right spelling>" | owner "<what he flagged>" ["<right words>"]')
     if len(a) < 2:
         die(usage)
     video = Path(a[0])
@@ -1414,6 +1439,9 @@ def cmd_fix(a):
         if not sense or not sense.get("read"):
             die("read the whole transcript first: kit sense <video>, flag what makes no sense, then kit sense <video> done", 4)
         words = _apply_sense(sense["base"], [x for x in sugg if x["kind"] == "sense"])
+        for r in pj.get("spelled", []):
+            if r.get("right"):
+                words, _ = _apply_spell(words, r["wrong"], r["right"])
         changed = sum(1 for x in sugg if x["decided"] in ("take", "text"))
         hidden = [x for x in sugg if x["kind"] == "sense" and x["decided"] == "hide"]
         wj["words"] = words
@@ -1450,6 +1478,36 @@ def cmd_fix(a):
         save_json(jd / "words.json", wj)
         say(f'#{n} flagged: "{old}" ({why}). Decide it: kit fix <video> {n} "<the words one of the two listens heard>" '
             f"when a listen had it right, or kit fix <video> hide {n} when no listen did: the captions skip it and you ask the owner")
+        return
+    if a[1] in ("spell", "owner"):
+        # spell: the same sound written right ("לאורכי" is "לעורכי", a name's spelling), never another word.
+        # owner: a caption the owner flagged; it stays on record, and kit summary says if it is still in the video.
+        wrong = a[2].strip() if len(a) > 2 else ""
+        right = " ".join(a[3:]).strip() if len(a) > 3 else ""
+        if not wrong or (a[1] == "spell" and not right):
+            die(usage)
+        if not (wj.get("proof") or {}).get("done"):
+            die("finish the proof first (kit fix <video> done), then fix the spelling", 4)
+        n_ = 0
+        if right:
+            words, n_ = _apply_spell(wj["words"], wrong, right)
+            if n_:
+                wj["words"] = words
+                save_json(jd / "words.json", wj)
+                _words_txt(jd, words)
+        if a[1] == "spell" and not n_:
+            die(f'"{wrong}" is not in the captions as written. Copy it exactly from words.txt', 4)
+        pj.setdefault("spelled", []).append({"wrong": wrong, "right": right, "by": "owner" if a[1] == "owner" else "me",
+                                             "applied": n_})
+        save_json(jd / "proof.json", pj)
+        if n_:
+            say(f'FIXED "{wrong}" is now "{right}" in {n_} place(s). Render again so the video has it')
+        elif right:
+            say(f'NOT FOUND "{wrong}" is not in the captions as written. Recorded as the owner\'s note; '
+                "copy the words exactly from words.txt and run it again")
+        else:
+            say(f'RECORDED the owner flagged "{wrong}". Fix it (kit fix <video> owner "{wrong}" "<right words>"), '
+                "render again, and kit summary says if it is still in the video")
         return
     try:
         if a[1] in ("take", "keep", "hide"):
@@ -1523,6 +1581,37 @@ def cmd_crop(a):
     say(f"CROPPED {f.name} to {x1 - x0}x{y1 - y0}, the source stays as it was")
 
 
+def _apply_spell(words, wrong, right):
+    """Replace every run of words that reads `wrong` (punctuation and niqqud aside) with `right`, keeping the times of
+    the run. Returns (new words, number of places)."""
+    want = [_norm_word(x) for x in wrong.split() if _norm_word(x)]
+    toks = right.split()
+    if not want or not toks:
+        return words, 0
+    out, i, n = [], 0, 0
+    norm = [_norm_word(w["w"]) for w in words]
+    while i < len(words):
+        if norm[i:i + len(want)] == want:
+            run = words[i:i + len(want)]
+            s0, e0 = run[0]["s"], run[-1]["e"]
+            tail = re.search(r"[.,?!:;…]+$", run[-1]["w"].strip())
+            tk = list(toks)
+            if tail and not re.search(r"[.,?!:;…]$", tk[-1]):
+                tk[-1] += tail.group(0)
+            tot = sum(len(x) for x in tk) or 1
+            t = s0
+            for x in tk:
+                d = (e0 - s0) * len(x) / tot
+                out.append({"w": x, "s": round(t, 2), "e": round(t + d, 2), "p": 1.0})
+                t += d
+            i += len(want)
+            n += 1
+        else:
+            out.append(words[i])
+            i += 1
+    return out, n
+
+
 def _apply_sense(base, places):
     words = [dict(w) for w in base]
     for x in sorted((y for y in places if y.get("decided") in ("text", "hide")), key=lambda y: y["from"], reverse=True):
@@ -1585,18 +1674,26 @@ def cmd_sense(a):
 
 def cmd_drop(a):
     """Take a picture out of the material folder (one that does not show what the sentence says):
-    drop <video> <name>"""
+    drop <video> <name> [words|blurry|unrelated]"""
     if len(a) < 2:
-        die("usage: drop <video> <name>")
+        die("usage: drop <video> <name> [words|blurry|unrelated]")
     jd = job_dir(Path(a[0]))
     safe = re.sub(r"[^\w\-]+", "-", a[1], flags=re.UNICODE).strip("-") or "material"
     mdir = jd / "material"
     f = mdir / f"{safe}.png"
     if not f.exists():
         die(f"no picture {f.name} in {mdir}")
+    why = " ".join(a[2:]).strip()
+    if why and why not in ("words", "blurry", "unrelated"):
+        die("the reason is words (a sentence on it that was not said), blurry, or unrelated")
     f.unlink()
     rows = [r for r in (load_json(mdir / "sources.json", []) or []) if r.get("file") != f.name]
     save_json(mdir / "sources.json", rows)
+    if why:
+        # kit summary counts the pictures that did not go up, and why
+        dropped = load_json(mdir / "dropped.json", []) or []
+        dropped.append({"file": f.name, "why": why})
+        save_json(mdir / "dropped.json", dropped)
     say(f"DROPPED {f.name}, {len(list(mdir.glob('*.png')))} pictures left in material/")
 
 
@@ -1966,6 +2063,11 @@ def cmd_render(a):
     size = W * H * 3
     last = np.zeros((H, W, 3), np.uint8)
     face_frames, lum_prev, jumps, frozen = [], None, [], 0
+    wj = load_json(jd / "words.json", {}) or {}
+    cap_words = [[w["w"], w["s"]] for w in wj.get("words", []) if not w.get("hide")]
+    talk = (wj["words"][0]["s"], wj["words"][-1]["e"]) if wj.get("words") else (0.0, -1.0)
+    modes = {}
+    Canvas.seen = set()
     t_start = time.time()
     say(f"rendering {nframes} frames to {out}")
     for i in range(nframes):
@@ -1973,6 +2075,9 @@ def cmd_render(a):
         if raw and len(raw) == size:
             last = np.frombuffer(raw, np.uint8).reshape(H, W, 3)
         t = i / FPS
+        if talk[0] <= t <= talk[1]:
+            md = str(scenes.layout(t).get("mode", "full"))
+            modes[md] = modes.get(md, 0) + 1
         fr, alpha, pl = compose(last, t, scenes, lay)
         if t > info["duration"] + 0.05 and pl is not None:
             frozen += 1
@@ -2002,6 +2107,13 @@ def cmd_render(a):
             "Make layout return hidden or a closed iris after the last word.")
     if jumps and not flashes:
         say(f"NOTE single brightness jumps (cuts in the source or iris edges) at {jumps[:10]}")
+    # kit summary reads this: what this render really drew, so the report says only what is in the file
+    save_json(jd / "render.json", {"out": str(out), "size": out.stat().st_size, "finished": time.time(),
+                                   "rule1": not face_frames, "face_frames": face_frames[:20],
+                                   "rule8": not flashes, "frozen": frozen,
+                                   "caption_words": cap_words, "screen_texts": sorted(Canvas.seen),
+                                   "talk_seconds_by_layout": {k: round(v / FPS, 1) for k, v in modes.items()}})
+    Canvas.seen = None
     say(f"DONE {out}")
 
 
@@ -2055,7 +2167,8 @@ FULLSCREEN = [
 # Styles that never hide the speaker, when band.json says "none": a clean cut instead of the iris,
 # return {"mode": "hidden", "bg": BG} between hide_at and show_at.
 HALF = [
-    # (open_at, close_at, bg)   only when band.json says "none" (the face fills the frame), only for an idea that has
+    # (open_at, close_at, bg)   only when band.json says "none" (the face fills the frame) and, in an overlay style,
+    # "owner": "half" (he agreed to it for this video; "kept" means he stays full screen), only for an idea that has
     # something to show. layout returns half(t, open_at, close_at, FACE, bg). On the panel: a real picture in a frame
     # that runs off the bottom (c.shot, y1=H + 60), or the key word as big type (punch) on a colour panel
     # (bg = a token colour, not BG). Nothing drawn for itself, and nothing on the full frame while he talks.
@@ -2337,6 +2450,8 @@ def cmd_mix(a):
         problems.append(f"rule 10: true peak {tp:.1f} dBTP is above -1. Lower the loudest cue db and mix again")
     for pr in problems:
         say("PROBLEM " + pr)
+    save_json(jd / "mix.json", {"ok": not problems, "cues": len(spec.get("cues", [])), "gap": gap,
+                                "true_peak": tp, "at": time.time()})
     if problems:
         say("MIX NOT READY: fix the problems above in cues.json and run mix again")
         sys.exit(2)
@@ -2358,6 +2473,7 @@ def cmd_verify(a):
         ok = False; say("PROBLEM size is not 1080x1920")
     if "h264" not in p:
         ok = False; say("PROBLEM video is not h264")
+    li = tp = None
     if not info["has_audio"]:
         ok = False; say("PROBLEM no audio in the delivered file")
     else:
@@ -2381,6 +2497,8 @@ def cmd_verify(a):
             d.text((x + 6, y + 6), f"{t:.2f}s", fill=(255, 255, 255))
     sp = outd / "sheet.png"
     sheet.save(sp)
+    save_json(outd / "verify.json", {"file": str(video), "size": video.stat().st_size, "ok": ok, "lufs": li,
+                                     "true_peak": tp, "frames_at": [round(t, 2) for t in ts], "at": time.time()})
     say(f"DELIVERED FRAMES {sp}")
     say("FILE OK" if ok else "FILE HAS PROBLEMS")
 
@@ -2681,7 +2799,7 @@ def cmd_story(a):
             fulls.append((r0, min(t, last_e)))
             r0 = None
     allowed = T["max_full"][presence]
-    if presence == "overlay" and str(band.get("rule", "")).startswith("none"):
+    if presence == "overlay" and str(band.get("rule", "")).startswith(("none", "kept")):
         allowed = 2  # no free band on camera: the band rule allows up to two full-screen moments
     # the allowed full-screen moments of up to max_full_len seconds do not count against presence,
     # so one card on the key line does not fail a short video
@@ -2702,6 +2820,24 @@ def cmd_story(a):
         problems.append("full-screen")
     # the face fills the frame (band none): an element drawn on the full frame can only be small, and a small
     # element reads as an empty icon (round 3, 04.12). Every idea goes on a half-frame panel or a punch card.
+    # the owner's answer to axis 1 wins over the footage (05.12): an overlay style moves to a half-frame or a split
+    # only after he said yes to it for this video (band --owner half). Never silently.
+    if presence == "overlay":
+        moved = sorted({round(samples[i][0], 1) for i in range(len(samples))
+                        if lays[i].get("mode") in ("split", "window") and first_s <= samples[i][0] <= last_e})
+        rule_ = str(band.get("rule", ""))
+        if rule_.startswith("none") and band.get("owner") != "half":
+            problems.append("owner-choice")
+            say("STORY PROBLEM the face fills the frame and the owner chose to stay full screen (overlay). Ask him in one "
+                "line: keep full screen with a small animation, or a half-frame for this video only. Then kit band "
+                "... --owner keep (or --owner half) and run story again")
+        elif moved and band.get("owner") != "half":
+            problems.append("layout")
+            say(f"STORY PROBLEM the video moves to a half-frame or a split at {moved[0]:.1f}s ({len(moved) * T['step']:.1f}s in all), "
+                "but the owner chose to stay full screen (overlay) and did not agree to anything else. layout returns "
+                '{"mode": "full"} while he talks')
+        else:
+            say(f"STORY layout follows the owner's answer ({'half-frame he agreed to' if band.get('owner') == 'half' else 'full screen'})  OK")
     if presence == "overlay" and str(band.get("rule", "")).startswith("none"):
         # until the last word starts: the closing card may land on the last word (axis 12)
         small = [samples[i][0] for i in range(len(samples)) if on_full[i] and first_s <= samples[i][0] < words[-1]["s"]]
@@ -2930,6 +3066,11 @@ def cmd_story(a):
     else:
         say("STORY words on screen: all from the video or the answers  OK")
     say("STORY OK" if not problems else f"STORY NOT READY: {', '.join(problems)}")
+    # kit summary reads this: what the story check really found, on which scenes.py
+    save_json(jd / "story.json", {"ok": not problems, "problems": problems, "presence": presence,
+                                  "seen_pct": round(seen_pct), "hook": hook, "first_word": first_s,
+                                  "words_ok": not bad, "scenes_mtime": (jd / "scenes.py").stat().st_mtime,
+                                  "at": time.time()})
     if problems:
         sys.exit(4)
 
@@ -2990,13 +3131,215 @@ def cmd_open(a):
     say(f"OPENED {p}")
 
 
+# ----------------------------------------------------------------------------- commands: the report's gap lines
+
+STORY_PROBLEM_HE = {
+    "caption-collision": "משהו נוגע בכתוביות", "captions-proof": "הכתוביות לא הוגהו עד הסוף",
+    "closing": "הסגירה בסוף לא לפי הסגנון", "drawn-shape": "צורות מצוירות בלי תוכן",
+    "echo": "כרטיסים שרק חוזרים על הכתוביות", "empty-strip": "רקע ריק מתחת לכתוביות",
+    "ending": "הסרטון אולי נגמר באמצע משפט", "full-screen": "יותר רגעי מסך מלא ממה שהסגנון מרשה",
+    "gap": "קטע של יותר משלוש שניות בלי ויזואל", "hook": "הוויזואל הראשון מאחר",
+    "layout": "המיקום שלך בסרטון לא כמו שבחרת", "material": "מעט מדי חומר אמיתי על המסך",
+    "owner-choice": "לא נשאלת על המיקום, אף שהפנים ממלאות את המסך", "presence": "הפנים על המסך פחות ממה שהסגנון דורש",
+    "small-on-face": "אלמנטים קטנים על הפריים המלא", "text-hold": "טקסט שיורד מהמסך לפני שאפשר לקרוא אותו",
+    "words": "מילים על המסך שלא נאמרו ולא נכתבו בתשובות",
+}
+RUN_MAX_H = 6   # a start time older than this is not this run: the time line is left out
+
+
+def _runs(tokens, want):
+    """How many times the run of normalized words `want` appears in `tokens`."""
+    k = len(want)
+    return sum(1 for i in range(len(tokens) - k + 1) if k and tokens[i:i + k] == want)
+
+
+def _toks(phrase):
+    return [x for x in (_norm_word(y) for y in phrase.split()) if x]
+
+
+def _drop_runs(seq, want):
+    """seq with every run of `want` taken out (a gap left in its place, so nothing joins across it)."""
+    out, i, k = [], 0, len(want)
+    while i < len(seq):
+        if k and seq[i:i + k] == want:
+            out.append(None)
+            i += k
+        else:
+            out.append(seq[i])
+            i += 1
+    return out
+
+
+def _on_screen(phrase, seqs, besides=""):
+    """True when the phrase is in the video: in the caption words or in any other text drawn on screen,
+    not counting the places where it is only part of `besides` (the right words that contain it)."""
+    want, other = _toks(phrase), _toks(besides)
+    return bool(want) and any(_runs(_drop_runs(q, other) if other else q, want) for q in seqs)
+
+
+def cmd_summary(a):
+    """The gap lines of the report, from what the checks really found and what the render really drew.
+    summary <video> <the MP4 the owner gets>. The model copies the lines between SUMMARY and END SUMMARY as they are."""
+    if len(a) < 2:
+        die("usage: summary <video> <the MP4 the owner gets>")
+    video, mp4 = Path(a[0]), Path(a[1])
+    if not mp4.exists():
+        die(f"no file at {mp4}: give the MP4 the owner gets (the copy next to the original)")
+    jd = job_dir(video)
+    wj = load_json(jd / "words.json", {}) or {}
+    pj = load_json(jd / "proof.json", {}) or {}
+    st = load_json(jd / "story.json")
+    rj = load_json(jd / "render.json")
+    vj = load_json(jd / "delivered" / "verify.json")
+    mj = load_json(jd / "mix.json")
+    band = load_json(jd / "band.json", {}) or {}
+    now_caps = [[w["w"], w["s"]] for w in wj.get("words", []) if not w.get("hide")]
+    caps = [[str(c[0]), float(c[1])] for c in rj["caption_words"]] if rj else now_caps
+    seqs = [[x for x in (_norm_word(w) for w, _ in caps) if x]] + [_toks(t) for t in (rj or {}).get("screen_texts", [])]
+    passed, failed, caught, open_ = [], [], [], []
+    delivered = ""
+
+    scenes_p = jd / "scenes.py"
+    fresh = bool(st) and scenes_p.exists() and abs(st.get("scenes_mtime", 0) - scenes_p.stat().st_mtime) < 0.01
+    if not fresh:
+        failed.append("בדיקת הסיפור לא רצה על הגרסה האחרונה של הסצנות")
+    else:
+        probs = st.get("problems", [])
+        if st.get("words_ok"):
+            passed.append("כל מילה על המסך נאמרה בסרטון או נכתבה בתשובות")
+        if "presence" not in probs:
+            passed.append(f"הפנים על המסך {st.get('seen_pct')}% מזמן הדיבור")
+        if st.get("hook") is not None and "hook" not in probs:
+            passed.append(f"האנימציה מתחילה בשנייה {float(st['hook']):.1f}")
+        failed += [STORY_PROBLEM_HE.get(x, x) for x in probs if x not in ("words",)]
+        if not st.get("words_ok"):
+            failed.append(STORY_PROBLEM_HE["words"])
+    proof = wj.get("proof") or {}
+    if proof.get("done") and (pj.get("sense") or {}).get("read"):
+        passed.append("הכתוביות הוגהו מול הקשבה שנייה ונקראו כמשפטים")
+    else:
+        failed.append("הכתוביות לא הוגהו עד הסוף")
+    if not rj:
+        failed.append("אין רישום של הרינדור המלא, ולכן הפנים וההבזקים לא נבדקו")
+    else:
+        if rj.get("rule1"):
+            passed.append("שום דבר לא מכסה את הפנים באף פריים")
+        else:
+            failed.append("בשניות " + ", ".join(f"{t:.1f}" for t in rj.get("face_frames", [])[:5]) + " משהו נוגע בפנים")
+        if rj.get("rule8"):
+            passed.append("אין הבזקים")
+        else:
+            failed.append("יש קפיצות בהירות מהירות")
+        if [w for w, _ in now_caps] != [w for w, _ in caps]:
+            failed.append("הכתוביות השתנו אחרי הרינדור, והסרטון עוד לא כולל את השינוי")
+    if mj and mj.get("ok"):
+        passed.append(f"הקול הכי חזק והמצע {mj['gap']:.0f} דציבל מתחתיו" if mj.get("gap") is not None
+                      else "הקול הכי חזק ואין מצע")
+    elif mj:
+        failed.append("הסאונד לא עבר את הבדיקה")
+    if not vj or vj.get("size") != mp4.stat().st_size:
+        failed.append("הקובץ שנמסר עצמו לא נבדק")
+    elif vj.get("ok"):
+        delivered = "את הקובץ שנמסר בדקתי עצמו: גודל, קידוד, סאונד ופריימים מתוכו."
+    else:
+        failed.append("בבדיקת הקובץ שנמסר נמצאה בעיה")
+
+    # where the speaker is, against what he chose (axis 1)
+    lay = None
+    if st and rj:
+        secs = rj.get("talk_seconds_by_layout", {})
+        moved = secs.get("split", 0) + secs.get("window", 0)
+        away = secs.get("hidden", 0) + secs.get("iris", 0)
+        pres = st.get("presence")
+        if pres == "overlay":
+            if moved and band.get("owner") == "half":
+                lay = (f"המיקום: בחרת שכבה מעל. הפנים ממלאות את המסך, ולכן בסרטון הזה, באישור שלך, "
+                       f"{moved:.1f} שניות הן חצי מסך")
+            elif moved:
+                lay = f"המיקום: בחרת שכבה מעל, ובסרטון יש {moved:.1f} שניות של מסך מפוצל שלא אישרת"
+                if STORY_PROBLEM_HE["layout"] not in failed:
+                    failed.append(STORY_PROBLEM_HE["layout"])
+            else:
+                lay = "המיקום: כמו שבחרת, במסך מלא לאורך כל הדיבור" + (
+                    f", חוץ מ-{away:.1f} שניות של כרטיס במסך מלא" if away else "")
+        else:
+            name = {"split": "מסך מפוצל", "window": "חלון", "iris": "איריס"}.get(pres, pres)
+            lay = f"המיקום: {name}, כמו שבחרת" + (f", עם {away:.1f} שניות במסך מלא" if pres == "iris" and away else "")
+
+    # what was caught on the way, counted only where the fix is really in the video
+    changes = []
+    for x in pj.get("suggestions", []):
+        new = x.get("new") if x.get("decided") == "take" else x.get("text") if x.get("decided") == "text" else None
+        if new is None or not x.get("old"):
+            continue
+        # where it was said: the caption words that start inside this place, in the video as rendered
+        here = [[y for y in (_norm_word(w) for w, t in caps if x["s"] - 0.3 <= t <= x["e"] + 0.3) if y]]
+        if new and _on_screen(new, here) and not _on_screen(x["old"], here, new):
+            changes.append((x["old"], new))
+    if changes:
+        o, n_ = changes[0]
+        caught.append(f'תיקנתי {len(changes)} מקומות בכתוביות, למשל "{o}" הפך ל"{n_}"' if len(changes) > 1
+                      else f'תיקנתי מקום אחד בכתוביות: "{o}" הפך ל"{n_}"')
+    for r in pj.get("spelled", []):
+        still = _on_screen(r["wrong"], seqs, r.get("right", ""))
+        if r.get("by") == "owner":
+            open_.append(f'ביקשת לתקן "{r["wrong"]}": ' + ("לא תוקן, זה עדיין בסרטון" if still else "תוקן"))
+        elif r.get("applied"):
+            if still:
+                open_.append(f'הכתיב "{r["wrong"]}" עדיין בסרטון, לא תוקן')
+            else:
+                caught.append(f'תיקנתי כתיב: "{r["wrong"]}" ל"{r["right"]}"')
+    dropped = load_json(jd / "material" / "dropped.json", []) or []
+    k = sum(1 for d in dropped if d.get("why") == "words")
+    if k:
+        caught.append(f"{k} תמונות לא עלו כי היה עליהן משפט שלא נאמר בסרטון" if k > 1
+                      else "תמונה אחת לא עלתה כי היה עליה משפט שלא נאמר בסרטון")
+    k = sum(1 for d in dropped if d.get("why") in ("blurry", "unrelated"))
+    if k:
+        caught.append(f"{k} תמונות לא עלו כי היו מטושטשות או לא קשורות" if k > 1
+                      else "תמונה אחת לא עלתה כי הייתה מטושטשת או לא קשורה")
+    for q in proof.get("ask_owner", []):
+        if any(w.get("hide") and abs(float(w["s"]) - float(q["at"])) < 0.05 for w in wj.get("words", [])):
+            open_.append(f'בשנייה {float(q["at"]):.1f} שמעתי "{q["heard"]}" ולא הבנתי, ולכן זה לא בכתוביות. '
+                         "מה נאמר שם? אתקן ואשלח שוב")
+
+    # the time, only when this run measured it
+    tline = None
+    sp = STUDIO / "started-at"
+    try:
+        t0 = float(sp.read_text(encoding="utf-8").strip())
+        dt = mp4.stat().st_mtime - t0
+        if 0 < dt < RUN_MAX_H * 3600:
+            m = round(dt / 60)
+            tline = ("הזמן: " + ("פחות מדקה" if m < 1 else "דקה אחת" if m == 1 else f"{m} דקות")
+                     + " מההודעה הראשונה ועד הקובץ, לפי השעון של המחשב, בלי לפתוח תוכנת עריכה.")
+    except (OSError, ValueError):
+        pass
+
+    say("SUMMARY: copy the lines below, up to the closing line, into the report as they are (translate only if the "
+        "owner writes in another language). Add nothing to them and drop nothing from them")
+    say("מה בדקתי: " + (", ".join(passed) + "." if passed else "אף בדיקה לא רשומה כעוברת.") + (" " + delivered if delivered else ""))
+    if failed:
+        say("מה לא עבר: " + ", ".join(dict.fromkeys(failed)) + ".")
+    if lay:
+        say(lay + ".")
+    say("מה נתפס בדרך: " + ("; ".join(caught) + "." if caught else "לא היה מה לתקן."))
+    for line in open_:
+        say(line + ".")
+    if tline:
+        say(tline)
+    say("END SUMMARY")
+    if failed or any("לא תוקן" in x for x in open_):
+        say("SUMMARY HAS GAPS: the lines above say so. Fix them and run the steps again, or report them as they are")
+
+
 COMMANDS = {
     "doctor": cmd_doctor, "font": cmd_font, "model": cmd_model, "info": cmd_info, "sheet": cmd_sheet,
     "frames": cmd_frames, "face": cmd_face, "band": cmd_band, "palette": cmd_palette, "transcribe": cmd_transcribe,
     "strip": cmd_strip, "scaffold": cmd_scaffold, "render": cmd_render, "sfx": cmd_sfx, "mix": cmd_mix,
     "verify": cmd_verify, "remux": cmd_remux, "wait": cmd_wait, "open": cmd_open, "story": cmd_story,
     "cut": cmd_cut, "web": cmd_web, "add": cmd_add, "proof": cmd_proof, "fix": cmd_fix,
-    "drop": cmd_drop, "crop": cmd_crop, "sense": cmd_sense,
+    "drop": cmd_drop, "crop": cmd_crop, "sense": cmd_sense, "summary": cmd_summary,
 }
 
 if __name__ == "__main__":
