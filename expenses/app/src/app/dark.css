@@ -1,0 +1,102 @@
+/* ============================================================
+ * הוצאות · night mode
+ *
+ * Opt-in, per browser: the toggle at the top left of the top bar puts
+ * class="dark" on <html> (next-themes, key "makers-theme"). Light stays the
+ * default and is untouched; this file only answers html.dark.
+ *
+ * The app reads the vendored MAKERS
+ * tokens (tokens.css, untouched), so night mode re-points those tokens
+ * instead of restyling pages. Every family keeps its role and flips its
+ * lightness, which keeps every existing pairing legible:
+ *   ivory page / white card / linen quiet  ->  warm charcoal steps (H 80)
+ *   ink (--vast) text and 2px frames        ->  warm ivory
+ *   deep accents (the day colors)           ->  their light twins, so the
+ *       --lumen text on an active day chip or a done set becomes dark
+ *   pastel surfaces (dawn, mint, sand ...)  ->  dark surfaces in the same hue
+ *   live accents (glow, leaf ...)           ->  unchanged
+ * ============================================================ */
+
+html.dark {
+  color-scheme: dark;
+
+  /* neutrals · warm charcoal, never #000 (same H 80 as the ivory) */
+  --lumen:      #141310;  /* page */
+  --white:      #1e1c19;  /* clean surface, one step up from the page */
+  --linen:      #24221e;  /* quiet surface (sidebar, muted panels) */
+  --lumen-dark: #302d28;  /* separated surface, hovers, ring tracks */
+  --vast:       #ece6da;  /* ink: text and frames */
+  --vast-soft:  #d8d2c6;
+  --on-dark:    #24221e;
+
+  --grey-100: #37342f;  /* lines, quiet frames */
+  --grey-300: #5d5a54;  /* disabled */
+  --grey-500: #9a958c;  /* secondary text */
+  --grey-700: #bdb7ac;  /* strong secondary text */
+
+  /* deep accents -> light twins (same hue) */
+  --fathom: #6fd3c1;
+  --pulse:  #f39ab0;
+  --tide:   #93c0f2;
+  --moss:   #8fd7a2;
+  --clay:   #ebb085;
+  --umbra:  #bfaaf7;
+
+  /* pastel card surfaces -> dark surfaces in the same hue */
+  --dawn:   #322848;
+  --signal: #42263e;
+  --sky:    #1f3049;
+  --mint:   #1c3828;
+  --sand:   #39301f;
+
+  /* hairlines and scrims flip sides */
+  --alpha-dark-5:#ece6da0d;   --alpha-light-5:#1413100d;
+  --alpha-dark-10:#ece6da1f;  --alpha-light-10:#1413101a;
+  --alpha-dark-15:#ece6da2b;  --alpha-light-15:#14131026;
+  --alpha-dark-30:#ece6da4d;  --alpha-light-30:#1413104d;
+  --alpha-dark-50:#0000008c;  --alpha-light-50:#14131080;
+  --alpha-dark-70:#000000b8;  --alpha-light-70:#141310b3;
+}
+
+/* Live accents stay bright, so the ink written on them stays dark. */
+html.dark .ladder-zone.breakthrough { color: #1a1a1a; }
+
+/* Scrollbars and selection follow the night palette. */
+html.dark ::selection { background: #bfaaf766; color: var(--vast); }
+html.dark * { scrollbar-color: #4a463f transparent; }
+
+/* The toggle · top left of the top bar on every page. In RTL the top bar
+   ends on the left, so it is simply the last item. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  background: transparent;
+  border: 2px solid var(--vast);
+  border-radius: var(--r-btn);
+  font: 600 13px var(--font-ui);
+  color: var(--vast);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, transform var(--dur-ui) var(--ease-ui);
+}
+.theme-toggle:hover { background: var(--white); transform: translateY(-1px); }
+.theme-toggle:active { transform: scale(.97); }
+.theme-toggle:focus-visible { outline: 2px solid var(--umbra); outline-offset: 2px; }
+.theme-toggle svg { flex: none; }
+
+/* Phones: a 44px icon square at the left end of the 56px top bar. This app
+   renders no fixed menu button, so the toggle stays in the bar's flow and
+   scrolls with nothing; the drawer (z 60) covers it when open. */
+@media (max-width: 768px) {
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    background: var(--white);
+  }
+  .theme-toggle-label { display: none; }
+}

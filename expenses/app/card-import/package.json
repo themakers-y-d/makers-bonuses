@@ -1,0 +1,15 @@
+{
+  "name": "hotzaot-card-import",
+  "private": true,
+  "type": "module",
+  "description": "Pulls Isracard charges into the hotzaot app every morning. Runs on the owner's Mac, never deployed.",
+  "scripts": {
+    "test": "node test.mjs",
+    "dry": "node import.mjs --months 2",
+    "post": "node import.mjs --months 2 --post"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.105.4",
+    "israeli-bank-scrapers": "6.8.0"
+  }
+}

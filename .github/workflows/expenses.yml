@@ -1,0 +1,42 @@
+# The expenses gift, steps 0-4 of expenses/INSTALL-makers.md, every bash block verbatim, on Windows (Git Bash,
+# the way Claude Code runs commands there) and on Mac, under a home folder with Hebrew letters and a space.
+# Everything happens in .github/expenses/ci.sh. Steps 5 on need the owner's live Supabase and Vercel accounts.
+name: expenses
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'expenses/**'
+      - 'skills/expenses-app/**'
+      - '.github/expenses/**'
+      - '.github/workflows/expenses.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout without CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Steps 0-4 from INSTALL-makers.md, verbatim
+        run: bash .github/expenses/ci.sh . "$(cygpath -u "$RUNNER_TEMP")/ci run"
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Steps 0-4 from INSTALL-makers.md, verbatim
+        run: bash .github/expenses/ci.sh . "$RUNNER_TEMP/ci run"

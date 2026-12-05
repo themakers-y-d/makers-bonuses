@@ -1,0 +1,3 @@
+# The card importer runs on the owner's own computer only, never on the server, and its
+# last-run.json holds real charges: keep the whole folder out of every Vercel upload.
+card-import
