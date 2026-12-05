@@ -32,7 +32,7 @@ description: Builds the owner a personal animation style for talking-head reels,
 הרץ:
 
 ```bash
-find ~/.claude/skills "<SKILLS>" -maxdepth 1 -name 'reel-style-*' 2>/dev/null; ls ~/reel-studio/kit 2>/dev/null && bash ~/reel-studio/kit doctor; ls -d ~/reel-studio/.venv 2>/dev/null; true
+date +%H:%M; find ~/.claude/skills "<SKILLS>" -maxdepth 1 -name 'reel-style-*' 2>/dev/null; ls ~/reel-studio/kit 2>/dev/null && bash ~/reel-studio/kit doctor; ls -d ~/reel-studio/.venv 2>/dev/null; true
 ```
 
 אם `~/reel-studio/kit` לא קיים אבל `~/reel-studio/.venv` כן, את התיקייה בנה עורך הווידאו (מתנה אחרת שחולקת איתך את אותה תיקייה, את אותו פייתון ואת אותו מודל תמלול). חסר רק קובץ ההפעלה שלך. בלי לשאול ובלי להודיע על הורדה: כתוב את `~/reel-studio/install.sh` בדיוק כמו בשלב 6 סעיף 1, הרץ `bash ~/reel-studio/install.sh base` (שניות ספורות, הוא שומר את הפייתון הקיים ולא מוריד כלום גדול), ואז `bash ~/reel-studio/kit doctor`. מה ש-doctor אומר עכשיו קובע את סעיף 3 בהודעה למטה. אל תיגע ב-`install-editor.sh`, ב-`editor` או בשום קובץ אחר של עורך הווידאו.
@@ -124,7 +124,7 @@ find ~/.claude/skills "<SKILLS>" -maxdepth 1 -name 'reel-style-*' 2>/dev/null; l
 
 לפני שאתה כותב, אמור לבעלים: "כותב עכשיו את הסגנון שלך כסקיל. זה לוקח שלוש עד חמש דקות, ואז ממשיכים לסרטון."
 
-צור את הקובץ `<SKILLS>/reel-style-<שם>/SKILL.md` לפי התבנית שבסוף הקובץ הזה ("תבנית סקיל הסגנון"). כללים:
+צור את הקובץ `<SKILLS>/reel-style-<שם>/SKILL.md` לפי התבנית שבקטע "נספח א: תבנית סקיל הסגנון" בקובץ `<SKILL_DIR>/axes.md`. קרא את הקטע עכשיו. כללים:
 
 • בקטע "המפרט לכל ציר" העתק מ-axes.md רק את בלוק המספרים של האפשרות שנבחרה בכל ציר, כלשונו, עם שורת "איך זה נראה" שלו.
 • את 20 חוקי הדקדוק ואת שלוש ההכרעות העתק מ-axes.md כלשונם.
@@ -143,7 +143,7 @@ F="<SKILLS>/reel-style-<שם>/SKILL.md"; head -3 "$F"; sed -n 's/^description: /
 
 ## שלב 6. להתקין את הכלים (פעם אחת במחשב)
 
-הרץ `bash ~/reel-studio/kit doctor 2>/dev/null`. אם הוא מסיים ב-`ALL GOOD`, דלג לשלב 7 בלי הודעה על התקנה. בווינדוס, אם `bash` לא נמצא (כלי הפקודות שלך הוא PowerShell), עבוד לפי הפסקה הראשונה של שלב 1, גם אם הגעת לכאן מסקיל סגנון.
+אם עוד לא רשמת שעה בשיחה הזו (הגעת לכאן מסקיל סגנון), הרץ קודם `date +%H:%M` וזכור אותה: היא שעת ההתחלה לשורת הזמן בשלב 16. הרץ `bash ~/reel-studio/kit doctor 2>/dev/null`. אם הוא מסיים ב-`ALL GOOD`, דלג לשלב 7 בלי הודעה על התקנה. בווינדוס, אם `bash` לא נמצא (כלי הפקודות שלך הוא PowerShell), עבוד לפי הפסקה הראשונה של שלב 1, גם אם הגעת לכאן מסקיל סגנון.
 
 אם `~/reel-studio/kit` לא קיים אבל `~/reel-studio/.venv` כן (עורך הווידאו בנה את התיקייה, למשל כשהגעת לכאן מסקיל סגנון): עשה קודם את מה ששלב 1 אומר למקרה הזה, בלי הודעה, והרץ שוב את doctor.
 
@@ -165,61 +165,7 @@ Claude Code יבקש ממך לאשר הרצת פקודות. זה רגיל, אש�
 
 אחרי האישור:
 
-1) צור את התיקייה `~/reel-studio`, כתוב לתוכה את הנתיב המלא של `<SKILL_DIR>/kit.py` כשורה אחת בקובץ `kit-path` (עם לוכסנים `/`, גם בווינדוס), וכתוב לתוכה את הקובץ `install.sh` עם התוכן הזה, כמו שהוא:
-
-```bash
-#!/bin/bash
-# part "base": uv, python, the kit command (about a minute). part "libs": the libraries (the long part).
-STUDIO="$HOME/reel-studio"
-mkdir -p "$STUDIO/tools" "$STUDIO/in" && cd "$STUDIO" || exit 1
-export UV_PYTHON_INSTALL_DIR="$STUDIO/tools/python" UV_CACHE_DIR="$STUDIO/tools/cache" VIRTUAL_ENV="$STUDIO/.venv"
-if [ "$1" = "base" ]; then
-  if [ ! -x tools/uv/uv ] && [ ! -x tools/uv/uv.exe ]; then
-    case "$(uname -sm)" in
-      "Darwin arm64")  UVPKG=uv-aarch64-apple-darwin.tar.gz ;;
-      "Darwin x86_64") UVPKG=uv-x86_64-apple-darwin.tar.gz ;;
-      MINGW*|MSYS*|CYGWIN*) UVPKG=uv-x86_64-pc-windows-msvc.zip ;;
-      *) echo "UNSUPPORTED $(uname -sm)"; exit 1 ;;
-    esac
-    UVVER=0.12.19
-    case "$UVPKG" in
-      uv-aarch64-apple-darwin.tar.gz) UVSHA=a9a8df1eedeb192f2e47e40e2faabfb387db4b850209118786d42f89dde3e0ba ;;
-      uv-x86_64-apple-darwin.tar.gz)  UVSHA=cb5fa57bafe68fc0fb94b17f06bee0b0b9a7feb94ccbd110445afa0696e39273 ;;
-      uv-x86_64-pc-windows-msvc.zip)  UVSHA=6dbb02d79e419522f1c500f0adb1cddcff0cda7d59b0d66ea7f5e3b4a1b2f5f0 ;;
-    esac
-    curl -fsSL -o "tools/$UVPKG" "https://github.com/astral-sh/uv/releases/download/$UVVER/$UVPKG" || { echo "PROBLEM no internet connection, or GitHub is blocked"; exit 1; }
-    GOT=$( (shasum -a 256 "tools/$UVPKG" 2>/dev/null || sha256sum "tools/$UVPKG") | cut -d' ' -f1 )
-    [ "$GOT" = "$UVSHA" ] || { echo "PROBLEM the downloaded file does not match its checksum, stopping"; rm -f "tools/$UVPKG"; exit 1; }
-    mkdir -p tools/uv
-    case "$UVPKG" in
-      *.zip) if command -v unzip >/dev/null 2>&1; then unzip -oq "tools/$UVPKG" -d tools/uv; else powershell -NoProfile -Command "Expand-Archive -Force 'tools/$UVPKG' 'tools/uv'"; fi ;;
-      *) tar -xzf "tools/$UVPKG" -C tools/uv --strip-components 1 ;;
-    esac
-  fi
-  # the video editor gift shares this folder: a working Python environment that is already here is kept, never rebuilt
-  PY="$STUDIO/.venv/bin/python"; [ -x "$PY" ] || PY="$STUDIO/.venv/Scripts/python.exe"
-  if [ -x "$PY" ] && "$PY" -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)" 2>/dev/null; then
-    echo "the Python environment is already here, kept as it is"
-  else
-    tools/uv/uv venv --clear --python "${PYVER:-3.12}" "$STUDIO/.venv" || exit 1
-  fi
-  cat > "$STUDIO/kit" <<'KIT'
-#!/bin/bash
-S="$HOME/reel-studio"; export REEL_STUDIO="$S"; PY="$S/.venv/bin/python"; [ -x "$PY" ] || PY="$S/.venv/Scripts/python.exe"
-K="$HOME/.claude/skills/style-maker/kit.py"; [ -s "$S/kit-path" ] && K="$(head -1 "$S/kit-path" | tr -d '\r')"
-exec "$PY" "$K" "$@"
-KIT
-  echo "BASE READY"
-fi
-if [ "$1" = "libs" ]; then
-  tools/uv/uv pip install numpy==2.5.3 pillow==12.3.0 opencv-python-headless==4.14.0.94 faster-whisper==1.2.1 av==18.1.0 imageio-ffmpeg==0.6.0 certifi==2026.7.22 > "$STUDIO/pip.log" 2>&1 &
-  PIP=$!
-  while kill -0 $PIP 2>/dev/null; do echo "installing libraries, $(du -sm "$STUDIO/.venv" 2>/dev/null | cut -f1) MB so far"; sleep 15; done
-  wait $PIP || { tail -5 "$STUDIO/pip.log"; echo "PROBLEM the libraries did not install"; exit 1; }
-  tools/uv/uv cache clean >/dev/null 2>&1
-  echo "INSTALLED $(du -sh "$STUDIO" | cut -f1) in $STUDIO"
-fi
-```
+1) צור את התיקייה `~/reel-studio`, כתוב לתוכה את הנתיב המלא של `<SKILL_DIR>/kit.py` כשורה אחת בקובץ `kit-path` (עם לוכסנים `/`, גם בווינדוס), וכתוב לתוכה את הקובץ `install.sh` עם התוכן שבקטע "נספח ב: install.sh" בקובץ `<SKILL_DIR>/axes.md`, כמו שהוא. קרא את הקטע עכשיו והעתק אותו תו בתו.
 
 2) אמור לבעלים: "מתקין עכשיו את הבסיס, בערך דקה." הרץ את החלק הראשון רגיל, עם זמן המתנה של עשר דקות (בדרך כלל דקה): `bash ~/reel-studio/install.sh base`. הוא גמור כשמופיעה השורה `BASE READY`.
 
@@ -389,21 +335,7 @@ bash ~/reel-studio/kit proof "<video>" --terms "<שמות: אתרים, כלים,
 • `layout(t)` מחזיר איפה הווידאו בזמן t. לפי ציר 1: `{"mode": "full", "bg": BG}`, או `iris(t, hide_at, show_at, FACE["center"], dot, BG, INK)`, או `{"mode": "split", ...}`, או `{"mode": "window", ...}`. הערכים המדויקים ב-axes.md בציר 1. `hide_at` ו-`show_at` הם זמני המילים שבהן המסך המלא מתחיל ונגמר. `dot` הוא הנקודה הריקה שבה העיגול נסגר, בדרך כלל `(540, 900)`, או המקום שבו האלמנט הראשון של הסצנה המלאה יופיע. מסך מלא בחיתוך נקי, בלי איריס: `{"mode": "hidden", "bg": BG}`. זום של טורבו: `{"mode": "full", "zoom": 1.12, "focus": FACE["center"], "bg": BG}`. חצי מסך, כש-band.json אומר none: `half(t, open_at, close_at, FACE, bg)` לכל שורה ברשימה `HALF` שב-scaffold (`bg` הוא `BG` כשעל הלוח עולה תמונה במסגרת, וצבע מהטוקנים כשעל הלוח עולה המילה), כש-`open_at` הוא המילה שהאובייקט נוחת עליה ו-`close_at` הזמן שבו הוא כבר יצא. התשובה כוללת `panel_top`, הקצה העליון של הלוח באותו רגע, וב-draw האובייקט יושב בין `panel_top` ועוד 40 לבין הכתוביות פחות 40, ונכנס רק כשהלוח כבר עולה.
 • `draw(t, c)` מצייר כל מה שמעל הווידאו בזמן t.
 
-הכלים של `c`, בקואורדינטות של 1080 על 1920. בכל הכלים, כל פרמטר שיש לו ערך ברירת מחדל (`שם=ערך`) נכתב עם השם שלו, לא לפי הסדר:
-• `c.card(x0, y0, x1, y1, fill, border=5, ink=INK, radius=21, shadow=(-14, 14), shadow_fill=ACCENT, scale=1, alpha=1)` כרטיס, רק מתחת למילים או בסגירה. `scale` לכניסות. שום קצה של כרטיס או מסגרת לא נכנס לשורת הכתוביות: הוא נגמר מעליה, או עובר כולו מתחתיה אל מחוץ למסך.
-• `c.rect(x0, y0, x1, y1, fill=None, outline=None, width=0, radius=0, alpha=1)`
-• `c.circle(cx, cy, r, fill=None, outline=None, width=0, alpha=1)`
-• `c.line(points, color, width=3, progress=1, alpha=1)` קו שבור עם קצוות עגולים. `progress` מצייר אותו לאורך הזמן.
-• `c.hand_ellipse(cx, cy, rx, ry, color, width=9, progress=1, turns=2, jitter=6, seed=1)` הקפה ביד. את כל מה שאחרי `color` כתוב עם השם (`progress=...`), לא לפי הסדר.
-• `c.poly(points, fill=None, outline=None, width=0)` מצולע מלא. `torn(x0, y0, x1, y1, t, seed=1, jitter=6)` נותן את קווי המתאר של פיסת חומר קרועה שרועדת 12 פעמים בשנייה, ל-`c.poly`. `morph(a, b, p)` נותן צורה באמצע הדרך בין שתי רשימות נקודות, ל-`c.line` או `c.poly`. `on_twos(t)` מעגל זמן לצעדים של 12 בשנייה, לשכבות החומר בלבד (2ה).
-• `c.text(x, y, "טקסט", size, fill, weight=700, anchor="mm", stroke=0, stroke_fill=None, tracking=0, which="main", alpha=1, reveal=None, rotate=0, wipe=None)` טקסט עברי. כותבים את המילים בסדר הרגיל, והפונקציה הופכת אותן לכיוון הנכון. `anchor="rm"` מצמיד לימין. `reveal` לאפקט הקלדה. `wipe` מ-0 עד 1 לניגוב מימין. `which="hand"` לכתב יד. המשקל הגבוה בגופן הוא 800.
-• `c.image(path, cx, cy, w, alpha=1, scale=1)` לוגו או תמונה מתיקיית `MATERIAL` בלבד.
-• `punch(c, t, "מילה", t0, top, bottom, color, until=None)` מילת המפתח שנאמרה באותיות ענקיות, נוחתת מגדול על המילה ב-t0 וקופצת חזרה, ממלאת את הרוחב 110 עד 970 ואת הגובה top עד bottom (בחצי מסך: `L["panel_top"] + 40` עד `captions_top - 40`). `until` הוא הזמן שבו היא יוצאת. מילה אחת או שתיים, בדיוק כפי שנאמרו.
-• `c.rect`, `c.circle`, `c.poly`, `torn` ו-`morph` רק לסגירה שאחרי המילה האחרונה, או כקרקע בצבע אחיד של כרטיס מכה במסך מלא (חצי מסך ומעלה), או כמסגרת של חלון הדובר (ציר 1ד). `c.line` ו-`c.hand_ellipse` גם כקו שמקיף, מותח או מחבר מילה שעל המסך באותו רגע (לא תמונה ולא צילום מסך, ציר 10ב). בכל שימוש אחר בזמן הדיבור הם צורות לשמן, ו-`kit story` נכשל עליהן.
-• `c.shot(path, x0, y0, x1, y1, fill=WHITE, ink=INK, border=5, radius=21, bar=False, fit="contain", align="top", pic_bottom=None, shadow=None, shadow_fill=None, dots=(...), scale=1, alpha=1)` חומר אמיתי במסגרת: כרטיס, ובתוכו התמונה מתיקיית `MATERIAL` בפינות מעוגלות. `bar=True` מוסיף פס של חלון דפדפן, ו-`dots` הם שלושת הצבעים שלו מהטוקנים. בחצי מסך: `x0=70`, `x1=1010`, `y0=L["panel_top"] + 30`, `y1=H + 60` (המסגרת ממשיכה מחוץ למסך), ו-`pic_bottom` הוא `captions_top` מ-band.json פחות 20. `fit="cover"` למילוי מלא של המסגרת, `fit="contain"` כדי לראות את כל התמונה.
-• `c.glow = True` לזוהר על רקע כהה. הוא חל על כל השכבה של אותו פריים, ומכפיל את זמן הרינדור.
-
-פונקציות תזמון (כולן מחזירות 0 בדיוק לפני ההתחלה ו-1 בדיוק אחרי, חוק 11): `seg(t, a, b)`, `back(p, s=2.4)`, `ease_out_cubic`, `ease_in_cubic`, `ease_in_out_cubic`, `expo_in`, `bezier(x1, y1, x2, y2)(p)`, `spring(p)`. כתוביות של מילה אחת: `current_word(t, WORDS)`. כתוביות של כמה מילים: `caption_chunks(WORDS, max_words=3)` פעם אחת בראש הקובץ, ובכל פריים מציירים את הנתח שבו `s <= t < e`. אקראיות: רק `rand(seed, i)`. גם `W`, `H` ו-`clamp01` מיובאים מ-kit.
+הכלים של `c` שמציירים מעל הווידאו, ופונקציות התזמון, נמצאים בקטע "נספח ג: הכלים של `c` ופונקציות התזמון" בקובץ `<SKILL_DIR>/axes.md`. קרא את הקטע עכשיו, לפני שאתה עורך את scenes.py.
 
 כללי כתיבה:
 • כל צבע, גודל, עקומה ומשך מגיעים מקטע "טוקנים" ו"המפרט לכל ציר" בסקיל הסגנון. אין hex שלא מופיע שם.
@@ -509,21 +441,25 @@ bash ~/reel-studio/kit verify "<הנתיב של ה-MP4>" --at <3 עד 6 זמני
 
 לפני הדיווח: אם בתיקייה של הסקיל הזה יש `makers.md`, ובתיקייה שבה אתה עובד יש `1-me/summary.md`, ועוד לא עשית בריצה הזו את שלב 8 של makers.md, עשה אותו עכשיו.
 
-כתוב לבעלים, בלי מונחים טכניים, כטקסט רגיל בלי הדגשה ובלי בלוק קוד:
+כתוב לבעלים, בלי מונחים טכניים, בלי שמות של פקודות או קבצים פנימיים ובלי נתיבים מלבד שני הקבצים שלו, כטקסט רגיל בלי הדגשה ובלי בלוק קוד. השעה הראשונה שהדפסת בשיחה הזו (בשלב 1, או בשלב 6 אם התחלת שם) היא שעת ההתחלה, ו-`date +%H:%M` עכשיו נותן את הסוף:
 
 ```
 הסרטון מוכן: <הנתיב>
+קובץ הסגנון שלך: <הנתיב של עותק הסגנון שליד ה-MP4>. זה הסקיל שנשאר אצלך, והעותק הזה הוא בשבילך לפתוח ולקרוא.
 
 מה הוא מספר:
 <3 עד 5 שורות, רגע לכל שורה, למשל: כשאתה אומר "דפים גנריים", שלושה כרטיסים זהים נוחתים וקו אחד מוחק את כולם.>
 
-מה בדקתי: שום דבר לא מכסה לך את הפנים באף פריים, אתה על המסך <האחוז מ-kit story> מהזמן, האנימציה מתחילה בשנייה <הזמן>, הקול שלך הכי חזק, ואין הבזקים.
+מה בדקתי: כל מילה על המסך נאמרה בסרטון או נכתבה על ידך, הכתוביות הוגהו מול הקשבה שנייה ונקראו כמשפטים, שום דבר לא מכסה לך את הפנים באף פריים, אתה על המסך <האחוז מ-kit story> מהזמן, האנימציה מתחילה בשנייה <הזמן>, הקול שלך הכי חזק, ואין הבזקים.
+מה נתפס בדרך: <רק מה שקרה בריצה הזו, במספרים: כמה מילים בכתוביות תוקנו, עם דוגמה אחת, וכמה תמונות לא עלו כי היה עליהן משפט שלא אמרת. לא תוקן כלום: "לא היה מה לתקן">. Claude רגיל, בלי הסקיל הזה, שם על המסך גם מילים שלא אמרת, כמו "וואו, מהפכה".
+הזמן: <הדקות משעת ההתחלה עד עכשיו> דקות מהרגע שהתחלנו ועד הקובץ, בלי לפתוח תוכנת עריכה.
 
-החומר: <מאיפה כל תמונה, במשפט אחד, למשל "הלוגו של Claude Code מהאתר שלהם">. <באילו רגעים עולה המילה עצמה באותיות גדולות, כי אין להם תמונה>. הכתוביות הוגהו מול הקשבה שנייה ונקראו כמשפטים: <כמה מילים תוקנו, עם דוגמה>. <לכל מילה שהוסתרה: "בשנייה X שמעתי 'Y' ולא הבנתי, מה אמרת שם? אתקן ואשלח שוב">.
+החומר: <מאיפה כל תמונה, במשפט אחד, למשל "הלוגו של Claude Code מהאתר שלהם">. <באילו רגעים עולה המילה עצמה באותיות גדולות, כי אין להם תמונה>. <לכל מילה שהוסתרה: "בשנייה X שמעתי 'Y' ולא הבנתי, מה אמרת שם? אתקן ואשלח שוב">.
 
-קובץ הסגנון שלך: <הנתיב של עותק הסגנון שליד ה-MP4>. זה הסקיל שנשאר אצלך, והעותק הזה הוא בשבילך לפתוח ולקרוא.
+מה שאני לא יודע לבדוק: אם זה הטעם שלך. בדקתי מילים, פנים, זמנים וסאונד, לא יופי, ואת זה מכריעה רק העין שלך.
 
 זה הסבב הראשון של הסגנון שלך, נקודת התחלה ולא הגרסה הסופית. מה היית משנה? כל הערה שתכתוב נשמרת בסגנון שלך, והסרטון הבא כבר יתחיל ממנה.
+ואם תרצה, שלח את הסרטון שיצא ל-makers@themakers.co.il. ככה אנחנו רואים מה הסגנון עושה אצל אנשים אמיתיים.
 ```
 
 ## שלב 17. הערות: כל הערה נשמרת בסגנון
@@ -541,77 +477,3 @@ bash ~/reel-studio/kit verify "<הנתיב של ה-MP4>" --at <3 עד 6 זמני
 ```
 בפעם הבאה: סגור ופתח מחדש את Claude Code (פעם אחת, כדי שהסגנון החדש ייטען), ומאז פשוט כתוב "תלביש את הסגנון שלי על" ואת הנתיב לסרטון (או גרור אותו, כמו בפעם הראשונה). בלי שבע השאלות ובלי התקנה, ישר לסרטון.
 ```
-
-## תבנית סקיל הסגנון
-
-זה מה שנכתב בשלב 5. החלף כל `<...>`. אל תשאיר אף `<...>` בקובץ.
-
-````markdown
----
-name: reel-style-<שם>
-description: The personal reel animation style of <שם>. Use whenever the owner says "תלביש את הסגנון שלי", "הסגנון שלי על הסרטון", "אנימציה בסגנון שלי", "apply my style", "reel-style-<שם>", together with a video. Always use this instead of animating a video freehand, because it holds the owner's chosen style, the fixed rules and every note the owner gave. Needs the style-maker skill and the reel-studio folder. In a MAKERS system the Designer runs this skill in the main conversation.
----
-
-# הסגנון של <שם>
-
-נבנה ב-<תאריך>. שבע התשובות המקוריות: <שורה אחת עם התשובות בקיצור>.
-
-הוק אחרון: <הטכניקה של ההוק בסרטון האחרון, מתעדכן בכל סרטון>.
-
-## איך מפעילים
-
-### שלב 1. להלביש את הסגנון על סרטון
-
-קרא את `SKILL.md` שבתיקייה `style-maker`, שיושבת ליד התיקייה של הקובץ הזה, ועבוד לפי שלבים 6 עד 17 שבו על הסרטון שהבעלים נתן, כשהקובץ הזה הוא הסגנון. אם אין קובץ כזה, אמור לבעלים שצריך להתקין שוב את style-maker, ועצור.
-
-### שלב 2. קודם ההערות
-
-לפני טבלת הסיפור, קרא את קטע "הערות שנשמרו" למטה. כל הערה שם גוברת על מה שכתוב מעליה.
-
-## הבחירות
-
-1) נוכחות הדובר: <אפשרות>
-2) שפת הצורות: <אפשרות>
-3) טקסט בתוך האנימציה: <אפשרות>
-4) צבע ורקע: <אפשרות>
-5) אופי התנועה: <אפשרות>
-6) קצב: <אפשרות>
-7) מעברים: <אפשרות>
-8) כתוביות: <אפשרות>
-9) סוג הוויזואל: <אפשרות ראשית ומשנית>
-10) שכבת יד: <אפשרות>
-11) סאונד: <אפשרות>
-12) סגירה: <אפשרות, ומה הצופה מתבקש לעשות, מילה במילה>
-
-## טוקנים
-
-רקע `<hex>` · דיו `<hex>` · ראשי `<hex>` · מבטא `<hex>` · חם `<hex>` · גופן Assistant, טקסט <משקל>, כותרת <משקל>, כתוביות <משקל> · כתב יד <PlaypenSansHebrew או אין> · קו ציור <פיקסלים> · קו מרקר <פיקסלים או אין> · רדיוס <פיקסלים> · מסגרת <פיקסלים או 0> · צל <dx, dy או אין> · כניסה <עקומה, ms> · יציאה <עקומה, ms> · החזקה מינימלית לוויזואל <שניות, מציר 6> · לוגו <נתיב או אין> · סגירה END <נוסחה מציר 12>
-
-## המפרט לכל ציר
-
-<לכל אחד מ-12 הצירים: שם האפשרות, שורת "איך זה נראה", ובלוק המספרים שלה מ-axes.md, כלשונו>
-
-## מפת רעיון לוויזואל
-
-<כללי המיפוי של ציר 9 מ-axes.md, ועוד שורה על מה מתאים לנושא של הבעלים>
-
-## ערכת הסאונד
-
-<האפשרות מציר 11 כלשונה: כמות אירועים, המצע ורמתו מתחת לקול. ואחריה שורת db לכל צליל, מההתחלה שבשלב 13 של style-maker, כדי שהערות על עוצמה ישנו מספר>
-
-## הדקדוק הקבוע
-
-<20 החוקים מ-axes.md, כלשונם, ממוספרים 1) עד 20)>
-
-## שלוש הכרעות
-
-<שלוש ההכרעות מ-axes.md, כלשונן>
-
-## בדיקות לפני מסירה
-
-שום פיקסל על הפנים (RULE 1 OK) · שיא אמיתי מתחת ל-1 dBTP שלילי · אין צליל כפול · אין הבזקים (RULE 8 OK) · פריימים מהקובץ שנמסר נבדקו בעין.
-
-## הערות שנשמרו
-
-כל הערה של <שם> נכתבת כאן כשורה חדשה עם תאריך. הערה חדשה גוברת על ישנה שסותרת אותה.
-````

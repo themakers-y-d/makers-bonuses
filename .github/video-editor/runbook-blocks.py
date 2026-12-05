@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Pull the exact commands an agent runs out of the install runbooks, so CI runs what an owner's computer runs.
 
-Nothing here is retyped: every command comes out of video-editor/INSTALL-makers.md, skills/video-editor/SKILL.md
-or skills/style-maker/SKILL.md as it is written there. A runbook that changed shape fails here, loudly, instead of
+Nothing here is retyped: every command comes out of video-editor/INSTALL-makers.md, skills/video-editor/SKILL.md,
+or skills/style-maker/SKILL.md and its reference file axes.md, as it is written there. A runbook that changed shape fails here, loudly, instead of
 CI quietly testing an old copy.
 
 Usage: python runbook-blocks.py <repo> <out-dir>
@@ -72,7 +72,10 @@ if len(b1) != 1:
     sys.exit("RUNBOOK CHANGED: Step 1 of the skill must hold one block, the launcher and the check")
 put("skill-step1.sh", b1[0])
 
-sm = (repo / "skills/style-maker/SKILL.md").read_text(encoding="utf-8")
+# install.sh lives in axes.md ("נספח ב"), the reference file SKILL.md step 6 sends the agent to read; the inline
+# commands stay in SKILL.md. SKILL.md comes first, so an inline command is always found there before axes.md.
+sm = ((repo / "skills/style-maker/SKILL.md").read_text(encoding="utf-8") + "\n"
+      + (repo / "skills/style-maker/axes.md").read_text(encoding="utf-8"))
 smi = [b for b in bash_blocks(sm) if b.startswith("#!/bin/bash") and 'part "base"' in b]
 if len(smi) != 1:
     sys.exit("RUNBOOK CHANGED: the style builder skill must hold exactly one install.sh block")
