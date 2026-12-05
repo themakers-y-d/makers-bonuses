@@ -48,8 +48,21 @@ SPOKEN = "וזה היה העבודה הכי קשה לאורכי וידאו . ו�
 WORDS = [{"w": w, "s": round(i * 0.5, 2), "e": round(i * 0.5 + 0.4, 2), "p": 0.9} for i, w in enumerate(SPOKEN.split())]
 
 
+def chunks(caps, burned=False):
+    """What the render drew: our captions three words at a time, or nothing of ours when the captions are burned."""
+    ws = [c[0] for c in caps]
+    return [] if burned else [" ".join(ws[i:i + 3]) for i in range(0, len(ws), 3)]
+
+
+def rendered(jd, words, burned=False):
+    r = json.loads((jd / "render.json").read_text(encoding="utf-8"))
+    r["caption_words"] = [[x["w"], x["s"]] for x in words if not x.get("hide")]
+    r["screen_texts"] = chunks(r["caption_words"], burned)
+    save(jd / "render.json", r)
+
+
 def job(studio, *, owner_flag=False, layout=None, band_owner=None, started=600, render_caps=None, mp4_size=1000,
-        verified_size=1000, hidden=False):
+        verified_size=1000, hidden=False, presence="overlay", burned=False, verified_late=True):
     """A finished job: proof done, story and render recorded, the delivered file verified."""
     video = studio / "in" / "reel.mp4"
     jd = studio / "jobs" / "reel"
@@ -66,18 +79,21 @@ def job(studio, *, owner_flag=False, layout=None, band_owner=None, started=600, 
     save(jd / "proof.json", {"suggestions": sugg, "base": words, "stamp": "s1", "spelled": spelled,
                              "sense": {"base": words, "read": True}})
     (jd / "scenes.py").write_text("# scenes\n", encoding="utf-8")
-    save(jd / "story.json", {"ok": True, "problems": [], "presence": "overlay", "seen_pct": 92, "hook": 0.2,
+    save(jd / "story.json", {"ok": True, "problems": [], "presence": presence, "seen_pct": 92, "hook": 0.2,
                              "first_word": 0.0, "words_ok": True, "scenes_mtime": (jd / "scenes.py").stat().st_mtime})
     caps = render_caps if render_caps is not None else [[w["w"], w["s"]] for w in words if not w.get("hide")]
+    finished = time.time() + 1
     save(jd / "render.json", {"out": "x", "rule1": True, "face_frames": [], "rule8": True, "frozen": 0,
-                              "caption_words": caps, "screen_texts": ["העבודה הכי", "קשה לאורכי וידאו"],
+                              "finished": finished, "caption_words": caps, "screen_texts": chunks(caps, burned),
                               "talk_seconds_by_layout": layout or {"full": 6.0}})
     save(jd / "mix.json", {"ok": True, "cues": 9, "gap": 17.2})
     save(jd / "band.json", {"rule": "none: ..." if band_owner else "normal", "owner": band_owner})
     mp4 = studio / "out" / "reel-animated.mp4"
     mp4.parent.mkdir(parents=True, exist_ok=True)
     mp4.write_bytes(b"0" * mp4_size)
-    save(jd / "delivered" / "verify.json", {"file": str(mp4), "size": verified_size, "ok": True})
+    os.utime(mp4, (finished + 2, finished + 2))
+    save(jd / "delivered" / "verify.json", {"file": str(mp4), "size": verified_size, "ok": True,
+                                            "at": finished + (1 if verified_late else -60)})
     sa = studio / "started-at"
     if started is None:
         sa.unlink(missing_ok=True) if hasattr(sa, "unlink") else None
@@ -116,10 +132,7 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out, body = summary(st, video, mp4)
     check("not rendered yet: still not fixed", 'ביקשת לתקן "לאורכי": לא תוקן' in body, body)
     check("captions changed after the render are said", "הכתוביות השתנו אחרי הרינדור" in body, body)
-    r = json.loads((jd / "render.json").read_text(encoding="utf-8"))
-    r["caption_words"] = [[x["w"], x["s"]] for x in w if not x.get("hide")]
-    r["screen_texts"] = ["העבודה הכי", "קשה לעורכי וידאו"]
-    save(jd / "render.json", r)
+    rendered(jd, w)
     code, out, body = summary(st, video, mp4)
     check("rendered: the owner's flag is fixed", 'ביקשת לתקן "לאורכי": תוקן' in body and "לא תוקן" not in body, body)
     check("rendered: no note about changed captions", "הכתוביות השתנו" not in body, body)
@@ -133,15 +146,12 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out = kit(st, "fix", video, "spell", "לאורכי", "לעורכי")
     check("spell applies", code == 0 and "FIXED" in out, out)
     code, out, body = summary(st, video, mp4)
-    check("a spelling fix not yet rendered is not claimed", 'הכתיב "לאורכי" עדיין בסרטון, לא תוקן' in body
+    check("a spelling fix not yet rendered is not claimed", 'הכתיב "לאורכי" עדיין לא תוקן בסרטון' in body
           and "תיקנתי כתיב" not in body, body)
     code, out = kit(st, "fix", video, "done")
     w = json.loads((jd / "words.json").read_text(encoding="utf-8"))["words"]
     check("fix done again keeps the spelling", code == 0 and any(x["w"] == "לעורכי" for x in w), out)
-    r = json.loads((jd / "render.json").read_text(encoding="utf-8"))
-    r["caption_words"] = [[x["w"], x["s"]] for x in w if not x.get("hide")]
-    r["screen_texts"] = []
-    save(jd / "render.json", r)
+    rendered(jd, w)
     code, out, body = summary(st, video, mp4)
     check("a rendered spelling fix is claimed", 'תיקנתי כתיב: "לאורכי" ל"לעורכי"' in body, body)
 
@@ -156,6 +166,36 @@ with tempfile.TemporaryDirectory() as tmp:
     code, out, body = summary(st, video, mp4)
     check("a half-frame he agreed to is said as his choice", "באישור שלך, 2.4 שניות הן חצי מסך" in body
           and "לא כמו שבחרת" not in body, body)
+
+    st = root / "d2"
+    video, mp4, jd = job(st, layout={"full": 3.0, "split": 2.4}, presence="iris")
+    code, out, body = summary(st, video, mp4)
+    check("iris: a split he did not agree to is said", "בחרת איריס, ובסרטון יש 2.4 שניות של מסך מפוצל שלא אישרת" in body, body)
+
+    # 4b) burned captions: nothing of ours to fix, so neither the proof nor an owner flag is claimed as fixed
+    st = root / "i"
+    video, mp4, jd = job(st, burned=True)
+    code, out = kit(st, "fix", video, "owner", "לאורכי", "לעורכי")
+    w = json.loads((jd / "words.json").read_text(encoding="utf-8"))["words"]
+    rendered(jd, w, burned=True)
+    code, out, body = summary(st, video, mp4)
+    check("burned captions: an owner flag is not called fixed", 'ביקשת לתקן "לאורכי": לא תוקן' in body
+          and ": תוקן" not in body, body)
+    check("burned captions: no proof change is claimed", "תיקנתי" not in body, body)
+
+    # 4c) the owner's words not found as written: not fixed, even though the wrong words are not on screen as typed
+    st = root / "j"
+    video, mp4, jd = job(st)
+    code, out = kit(st, "fix", video, "owner", "לאורקי", "לעורכי")
+    check("owner words not found are said", "NOT FOUND" in out, out)
+    code, out, body = summary(st, video, mp4)
+    check("a flag whose fix was not applied is not fixed", 'ביקשת לתקן "לאורקי": לא תוקן' in body, body)
+
+    # 4d) the delivered file was verified before the last render
+    st = root / "k"
+    video, mp4, jd = job(st, verified_late=False)
+    code, out, body = summary(st, video, mp4)
+    check("a file verified before the last render is said", "הקובץ שנמסר לא נבדק אחרי הרינדור האחרון" in body, body)
 
     # 5) time only when measured in this run; the delivered file must be the verified one; hidden words are asked
     st = root / "e"
