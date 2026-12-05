@@ -1,0 +1,2 @@
+תתקין לי אפליקציית הוצאות אישית לטלפון. הורד עם curl (בווינדוס curl.exe) את הקובץ שבקישור בשורה הבאה, ושמור אותו בתיקיית הבית שלי בשם expenses-INSTALL.md. קרא אותו עד הסוף ועבוד לפיו, ובסוף ההתקנה מחק אותו. אם ההורדה נכשלת, תגיד לי.
+https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/main/expenses/INSTALL.md
