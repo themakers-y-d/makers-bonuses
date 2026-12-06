@@ -19,8 +19,13 @@ const flag = (name) => argv.includes(name);
 const months = Number(argv[argv.indexOf("--months") + 1]) || 2;
 const POST = flag("--post");
 
+// Every secret value read below, so no error message can print one (the scraper
+// has echoed login details into its errors before), not to the screen, not to the log.
+const SECRETS = [];
+const redact = (text) => SECRETS.reduce((s, v) => s.split(v).join("***"), String(text));
+
 function fail(code, msg) {
-  console.error(`\n✗ ${msg}`);
+  console.error(`\n✗ ${redact(msg)}`);
   process.exit(code);
 }
 
@@ -31,7 +36,10 @@ function keychain(service) {
   let raw;
   try { raw = readSecret(service); } catch (e) { fail(1, `Reading the secret "${service}" failed: ${String(e.message).slice(0, 200)}`); }
   if (raw == null) fail(1, `No stored secret "${service}". Run ${setup} first.`);
-  try { return JSON.parse(raw); } catch { fail(1, `The secret "${service}" is not the expected JSON. Run ${setup} again.`); }
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch { fail(1, `The secret "${service}" is not the expected JSON. Run ${setup} again.`); }
+  for (const v of Object.values(parsed ?? {})) if (typeof v === "string" && v.length >= 4) SECRETS.push(v);
+  return parsed;
 }
 
 // ── the app's address and public key, from the app's own .env.local ──────────

@@ -21,4 +21,16 @@ if [ "$rc" -eq 2 ] && printf '%s' "$OUT" | grep -q "status code: 403"; then
   run
 fi
 [ "$rc" -eq 0 ] && date '+%F %T' > "$OK"
-exit "$rc"
+
+# Then the bank (Bank Hapoalim), when its login is in the Keychain. One attempt,
+# never a retry: a few failed logins lock the online account. If the bank asks
+# for an SMS code again, this fails and the log says so; run bank.mjs --show-browser.
+# NOT TESTED ON A MAC YET (the Windows twin, run-daily-win.mjs, ran).
+brc=0
+if security find-generic-password -s hotzaot-hapoalim -a owner >/dev/null 2>&1; then
+  echo "=== bank $(date '+%F %T')" >> "$LOG"
+  node bank.mjs --months 2 --post >> "$LOG" 2>&1; brc=$?
+  [ "$brc" -eq 0 ] && date '+%F %T' > "$HOME/Library/Logs/hotzaot-bank-sync.last-success"
+fi
+[ "$rc" -ne 0 ] && exit "$rc"
+exit "$brc"

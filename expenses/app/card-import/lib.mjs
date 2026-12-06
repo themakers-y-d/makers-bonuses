@@ -9,7 +9,20 @@ import { createHash } from "node:crypto";
 
 // The same function as normalizeVendor in src/lib/sort.ts. vendor_memory is
 // keyed by it, so it has to stay byte-identical.
+// A reference code the card company glues to some merchants, different every
+// month ("SPOTIFY P11A22B33C", then "SPOTIFY P44D55E66F"): a Latin word of 6 or
+// more characters with letters and at least two digits, never the first word.
+// Dropped, so the merchant is one place for memory, sorting and fixed charges.
+// The first word is the merchant itself ("1PASSWORD COM" stays whole, so two
+// shops never collapse into "com"). Hebrew words never match.
+const REF_CODE = /^(?=(?:[a-z]*\d){2})(?=[a-z0-9]*[a-z])[a-z0-9]{6,}$/;
 export function normalizeVendor(v) {
+  const plain = plainVendor(v);
+  return plain.split(" ").filter((w, i) => i === 0 || !REF_CODE.test(w)).join(" ");
+}
+// The fingerprint keeps the code: changing it would mint a second row for
+// every charge already in the database.
+function plainVendor(v) {
   return String(v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
@@ -46,7 +59,7 @@ export function last4(accountNumber) {
 // Two identical charges on the same day get |2, |3: the first keeps the plain
 // key, so a re-fetch of a day with one charge finds the same row.
 export function fingerprint(cardLabel, occurredAt, agorot, vendor, index = 1) {
-  const key = [normalizeVendor(cardLabel), occurredAt, String(agorot), normalizeVendor(vendor)].join("|");
+  const key = [plainVendor(cardLabel), occurredAt, String(agorot), plainVendor(vendor)].join("|");
   return "card:" + createHash("sha256").update(index > 1 ? `${key}|${index}` : key).digest("hex");
 }
 
@@ -110,7 +123,8 @@ export function deriveRows(accounts, opts = {}) {
         parts.push(orig ? `${Math.abs(orig) / 100} ${cur}` : cur);
       }
       const inst = t.installments;
-      if (inst && Number(inst.total) > 1) parts.push(`תשלום ${inst.number ?? "?"} מתוך ${inst.total}`);
+      // Isracard often puts the same "תשלום N מתוך M" in the memo already; say it once.
+      if (inst && Number(inst.total) > 1 && !/תשלום\s*\d/.test(memo)) parts.push(`תשלום ${inst.number ?? "?"} מתוך ${inst.total}`);
 
       rows.push({
         occurred_at: occurredAt,
@@ -123,9 +137,10 @@ export function deriveRows(accounts, opts = {}) {
         vat_amount: 0,
         amount_net: agorot,
         recognized_pct: isBusiness ? (mem?.recognized_pct ?? null) : null,
-        // Personal rows count right away. Business rows wait for the owner to
-        // confirm category, recognized % and allocation number.
-        review_status: isBusiness ? "needs_review" : "confirmed",
+        // Personal rows count right away. A business merchant the owner already
+        // filed (scope + category, on /sort) counts right away too; an unknown
+        // one on a business card waits for the owner.
+        review_status: isBusiness && !mem?.category ? "needs_review" : "confirmed",
         source: "card_scan",
         content_fingerprint: n > 1 ? fingerprint(label, occurredAt, agorot, vendor, n) : base,
         card_txn_id: t.identifier !== undefined && t.identifier !== null && String(t.identifier).trim() !== ""
@@ -139,4 +154,106 @@ export function deriveRows(accounts, opts = {}) {
   // like a refund and the import would quietly bring in nothing.
   const signProblem = completed > 0 && negatives === 0;
   return { rows, perCard, skipped, signProblem };
+}
+
+// ── The bank (Bank Hapoalim): account lines in, transaction rows out ─────────
+// Money out is an expense, money in is income, both personal. Card lines:
+//
+// NETWORK_RE: Bank Hapoalim books each charge of its cards as its own line named
+//   after the network ("מסטרקרד"). The wording does not say WHICH card, so a line
+//   is skipped only when the card importer (B2) brought a charge of the same
+//   amount within 7 days (opts.cardRows, one for one). An unmatched line younger
+//   than 10 days is left for a later morning (the card may not have come in yet,
+//   say Isracard blocked one morning); older, it is a card B2 does not pull: KEPT,
+//   waiting for the owner. Only while B2 is working (opts.cardFresh): with B2
+//   stuck, an unmatched line is never kept, or every charge B2 brings back later
+//   would be counted twice. Money IN on such a line
+//   is a card refund: skipped, like the card importer skips refunds.
+// ISRACARD_BILL_RE: a monthly Isracard bill, the total of charges B2 already
+//   brought one by one: skipped, and counted in `skipped.cardBill`.
+// OTHER_CARD_RE: a bill of a card company B2 cannot pull (Amex, Max, Cal, Diners,
+//   Leumi Card). It is the only record of those purchases: KEPT, waiting. Money
+//   IN on such a line is a refund: skipped, like the card importer.
+// SAVINGS_RE: money moved to or from savings, or between the owner's own
+//   accounts, is neither spending nor income: skipped and counted.
+export const NETWORK_RE = /מסטרקרד|מאסטרקארד|מאסטרכרד|mastercard|^\s*ויזה\s*$|^\s*visa\s*$/i;
+export const ISRACARD_BILL_RE = /ישראכרט|isracard/i;
+export const OTHER_CARD_RE = /אמריקן\s*אקספרס|אמקס|\bamex\b|ויזה|(^|\s)כאל(\s|$)|מקס\s*איט|(^|\s)מקס(\s|$)|לאומי\s*קארד|דיינרס|כרטיס(י)?\s*אשראי|\bvisa\b|\bmax\s*it\b|diners/i;
+export const SAVINGS_RE = /הפקדה\s*ל(ח|חי)סכון|הפקדה\s*ל(פ|פי)קדון|משיכה\s*מ(פ|פי)קדון|משיכה\s*מ(ח|חי)סכון|פרעון\s*(פ|פי)קדון|העברה\s*בין\s*חשבונות|קרן\s*השתלמות|קופת\s*גמל/;
+const WAIT_NOTE = {
+  network: "חיוב בכרטיס שלא נמצא בחיובי הכרטיס שנמשכים לאפליקציה. אם הכרטיס הזה כבר נמשך, לא לרשום",
+  other: "חיוב של חברת אשראי שלא מחוברת לאפליקציה. זה הרישום היחיד של הקניות האלה",
+};
+
+export function deriveBankRows(accounts, opts = {}) {
+  const memory = opts.memory ?? new Map();
+  const from = opts.from ?? null; // config.json bankFrom: lines before it came from an export file (mission C)
+  // Card charges B2 brought, as a pool: each matches one bank line at most.
+  const pool = (opts.cardRows ?? []).map((c) => ({ day: Date.parse(c.occurred_at), agorot: Number(c.amount_gross), used: false }));
+  const rows = [];
+  const perAccount = {};
+  const today = opts.today ? Date.parse(opts.today) : Date.now();
+  const cardFresh = opts.cardFresh !== false;
+  const skipped = { pending: 0, cardBill: 0, cardMatched: 0, cardRefund: 0, cardDeferred: 0, savings: 0, beforeFrom: 0, zero: 0, undated: 0, badAmount: 0 };
+  const waiting = { network: 0, other: 0 };
+  const leftOut = []; // the savings lines, printed by name so none disappears unseen
+  const seen = new Map();
+  for (const a of accounts ?? []) {
+    const acct = String(a.accountNumber ?? "").replace(/\D/g, "").slice(-4) || "????";
+    const label = `hapoalim-${acct}`;
+    perAccount[acct] ??= { out: 0, outAgorot: 0, in: 0, inAgorot: 0 };
+    for (const t of a.txns ?? []) {
+      if (String(t.status ?? "completed").toLowerCase() !== "completed") { skipped.pending += 1; continue; }
+      const signed = toAgorot(t.chargedAmount);
+      if (signed === null) { skipped.badAmount += 1; continue; }
+      if (signed === 0) { skipped.zero += 1; continue; }
+      const text = `${t.description ?? ""} ${t.memo ?? ""}`.trim();
+      const desc = String(t.description ?? "").trim();
+      let wait = null;
+      if (NETWORK_RE.test(desc)) {
+        if (signed > 0) { skipped.cardRefund += 1; continue; }
+        const day = Date.parse(t.date);
+        const hit = pool.find((c) => !c.used && c.agorot === -signed && Math.abs(c.day - day) <= 7 * 86400000);
+        if (hit) { hit.used = true; skipped.cardMatched += 1; continue; }
+        if (!cardFresh || today - day < 10 * 86400000) { skipped.cardDeferred += 1; continue; }
+        wait = "network";
+      } else if (ISRACARD_BILL_RE.test(text)) { skipped.cardBill += 1; continue; }
+      else if (OTHER_CARD_RE.test(text)) {
+        if (signed > 0) { skipped.cardRefund += 1; continue; }
+        wait = "other";
+      }
+      else if (SAVINGS_RE.test(text)) { skipped.savings += 1; leftOut.push({ date: t.date, description: desc, amount: signed / 100 }); continue; }
+      const occurredAt = israelDate(t.date) ?? israelDate(t.processedDate);
+      if (!occurredAt) { skipped.undated += 1; continue; }
+      if (from && occurredAt < from) { skipped.beforeFrom += 1; continue; }
+      if (wait) waiting[wait] += 1;
+      const agorot = Math.abs(signed);
+      const out = signed < 0;
+      const vendor = String(t.description ?? "").trim();
+      const key = ["bank", plainVendor(label), occurredAt, String(signed), plainVendor(vendor)].join("|");
+      const n = (seen.get(key) ?? 0) + 1;
+      seen.set(key, n);
+      const mem = out && !wait ? memory.get(normalizeVendor(vendor)) : null;
+      const memo = [wait ? WAIT_NOTE[wait] : "", String(t.memo ?? "").trim()].filter(Boolean).join(" · ");
+      rows.push({
+        occurred_at: occurredAt,
+        scope: mem?.scope ?? "personal",
+        direction: out ? "expense" : "income",
+        category: mem?.category ?? null,
+        vendor: vendor || null,
+        description: memo || null,
+        amount_gross: agorot,
+        vat_amount: 0,
+        amount_net: agorot,
+        recognized_pct: mem?.scope === "business" ? (mem?.recognized_pct ?? null) : null,
+        review_status: wait || (mem?.scope === "business" && !mem?.category) ? "needs_review" : "confirmed",
+        source: "bank_import",
+        content_fingerprint: "bank:" + createHash("sha256").update(n > 1 ? `${key}|${n}` : key).digest("hex"),
+        card_txn_id: null,
+      });
+      if (out) { perAccount[acct].out += 1; perAccount[acct].outAgorot += agorot; }
+      else { perAccount[acct].in += 1; perAccount[acct].inAgorot += agorot; }
+    }
+  }
+  return { rows, perAccount, skipped, waiting, leftOut };
 }

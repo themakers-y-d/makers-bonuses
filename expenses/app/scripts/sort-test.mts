@@ -8,6 +8,15 @@ const eq = (n: string, got: unknown, want: unknown) => {
 eq("transfer bit", ["העברה בBIT", 'העברה ב BIT בנה"פ', "PAYBOX", "ביט", "Apple Pay", "אטליז השכונה", "ORBIT SHOP", "JABITAT CAFE", "APPLE PAY STORE X", "חברת ביטוח", "ביטוח לאומי", "ביטמן קפה", "העברה ביט"].map(isTransfer), [true, true, true, true, true, false, false, false, false, false, false, false, true]);
 eq("cash rows not sortable", [isSortable("cashrest:abc"), isSortable("phone:cash:1"), isSortable(null)], [false, true, true]);
 eq("normalize", normalizeVendor("  TEMU   COM "), "temu com");
+eq("a bank transfer line is a transfer", isTransfer("העב' לאחר-נייד"), true);
+eq("ref code dropped", normalizeVendor("SPOTIFY P11A22B33C"), normalizeVendor("SPOTIFY P44D55E66F"));
+eq("ref code dropped, value", normalizeVendor("SPOTIFY P44D55E66F"), "spotify");
+eq("plain words kept", normalizeVendor("OPENAI  CHATGPT SUBS"), "openai chatgpt subs");
+eq("hebrew kept", normalizeVendor("סונול צומת השרון נתנ"), "סונול צומת השרון נתנ");
+eq("a code alone is kept", normalizeVendor("AB12CD34"), "ab12cd34");
+eq("the first word is the merchant", normalizeVendor("1PASSWORD COM"), "1password com");
+eq("two shops never collapse", normalizeVendor("1PASSWORD COM") !== normalizeVendor("7ELEVEN COM"), true);
+eq("one digit is a brand, not a code", normalizeVendor("STORE 3DPRINT"), "store 3dprint");
 const r = (id: string, v: string, d: string, a: number) => ({ id, occurred_at: d, vendor: v, description: null, amount_gross: a });
 const rows = [
   r("1", "אטליז השכונה", "2026-11-01", 10000),

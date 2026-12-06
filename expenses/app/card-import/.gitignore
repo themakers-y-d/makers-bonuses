@@ -1,3 +1,5 @@
 node_modules/
 last-run.json
 config.json
+bank-last-run.json
+bank-config.json

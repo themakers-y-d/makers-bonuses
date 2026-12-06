@@ -2,13 +2,14 @@
 // success, a last-success file, both in %LOCALAPPDATA%\hotzaot. Same rule as the Mac: never retry, except
 // Isracard's bot wall refusing the LOGIN PAGE itself (HTTP 403), once, an hour later.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { winSecretPath } from "./secrets.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIR = join(process.env.LOCALAPPDATA || join(process.env.USERPROFILE || "", "AppData", "Local"), "hotzaot");
-const LOG = join(DIR, "card-sync.log"), OK = join(DIR, "card-sync.last-success");
+const LOG = join(DIR, "card-sync.log"), OK = join(DIR, "card-sync.last-success"), OK_BANK = join(DIR, "bank-sync.last-success");
 mkdirSync(DIR, { recursive: true });
 const stamp = () => new Date().toLocaleString("sv-SE", { timeZone: "Asia/Jerusalem" });
 
@@ -27,4 +28,16 @@ if (rc === 2 && out.includes("status code: 403")) {
   ({ rc } = run());
 }
 if (rc === 0) writeFileSync(OK, stamp() + "\n", "utf8");
-process.exit(rc);
+
+// Then the bank (Bank Hapoalim), when its login is stored. One attempt, never a
+// retry: a few failed logins lock the online account. If the bank asks for an
+// SMS code again, this fails and the log says so; run bank.mjs --show-browser.
+let bankRc = 0;
+if (existsSync(winSecretPath("hotzaot-hapoalim"))) {
+  appendFileSync(LOG, `=== bank ${stamp()}\n`, "utf8");
+  const b = spawnSync(process.execPath, [join(HERE, "bank.mjs"), "--months", "2", "--post"], { cwd: HERE, encoding: "utf8", windowsHide: true });
+  appendFileSync(LOG, `${b.stdout || ""}${b.stderr || ""}\n`, "utf8");
+  bankRc = b.status ?? 1;
+  if (bankRc === 0) writeFileSync(OK_BANK, stamp() + "\n", "utf8");
+}
+process.exit(rc || bankRc);

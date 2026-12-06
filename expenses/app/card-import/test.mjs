@@ -1,6 +1,6 @@
 // card-import/test.mjs — runs the pure rules on made-up scraper lines.
 //   node test.mjs    → prints ALL PASS, or the first failure and exits 1
-import { deriveRows, israelDate, fingerprint, toAgorot } from "./lib.mjs";
+import { deriveRows, deriveBankRows, israelDate, fingerprint, toAgorot } from "./lib.mjs";
 
 let n = 0;
 function eq(got, want, what) {
@@ -68,5 +68,65 @@ eq(other.rows[0].content_fingerprint !== r2.rows[0].content_fingerprint, true, "
 
 // The sign guard.
 eq(deriveRows([acct("1111", [t({ chargedAmount: 18 }), t({ chargedAmount: 5 })])]).signProblem, true, "all-positive statement trips the sign guard");
+
+// A merchant the owner filed as business on /sort counts at once, with its share.
+const known = deriveRows([acct("1111", [t({ description: "Higgs" })])], { memory: new Map([["higgs", { scope: "business", category: "SaaS", recognized_pct: 100 }]]) });
+eq([known.rows[0].scope, known.rows[0].category, known.rows[0].review_status, known.rows[0].recognized_pct], ["business", "SaaS", "confirmed", 100], "a known business merchant is confirmed");
+
+// Installments: the note appears once, also when the memo already has it.
+const inst = deriveRows([acct("1111", [t({ memo: "תשלום 1  מתוך 2", installments: { number: 1, total: 2 } }), t({ description: "Other", installments: { number: 2, total: 3 } })])]);
+eq(inst.rows.map((r) => r.description), ["תשלום 1  מתוך 2", "תשלום 2 מתוך 3"], "installment note once");
+
+// The bank. Card lines are checked against the charges B2 brought.
+const bl = (o) => ({ status: "completed", date: "2026-11-10T22:00:00.000Z", chargedAmount: -100, description: "x", memo: "", ...o });
+const TODAY = "2026-12-06";
+const cardRows = [{ occurred_at: "2026-11-09", amount_gross: 1890 }];
+const bank = deriveBankRows([{ accountNumber: "12-345-678901", txns: [
+  bl({ description: "חיוב לכרטיס ישראכרט", chargedAmount: -5000 }),
+  bl({ description: "מסטרקרד", chargedAmount: -18.9 }),
+  bl({ description: "מסטרקרד", chargedAmount: 24.2 }),
+  bl({ description: "משיכה מבנקט", chargedAmount: -200 }),
+  bl({ description: "משכורת", chargedAmount: 9000 }),
+  bl({ description: "שכר דירה", chargedAmount: -3000 }),
+  bl({ description: "שכר דירה", chargedAmount: -3000 }),
+  bl({ status: "pending", description: "עמלה", chargedAmount: -5 }),
+] }], { cardRows, today: TODAY });
+eq([bank.skipped.cardMatched, bank.skipped.cardRefund, bank.skipped.cardBill], [1, 1, 1], "matched card line, card refund and Isracard bill are skipped");
+eq(bank.skipped.pending, 1, "pending waits");
+eq(bank.rows.map((r) => [r.direction, r.vendor, r.amount_gross, r.occurred_at]), [["expense", "משיכה מבנקט", 20000, "2026-11-11"], ["income", "משכורת", 900000, "2026-11-11"], ["expense", "שכר דירה", 300000, "2026-11-11"], ["expense", "שכר דירה", 300000, "2026-11-11"]], "bank rows");
+eq(bank.rows[2].content_fingerprint !== bank.rows[3].content_fingerprint, true, "two identical lines are two rows");
+eq(bank.rows.every((r) => r.source === "bank_import" && r.content_fingerprint.startsWith("bank:")), true, "bank source and key");
+
+// A card line with no matching charge: young = left for a later morning; old = kept, waiting.
+const unmatched = deriveBankRows([{ accountNumber: "1", txns: [
+  bl({ description: "מסטרקרד", chargedAmount: -18.9, date: "2026-12-03T22:00:00.000Z" }),
+  bl({ description: "מסטרקרד", chargedAmount: -55, date: "2026-11-10T22:00:00.000Z" }),
+] }], { cardRows: [], today: TODAY });
+eq([unmatched.skipped.cardDeferred, unmatched.waiting.network, unmatched.rows.length, unmatched.rows[0]?.review_status], [1, 1, 1, "needs_review"], "young unmatched deferred, old unmatched kept for the owner");
+// With B2 stuck, an old unmatched line is NOT kept (B2 would bring it back later).
+const stuck = deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "מסטרקרד", chargedAmount: -55 })] }], { cardRows: [], cardFresh: false, today: TODAY });
+eq([stuck.skipped.cardDeferred, stuck.rows.length], [1, 0], "B2 stuck: card lines wait");
+// One card charge matches ONE bank line, not two.
+const twice = deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "מסטרקרד", chargedAmount: -18.9 }), bl({ description: "מסטרקרד", chargedAmount: -18.9 })] }], { cardRows, today: TODAY });
+eq([twice.skipped.cardMatched, twice.waiting.network], [1, 1], "one charge, one line");
+
+// Other card companies and savings are kept, waiting, memory not applied; a name containing מקס is not a card.
+const otherBank = deriveBankRows([{ accountNumber: "1", txns: [
+  bl({ description: "מקס איט פיננסים", chargedAmount: -800 }),
+  bl({ description: "אמריקן אקספרס", chargedAmount: -300 }),
+  bl({ description: "הפקדה לחסכון", chargedAmount: -1000 }),
+  bl({ description: "משיכה מפקדון", chargedAmount: 2000 }),
+  bl({ description: "פיקדון שכירות דירה", chargedAmount: -6000 }),
+  bl({ description: "מניעת נזקים בע\"מ", chargedAmount: -90 }),
+  bl({ description: "מקס איט פיננסים", chargedAmount: 40 }),
+  bl({ description: "העברה למקסים", chargedAmount: -50 }),
+] }], { cardRows: [], today: TODAY, memory: new Map([["מקס איט פיננסים", { scope: "business", category: "SaaS", recognized_pct: 100 }]]) });
+eq([otherBank.waiting.other, otherBank.skipped.savings, otherBank.skipped.cardRefund, otherBank.skipped.cardBill], [2, 2, 1, 0], "other cards kept, savings both ways and an other-card refund left out");
+eq(otherBank.rows.map((r) => [r.review_status, r.scope, r.category]), [["needs_review", "personal", null], ["needs_review", "personal", null], ["confirmed", "personal", null], ["confirmed", "personal", null], ["confirmed", "personal", null]], "waiting rows ignore memory; a rent deposit and a merchant name are real spending");
+eq(otherBank.leftOut.map((l) => l.description), ["הפקדה לחסכון", "משיכה מפקדון"], "left-out savings lines are listed by name");
+
+// config.json bankFrom: lines before it came from an export file.
+const fromCut = deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "a" }), bl({ description: "b", date: "2026-12-01T22:00:00.000Z" })] }], { from: "2026-12-01", today: TODAY });
+eq([fromCut.skipped.beforeFrom, fromCut.rows.map((r) => r.vendor)], [1, ["b"]], "bankFrom cut");
 
 console.log(`ALL PASS (${n} checks)`);

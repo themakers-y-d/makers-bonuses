@@ -6,14 +6,22 @@
 // Transfers (Bit, PayBox) go to a different person each time: they are never
 // grouped into one decision and never taught to memory; each is sorted alone.
 
+// A reference code the card company glues to some merchants, different every
+// month ("SPOTIFY P11A22B33C", then "SPOTIFY P44D55E66F"): a Latin word of 6 or
+// more characters with letters and at least two digits, never the first word.
+// Dropped, so the merchant is one place for memory, sorting and fixed charges.
+// The first word is the merchant itself ("1PASSWORD COM" stays whole, so two
+// shops never collapse into "com"). Hebrew words never match.
+const REF_CODE = /^(?=(?:[a-z]*\d){2})(?=[a-z0-9]*[a-z])[a-z0-9]{6,}$/;
 export function normalizeVendor(v: string | null | undefined): string {
   // Every importer must key vendor_memory with this same function,
   // so a key written here is the key the next import looks up.
-  return String(v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  const plain = String(v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  return plain.split(" ").filter((w, i) => i === 0 || !REF_CODE.test(w)).join(" ");
 }
 
 // Also a generic name that says nothing about the merchant ("Apple Pay").
-export const TRANSFER_RE = /\bbit\b|\bpaybox\b|פייבוקס|(^|\s)ביט(\s|$)|העברה ב|העברה ל|^\s*apple pay\s*$/i;
+export const TRANSFER_RE = /\bbit\b|\bpaybox\b|פייבוקס|(^|\s)ביט(\s|$)|העברה ב|העברה ל|העב' ל|^\s*apple pay\s*$/i;
 export function isTransfer(vendor: string | null | undefined): boolean {
   return TRANSFER_RE.test(String(vendor ?? ""));
 }

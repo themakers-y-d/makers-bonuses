@@ -274,6 +274,84 @@ the plist, and `security delete-generic-password -s hotzaot-isracard -a owner`
 and the same for `hotzaot-app`. Windows, `schedule-windows.ps1 -Remove`, then
 delete the folder `%APPDATA%\hotzaot`, which holds the encrypted passwords.
 
+B3. Bank Hapoalim, pulled automatically every morning, after Isracard. The
+importer is READY in `card-import/bank.mjs`: do not write one. It ran on a real
+Bank Hapoalim account from Windows (December 2026), first with a visible window
+for the SMS code, then with no window, the way the morning runs. On a Mac it has
+not been tried yet: say that in one sentence. Read only on the bank side: the
+library logs in and reads accounts, balance and lines; nothing in it moves money.
+1) Ask first, in your own words: "the importer logs in to the Bank Hapoalim
+   website with your user code and password. This is the key to the account
+   itself, more sensitive than the Isracard one. It stays encrypted on this
+   computer (the Keychain on a Mac, a file only your Windows user can open on
+   Windows), never in a plain file, and I never see it. Before you agree,
+   check two things on your side: that a money transfer in Bank Hapoalim asks
+   for an extra SMS code, and that this computer has a login password. OK?"
+   No yes, no importer.
+2) The owner types the login himself, in a separate window, never in this chat:
+   Mac, in Terminal: `bash "<full path>/card-import/setup-bank-keychain.sh"`.
+   Windows: open the window for him with
+   `Start-Process powershell.exe -ArgumentList '-NoExit','-NoProfile','-ExecutionPolicy','Bypass','-File','"<full path>\card-import\setup-bank-windows.ps1"'`.
+   At the end he sees `Stored: hotzaot-hapoalim`.
+3) Dry run with a visible window: `node bank.mjs --months 2 --show-browser`.
+   Tell him first: a browser opens on the bank's site; if the bank sends an
+   SMS code (it does for a computer it does not know), he types it there and
+   has 3 minutes. The browser keeps its profile (Mac `~/Library/Application
+   Support/hotzaot/bank-profile`, Windows `%LOCALAPPDATA%\hotzaot\bank-profile`),
+   so from then on the bank knows this computer and the morning needs no code.
+   It prints per account how much went out and came in, and writes nothing.
+4) READ the lines before you write anything (`bank-last-run.json`, never
+   printed whole to the owner). B3 runs only after B2 (it refuses otherwise),
+   because card lines are checked against the charges B2 brought. Bank Hapoalim
+   books each card charge as its own line named after the network
+   (`מסטרקרד`), and the wording does not say which card: such a line is skipped
+   only when B2 brought a charge of the same amount within 7 days, one for one.
+   An unmatched one younger than 10 days waits for a later morning; older, it
+   is a card B2 does not pull and is KEPT, waiting for the owner on the phone,
+   but only while B2 works (it ran in the last 3 days): with B2 stuck, card
+   lines wait. A monthly Isracard bill is skipped. A bill of another card
+   company (Amex, Max, Cal, Diners, Leumi Card) is kept and waits for the
+   owner; a refund from one is skipped. Money moved to or from savings or
+   between the owner's own accounts (`SAVINGS_RE`, exact bank wordings only) is
+   left out and printed line by line: read those lines to the owner. The
+   run prints each count: say them in plain words. If mission C (an export
+   file) brought bank lines before, write the day after the last of them to
+   `card-import/bank-config.json` (its own file, never config.json) as
+   `{"bankFrom": "YYYY-MM-DD"}` before the first `--post`, or those lines come
+   in twice. Show the owner the rest (rent, cash withdrawals, fees; money in)
+   and ask before writing.
+5) `node bank.mjs --months 2 --post`, with no window: this is also the proof
+   that the morning will work without a code.
+6) The morning run already includes the bank once its login is stored
+   (`run-daily-win.mjs` on Windows, `run-daily.sh` on a Mac): nothing to register.
+Lessons from the first real account, already in the code: a bank transfer line
+(`העב' לאחר-נייד`) goes to a different person each time, so it is a transfer
+(`TRANSFER_RE` in src/lib/sort.ts) and is never remembered; give it a category
+by hand (rent, for example). A cash withdrawal (`משיכה מבנקט`) is one merchant
+for memory, but not every withdrawal went to the same thing: let the owner file
+them one by one when he says so.
+If the login fails: never retry. Read the error to the owner in plain words.
+A login the bank refused by name (wrong or expired password, a blocked
+account) puts the morning run ON HOLD at once; any other failed login puts it
+on hold on the second morning in a row (the library does not always name a
+wrong password). The hold is a `bank-hold` file next to `bank-profile`. No
+network or a browser that did not start is not a login (exit 7) and counts
+nothing. On hold, later mornings do not try, so a wrong password is never tried
+again and again until the bank locks the account. The hold ends with one
+successful run with `--show-browser`, after the owner fixed the password with
+the setup script.
+To stop it: delete the `hotzaot-hapoalim` secret (Mac `security
+delete-generic-password -s hotzaot-hapoalim -a owner`, Windows the file
+`%APPDATA%\hotzaot\hotzaot-hapoalim.dpapi`) and the `bank-profile` folder.
+
+Merchant names: Isracard glues a reference code that changes every month to
+some merchants (`SPOTIFY P11A22B33C`, then `SPOTIFY P44D55E66F`).
+`normalizeVendor` (src/lib/sort.ts and card-import/lib.mjs, kept identical)
+drops a Latin word of 6+ characters with letters and at least two digits,
+never the first word (the first word is the merchant: `1PASSWORD COM` stays
+whole), so memory, sorting and fixed charges see one merchant. The card fingerprint keeps the
+code on purpose: changing it would mint a second row for every stored charge.
+
 C. Bank importer. Same pattern, `bank_import` rows. Ask for the bank's export
 file. Read the debit column as `expense` and the credit column as `income`.
 Make sure ATM lines match `ATM_RE` (if you change that regex, update
