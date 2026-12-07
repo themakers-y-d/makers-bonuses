@@ -18,6 +18,8 @@ $pw   = Plain (Read-Host "   Password (hidden as you type)" -AsSecureString)
 Write-Host ""
 if (-not $user -or -not $pw) { Write-Host "Both are needed. Nothing was stored."; exit 1 }
 
+# New details: the morning run waits again for one run with a window (bank-ready, written by bank.mjs).
+Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:LOCALAPPDATA 'hotzaot\bank-ready')
 $dir = Join-Path $env:APPDATA 'hotzaot'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $json = (@{ userCode = $user; password = $pw } | ConvertTo-Json -Compress)

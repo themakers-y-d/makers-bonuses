@@ -4,9 +4,11 @@
 # Two questions (the password hidden). Stores the Bank Hapoalim website login in
 # the Mac Keychain as hotzaot-hapoalim and reads it back. Nothing is written to
 # a file, and nothing is typed into the chat with the agent.
-# NOT TESTED ON A MAC YET: written next to the Windows version, which ran.
+# Ran on a Mac with a real account (07.12.2026). Storing new details also removes bank-ready, so the
+# morning run never tries details nobody has logged in with yet: run bank.mjs --show-browser once after.
 set -euo pipefail
 [ "$(uname -s)" = "Darwin" ] || { echo "Mac only. On Windows run setup-bank-windows.ps1 in PowerShell."; exit 1; }
+rm -f "$HOME/Library/Application Support/hotzaot/bank-ready"
 command -v node >/dev/null || { echo "node is missing. Ask the agent to install it, then run this again."; exit 1; }
 
 echo "Bank Hapoalim, the website login (read only: the importer never moves money)"
