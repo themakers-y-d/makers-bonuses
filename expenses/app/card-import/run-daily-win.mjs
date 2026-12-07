@@ -33,7 +33,8 @@ if (rc === 0) writeFileSync(OK, stamp() + "\n", "utf8");
 // retry: a few failed logins lock the online account. If the bank asks for an
 // SMS code again, this fails and the log says so; run bank.mjs --show-browser.
 let bankRc = 0;
-if (existsSync(winSecretPath("hotzaot-hapoalim"))) {
+// Only after the first successful run with a window (bank-ready, written by bank.mjs).
+if (existsSync(winSecretPath("hotzaot-hapoalim")) && existsSync(join(DIR, "bank-ready"))) {
   appendFileSync(LOG, `=== bank ${stamp()}\n`, "utf8");
   const b = spawnSync(process.execPath, [join(HERE, "bank.mjs"), "--months", "2", "--post"], { cwd: HERE, encoding: "utf8", windowsHide: true });
   appendFileSync(LOG, `${b.stdout || ""}${b.stderr || ""}\n`, "utf8");

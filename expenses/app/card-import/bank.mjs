@@ -70,6 +70,10 @@ const hold = (why) => { try { mkdirSync(dirname(HOLD), { recursive: true }); wri
 // it does name holds at once, any other failure holds on the SECOND morning in a
 // row. At most two tries before a human looks; one bad morning heals by itself.
 const STREAK = join(dirname(HOLD), "bank-fail-streak");
+// bank-ready: written after the FIRST successful login. The morning run includes
+// the bank only once it exists, so the morning never tries before the owner did
+// the first run with a window (and with an SMS code, if the bank asked for one).
+const READY = join(dirname(HOLD), "bank-ready");
 const strike = (why) => {
   let n = 0;
   try { n = Number(readFileSync(STREAK, "utf8")) || 0; } catch {}
@@ -171,6 +175,7 @@ if (!result?.success) {
 const lines = (result.accounts ?? []).reduce((n, a) => n + (a.txns?.length ?? 0), 0);
 if (lines === 0) fail(3, "The bank answered with zero lines. Treated as a failure, not an empty month.");
 for (const f of [HOLD, STREAK]) if (existsSync(f)) { try { unlinkSync(f); } catch {} } // a good login clears both
+if (!existsSync(READY)) { try { mkdirSync(dirname(READY), { recursive: true }); writeFileSync(READY, new Date().toISOString() + "\n"); console.log("First good login: from now on the morning run includes the bank."); } catch {} }
 
 // Signed in also on a dry run: it only READS (the card charges to check card
 // lines against, and the merchant memory). Nothing is written without --post.

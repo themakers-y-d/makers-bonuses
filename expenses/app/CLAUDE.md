@@ -277,8 +277,10 @@ delete the folder `%APPDATA%\hotzaot`, which holds the encrypted passwords.
 B3. Bank Hapoalim, pulled automatically every morning, after Isracard. The
 importer is READY in `card-import/bank.mjs`: do not write one. It ran on a real
 Bank Hapoalim account from Windows (December 2026), first with a visible window
-for the SMS code, then with no window, the way the morning runs. On a Mac it has
-not been tried yet: say that in one sentence. Read only on the bank side: the
+for the SMS code, then with no window, the way the morning runs. The same login
+(same library, same saved-profile method) ran on a real account on a Mac too
+(MAKERS's own system, 07.12.2026); these Mac scripts as a whole were not yet run
+by an owner: say that in one sentence on a Mac. Read only on the bank side: the
 library logs in and reads accounts, balance and lines; nothing in it moves money.
 1) Ask first, in your own words: "the importer logs in to the Bank Hapoalim
    website with your user code and password. This is the key to the account
@@ -292,8 +294,14 @@ library logs in and reads accounts, balance and lines; nothing in it moves money
    Mac, in Terminal: `bash "<full path>/card-import/setup-bank-keychain.sh"`.
    Windows: open the window for him with
    `Start-Process powershell.exe -ArgumentList '-NoExit','-NoProfile','-ExecutionPolicy','Bypass','-File','"<full path>\card-import\setup-bank-windows.ps1"'`.
-   At the end he sees `Stored: hotzaot-hapoalim`.
-3) Dry run with a visible window: `node bank.mjs --months 2 --show-browser`.
+   At the end he sees `Stored: hotzaot-hapoalim`. The script cannot tell a
+   wrong detail from a right one: ask him whether he is sure of both. If he
+   says he typed one wrong, run this step again now, before step 3.
+3) Right away, in the same sitting: a dry run with a visible window,
+   `node bank.mjs --months 2 --show-browser`. Until this run succeeds once the
+   morning run does not touch the bank (it waits for the `bank-ready` file this
+   run writes), so a login stored with a wrong detail is never tried alone at
+   07:00.
    Tell him first: a browser opens on the bank's site; if the bank sends an
    SMS code (it does for a computer it does not know), he types it there and
    has 3 minutes. The browser keeps its profile (Mac `~/Library/Application
@@ -340,7 +348,7 @@ nothing. On hold, later mornings do not try, so a wrong password is never tried
 again and again until the bank locks the account. The hold ends with one
 successful run with `--show-browser`, after the owner fixed the password with
 the setup script.
-To stop it: delete the `hotzaot-hapoalim` secret (Mac `security
+To stop it: delete the `bank-ready` file (next to `bank-profile`), then the `hotzaot-hapoalim` secret (Mac `security
 delete-generic-password -s hotzaot-hapoalim -a owner`, Windows the file
 `%APPDATA%\hotzaot\hotzaot-hapoalim.dpapi`) and the `bank-profile` folder.
 
