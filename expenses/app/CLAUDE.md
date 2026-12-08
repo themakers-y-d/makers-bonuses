@@ -330,15 +330,22 @@ library logs in and reads accounts, balance and lines; nothing in it moves money
    and ask before writing.
 5) `node bank.mjs --months 2 --post`, with no window: this is also the proof
    that the morning will work without a code.
-6) The morning run already includes the bank once its login is stored
-   (`run-daily-win.mjs` on Windows, `run-daily.sh` on a Mac): nothing to register.
+6) The morning run already includes the bank once step 3 succeeded (the
+   `bank-ready` file; storing new details in step 2 deletes it again), in
+   `run-daily-win.mjs` on Windows and `run-daily.sh` on a Mac: nothing to register.
 Lessons from the first real account, already in the code: a bank transfer line
 (`העב' לאחר-נייד`) goes to a different person each time, so it is a transfer
 (`TRANSFER_RE` in src/lib/sort.ts) and is never remembered; give it a category
 by hand (rent, for example). A cash withdrawal (`משיכה מבנקט`) is one merchant
 for memory, but not every withdrawal went to the same thing: let the owner file
 them one by one when he says so.
-If the login fails: never retry. Read the error to the owner in plain words.
+If the login fails: no retry on your own. Read the error to the owner in plain words.
+Only exception, in the first sitting (step 3): ask whether a code from the bank
+arrived while the window was open. If it did and he was too late, the details
+are right (a code is sent only after a right password): run step 3 once more,
+after he says he is ready with the phone in hand. If no code came, he checks
+the details himself with one login on the bank's site, then step 2 and step 3
+once more. Never more than two step 3 runs in a day, and never step 5 to test.
 A login the bank refused by name (wrong or expired password, a blocked
 account) puts the morning run ON HOLD at once; any other failed login puts it
 on hold on the second morning in a row (the library does not always name a

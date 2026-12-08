@@ -157,7 +157,7 @@ try {
   await closeBrowser();
   const why = e instanceof Error ? e.message : String(e);
   const held = strike(why);
-  fail(2, `The scraper threw: ${why}\n  ${held ? "Second failure in a row: the morning run is ON HOLD until a run with --show-browser succeeds." : "First failure: the next morning tries ONCE more, then holds."}`);
+  fail(2, `The scraper threw: ${why}\n  ${held ? "Second failure in a row: the morning run is ON HOLD until a run with --show-browser succeeds." : (existsSync(READY) ? "First failure: the next morning tries ONCE more, then holds." : "The morning run does not include the bank until a run with --show-browser succeeds.")}`);
 }
 await closeBrowser();
 // Only an answer that the login itself was refused puts the mornings on hold:
@@ -170,7 +170,7 @@ if (!result?.success && LOCKING.includes(String(result?.errorType))) {
 }
 if (!result?.success) {
   const held = strike(`${result?.errorType ?? "unknown"} ${result?.errorMessage ?? ""}`);
-  fail(2, `Login or scrape failed: ${result?.errorType ?? "unknown"}\n  ${result?.errorMessage ?? ""}\n  ${held ? "Second failure in a row: the morning run is ON HOLD until a run with --show-browser succeeds." : "First failure: the next morning tries ONCE more, then holds."}`);
+  fail(2, `Login or scrape failed: ${result?.errorType ?? "unknown"}\n  ${result?.errorMessage ?? ""}\n  ${held ? "Second failure in a row: the morning run is ON HOLD until a run with --show-browser succeeds." : (existsSync(READY) ? "First failure: the next morning tries ONCE more, then holds." : "The morning run does not include the bank until a run with --show-browser succeeds.")}`);
 }
 const lines = (result.accounts ?? []).reduce((n, a) => n + (a.txns?.length ?? 0), 0);
 if (lines === 0) fail(3, "The bank answered with zero lines. Treated as a failure, not an empty month.");
