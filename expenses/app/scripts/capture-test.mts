@@ -33,5 +33,10 @@ eq("dot thousands", anyAmountToAgorot("1.234"), 123400);
 eq("dollar is foreign", parseCapture({ amount: "$45.00" }).foreign, true);
 eq("shekel not foreign", parseCapture({ amount: "₪45.00" }).foreign, false);
 eq("whole input kept as raw", parseCapture({ amount: "Visa 1234 ₪45.90 Aroma" }).raw, "Visa 1234 ₪45.90 Aroma");
+// Android: MacroDroid sends the Google Wallet notification, its title as merchant and its text as raw.
+eq("google wallet notification", parseCapture(bodyToObject("application/json", '{"merchant":"ארומה","raw":"₪45.90 עם Visa •••• 1234"}')),
+  { amount: 4590, merchant: "ארומה", card: null, raw: "₪45.90 עם Visa •••• 1234", foreign: false });
+eq("google wallet english", parseCapture({ merchant: "Aroma", raw: "₪1,234.50 with Mastercard ••1234" }).amount, 123450);
+eq("google wallet foreign", parseCapture({ merchant: "Starbucks", raw: "$12.00 with Visa ••1234" }).foreign, true);
 console.log(fail ? `${fail} FAILED` : "ALL PASS");
 process.exit(fail ? 1 : 0);

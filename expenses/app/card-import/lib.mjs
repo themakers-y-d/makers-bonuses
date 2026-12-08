@@ -65,6 +65,8 @@ export function fingerprint(cardLabel, occurredAt, agorot, vendor, index = 1) {
 
 /**
  * accounts: the scraper's result.accounts ([{ accountNumber, txns: [...] }]).
+ * opts.label: which card company the lines came from (providers.mjs id; isracard by default, the
+ *   name every Isracard row already carries in its fingerprint).
  * opts.businessCards: last-4 digits the owner said are business cards.
  * opts.memory: Map normalizeVendor(vendor) -> { scope, category, recognized_pct }.
  * Returns { rows, perCard, skipped, signProblem }.
@@ -81,7 +83,7 @@ export function deriveRows(accounts, opts = {}) {
 
   for (const a of accounts ?? []) {
     const l4 = last4(a.accountNumber);
-    const label = `isracard-${l4}`;
+    const label = `${opts.label ?? "isracard"}-${l4}`;
     const cardScope = business.has(l4) ? "business" : "personal";
     perCard[l4] ??= { lines: 0, rows: 0, totalAgorot: 0, scope: cardScope };
     for (const t of a.txns ?? []) {
@@ -178,15 +180,32 @@ export function deriveRows(accounts, opts = {}) {
 //   accounts, is neither spending nor income: skipped and counted.
 export const NETWORK_RE = /מסטרקרד|מאסטרקארד|מאסטרכרד|mastercard|^\s*ויזה\s*$|^\s*visa\s*$/i;
 export const ISRACARD_BILL_RE = /ישראכרט|isracard/i;
-export const OTHER_CARD_RE = /אמריקן\s*אקספרס|אמקס|\bamex\b|ויזה|(^|\s)כאל(\s|$)|מקס\s*איט|(^|\s)מקס(\s|$)|לאומי\s*קארד|דיינרס|כרטיס(י)?\s*אשראי|\bvisa\b|\bmax\s*it\b|diners/i;
+export const OTHER_CARD_RE = /ישראכרט|isracard|אמריקן\s*אקספרס|אמקס|\bamex\b|ויזה|(^|\s)כאל(\s|$)|מקס\s*איט|(^|\s)מקס(\s|$)|לאומי\s*קארד|דיינרס|כרטיס(י)?\s*אשראי|\bvisa\b|\bmax\s*it\b|diners/i;
+// Words as whole words: "מקס" is a card company, "מקסים" is a shop. Plain text in, so a phrase the
+// owner gave in the fitting step can never be a broken pattern.
+export function wordsRe(words) {
+  const list = (words ?? []).map((w) => String(w).trim()).filter(Boolean)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*"));
+  return list.length ? new RegExp(`(^|[^\\p{L}\\p{N}])(${list.join("|")})($|[^\\p{L}\\p{N}])`, "iu") : null;
+}
 export const SAVINGS_RE = /הפקדה\s*ל(ח|חי)סכון|הפקדה\s*ל(פ|פי)קדון|משיכה\s*מ(פ|פי)קדון|משיכה\s*מ(ח|חי)סכון|פרעון\s*(פ|פי)קדון|העברה\s*בין\s*חשבונות|קרן\s*השתלמות|קופת\s*גמל/;
 const WAIT_NOTE = {
   network: "חיוב בכרטיס שלא נמצא בחיובי הכרטיס שנמשכים לאפליקציה. אם הכרטיס הזה כבר נמשך, לא לרשום",
   other: "חיוב של חברת אשראי שלא מחוברת לאפליקציה. זה הרישום היחיד של הקניות האלה",
 };
 
+/**
+ * opts.label: which bank (providers.mjs id; hapoalim by default, as every row it wrote carries).
+ * opts.billWords: how the bills of the CONNECTED card companies are worded (skipped: their charges
+ *   came one by one). Isracard's by default. A bill of any other card company is kept (OTHER_CARD_RE).
+ * opts.cardLineWords / opts.leaveOutWords: the owner's own wording from the fitting step
+ *   (bank-config.json): more per-charge card lines, and more moves that are neither spending nor income.
+ */
 export function deriveBankRows(accounts, opts = {}) {
   const memory = opts.memory ?? new Map();
+  const BILL_RE = opts.billWords ? wordsRe(opts.billWords) : ISRACARD_BILL_RE;
+  const LINE_RE = wordsRe(opts.cardLineWords);
+  const OUT_RE = wordsRe(opts.leaveOutWords);
   const from = opts.from ?? null; // config.json bankFrom: lines before it came from an export file (mission C)
   // Card charges B2 brought, as a pool: each matches one bank line at most.
   const pool = (opts.cardRows ?? []).map((c) => ({ day: Date.parse(c.occurred_at), agorot: Number(c.amount_gross), used: false }));
@@ -200,7 +219,7 @@ export function deriveBankRows(accounts, opts = {}) {
   const seen = new Map();
   for (const a of accounts ?? []) {
     const acct = String(a.accountNumber ?? "").replace(/\D/g, "").slice(-4) || "????";
-    const label = `hapoalim-${acct}`;
+    const label = `${opts.label ?? "hapoalim"}-${acct}`;
     perAccount[acct] ??= { out: 0, outAgorot: 0, in: 0, inAgorot: 0 };
     for (const t of a.txns ?? []) {
       if (String(t.status ?? "completed").toLowerCase() !== "completed") { skipped.pending += 1; continue; }
@@ -210,19 +229,19 @@ export function deriveBankRows(accounts, opts = {}) {
       const text = `${t.description ?? ""} ${t.memo ?? ""}`.trim();
       const desc = String(t.description ?? "").trim();
       let wait = null;
-      if (NETWORK_RE.test(desc)) {
+      if (NETWORK_RE.test(desc) || (LINE_RE && LINE_RE.test(desc))) {
         if (signed > 0) { skipped.cardRefund += 1; continue; }
         const day = Date.parse(t.date);
         const hit = pool.find((c) => !c.used && c.agorot === -signed && Math.abs(c.day - day) <= 7 * 86400000);
         if (hit) { hit.used = true; skipped.cardMatched += 1; continue; }
         if (!cardFresh || today - day < 10 * 86400000) { skipped.cardDeferred += 1; continue; }
         wait = "network";
-      } else if (ISRACARD_BILL_RE.test(text)) { skipped.cardBill += 1; continue; }
+      } else if (BILL_RE && BILL_RE.test(text)) { skipped.cardBill += 1; continue; }
       else if (OTHER_CARD_RE.test(text)) {
         if (signed > 0) { skipped.cardRefund += 1; continue; }
         wait = "other";
       }
-      else if (SAVINGS_RE.test(text)) { skipped.savings += 1; leftOut.push({ date: t.date, description: desc, amount: signed / 100 }); continue; }
+      else if (SAVINGS_RE.test(text) || (OUT_RE && OUT_RE.test(text))) { skipped.savings += 1; leftOut.push({ date: t.date, description: desc, amount: signed / 100 }); continue; }
       const occurredAt = israelDate(t.date) ?? israelDate(t.processedDate);
       if (!occurredAt) { skipped.undated += 1; continue; }
       if (from && occurredAt < from) { skipped.beforeFrom += 1; continue; }

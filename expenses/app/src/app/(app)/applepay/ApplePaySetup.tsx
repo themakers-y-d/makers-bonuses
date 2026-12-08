@@ -184,6 +184,41 @@ export function ApplePaySetup({
       </section>
 
       <section className="xp-card">
+        <h2 className="xp-h2">באנדרואיד: Google Wallet (ניסיון)</h2>
+        <p className="ap-note">
+          באנדרואיד אין אוטומציה של הארנק, אבל יש התראה אחרי כל תשלום. האפליקציה החינמית MacroDroid קוראת אותה ושולחת אותה
+          לקישור משלב 1. עוד לא ניסינו את זה על טלפון אמיתי: התשלום הראשון שלך הוא הבדיקה.
+        </p>
+        <ol className="ap-steps">
+          <li>
+            <span>
+              מתקינים מ-Google Play את <b>MacroDroid</b>, ופותחים אותה. היא חינמית עד חמש אוטומציות, ומספיקה אחת.
+            </span>
+          </li>
+          <li>
+            <span>
+              לוחצים <b>הוסף מאקרו</b>. בטריגר בוחרים <b>התראה</b> (Notification), אחר כך <b>התראה התקבלה</b>, ובוחרים את
+              האפליקציה <b>Google Wallet</b>. מאשרים ל-MacroDroid גישה להתראות כשהיא מבקשת.
+            </span>
+          </li>
+          <li>
+            <span>
+              בפעולה בוחרים <b>בקשת HTTP</b> (HTTP Request). שיטה <code>POST</code>, ובכתובת מדביקים את הקישור משלב 1.
+            </span>
+          </li>
+          <li>
+            <span>
+              בגוף הבקשה בוחרים <code>application/json</code> וכותבים: <code>{'{"merchant":"[not_title]","raw":"[notification]"}'}</code>.
+              אם השמות האלה לא מוכרים לה, לוחצים על כפתור הטקסט החכם (Magic Text) ובוחרים את כותרת ההתראה ואת הטקסט שלה.
+            </span>
+          </li>
+          <li>
+            <span>שומרים, ומשלמים פעם אחת בטלפון. התשלום אמור להופיע במסך הבית, תחת &quot;שילמת, נשאר רק לסווג&quot;.</span>
+          </li>
+        </ol>
+      </section>
+
+      <section className="xp-card">
         <h2 className="xp-h2">מה כדאי לדעת</h2>
         <p className="ap-note">
           האוטומציה רצה כשמשלמים בקרבה עם הטלפון או השעון. תשלום באתר או באפליקציה לא תמיד מפעיל אותה, ותשלום בכרטיס

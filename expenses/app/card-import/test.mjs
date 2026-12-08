@@ -1,6 +1,7 @@
 // card-import/test.mjs — runs the pure rules on made-up scraper lines.
 //   node test.mjs    → prints ALL PASS, or the first failure and exits 1
-import { deriveRows, deriveBankRows, israelDate, fingerprint, toAgorot } from "./lib.mjs";
+import { deriveRows, deriveBankRows, israelDate, fingerprint, toAgorot, wordsRe } from "./lib.mjs";
+import { PROVIDERS, credentialsFor, statePaths } from "./providers.mjs";
 
 let n = 0;
 function eq(got, want, what) {
@@ -128,5 +129,42 @@ eq(otherBank.leftOut.map((l) => l.description), ["הפקדה לחסכון", "מ�
 // config.json bankFrom: lines before it came from an export file.
 const fromCut = deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "a" }), bl({ description: "b", date: "2026-12-01T22:00:00.000Z" })] }], { from: "2026-12-01", today: TODAY });
 eq([fromCut.skipped.beforeFrom, fromCut.rows.map((r) => r.vendor)], [1, ["b"]], "bankFrom cut");
+
+// ── Every bank and card company (providers.mjs) ─────────────────────────────
+// Whole words only: a card company's name inside a shop's name is not its bill.
+const maxRe = wordsRe(PROVIDERS.max.billWords);
+eq([maxRe.test("מקס איט פיננסים"), maxRe.test("חיוב MAX IT"), maxRe.test("מקסים בע\"מ"), maxRe.test("טקסי מקסימום")], [true, true, false, false], "a bill word matches whole words, never inside a name");
+eq(wordsRe([]), null, "no words, no pattern");
+eq(wordsRe(["a.b (c)"]).test("x a.b (c) y"), true, "an owner's phrase is plain text, never a broken pattern");
+
+// Max connected, Isracard not: the Max bill is skipped (its charges came one by one), the Isracard
+// bill is the only record of those purchases, so it is kept and waits for the owner.
+const maxBank = deriveBankRows([{ accountNumber: "1", txns: [
+  bl({ description: "מקס איט פיננסים", chargedAmount: -1200 }),
+  bl({ description: "ישראכרט", chargedAmount: -800 }),
+  bl({ description: "סופר יודה", chargedAmount: -60 }),
+] }], { label: "leumi", billWords: PROVIDERS.max.billWords, cardRows: [], today: TODAY });
+eq([maxBank.skipped.cardBill, maxBank.waiting.other, maxBank.rows.map((r) => [r.vendor, r.review_status])], [1, 1, [["ישראכרט", "needs_review"], ["סופר יודה", "confirmed"]]], "connected bill skipped, an unconnected one kept and waiting");
+eq(maxBank.rows[0].content_fingerprint === deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "ישראכרט", chargedAmount: -800 })] }], { label: "hapoalim", billWords: [], cardRows: [], today: TODAY }).rows[0].content_fingerprint, false, "two banks never share a fingerprint");
+eq(deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "ישראכרט", chargedAmount: -800 })] }], { cardRows: [], today: TODAY }).skipped.cardBill, 1, "no billWords given: Isracard's bill is skipped, as before");
+
+// The fitting step: the owner's own wording, from bank-config.json.
+const fitted = deriveBankRows([{ accountNumber: "1", txns: [
+  bl({ description: "העברה לחשבון שלי בדיסקונט", chargedAmount: -3000 }),
+  bl({ description: "כרטיס דביט", chargedAmount: -18.9 }),
+  bl({ description: "חיוב כרטיסים חודשי", chargedAmount: -900 }),
+] }], { label: "leumi", billWords: ["חיוב כרטיסים"], cardLineWords: ["כרטיס דביט"], leaveOutWords: ["לחשבון שלי"], cardRows, today: TODAY });
+eq([fitted.skipped.savings, fitted.skipped.cardMatched, fitted.skipped.cardBill, fitted.rows.length], [1, 1, 1, 0], "owner wording: an own-account move left out, a per-charge card line matched, a bill skipped");
+
+// Cards from another company carry its own name in the fingerprint, so one charge pulled by two
+// companies' importers could never collide, and Isracard keeps the name its rows already have.
+const maxCard = deriveRows([acct("5326-1234", [t({})])], { label: "max" });
+eq([maxCard.rows[0].content_fingerprint === deriveRows([acct("5326-1234", [t({})])]).rows[0].content_fingerprint, maxCard.rows[0].card_txn_id], [false, null], "a Max row is not an Isracard row");
+
+// What each site is sent: Isracard's 6 digits keep their stored name; One Zero sends the token.
+eq(credentialsFor("isracard", { id: "1", card6: "123456", password: "p" }), { id: "1", card6Digits: "123456", password: "p" }, "isracard credentials");
+eq(credentialsFor("oneZero", { email: "e", password: "p", otpLongTermToken: "tok" }), { email: "e", password: "p", otpLongTermToken: "tok" }, "one zero sends the long-term token, never a phone number");
+eq(Object.values(PROVIDERS).every((p) => p.host?.startsWith("https://") && p.fields.some((f) => f.hidden)), true, "every connection has a network check and a hidden password field");
+eq([statePaths("hapoalim").ready.endsWith("bank-ready"), statePaths("leumi").ready.endsWith("leumi-ready")], [true, true], "Bank Hapoalim keeps its old file names");
 
 console.log(`ALL PASS (${n} checks)`);

@@ -34,6 +34,27 @@ export function readSecret(service) {
   return null;
 }
 
+// Whether a secret is stored, without reading it (no prompt, no PowerShell decrypt).
+export function hasSecret(service) {
+  if (process.platform === "darwin") {
+    try { execFileSync("security", ["find-generic-password", "-s", service, "-a", "owner"], { stdio: "ignore" }); return true; } catch { return false; }
+  }
+  if (process.platform === "win32") return existsSync(winSecretPath(service));
+  return false;
+}
+
+// Stores a secret: the Keychain on a Mac, a DPAPI file on Windows. Used by setup-login.mjs, which
+// runs in the owner's own window. On a Mac the value is passed to `security` as an argument, as the
+// first setup scripts did; it is never written to a file or printed.
+export function writeSecret(service, text) {
+  if (process.platform === "darwin") {
+    execFileSync("security", ["add-generic-password", "-U", "-s", service, "-a", "owner", "-w", text], { stdio: "ignore" });
+    return service;
+  }
+  if (process.platform === "win32") return writeSecretWin(service, text);
+  throw new Error("This importer runs on a Mac or on Windows.");
+}
+
 // Windows only, for tests and for re-running setup from code. Mac setup stays setup-keychain.sh.
 export function writeSecretWin(service, text) {
   const file = winSecretPath(service);

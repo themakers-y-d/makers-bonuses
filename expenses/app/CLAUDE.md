@@ -199,165 +199,65 @@ Things to get right:
 - Show a preview of the rows before inserting, insert, then send the owner to
   `/sort` for merchants with no category yet. There is no batch id in the
   schema; if you want one-click undo of an import, add a column for it.
-If the card company is Isracard, offer B2 first: it needs no monthly download
-at all. American Express in Israel works the same way, with
-`CompanyTypes.amex` and the same three login fields.
+If the card company is in `card-import/providers.mjs` (Isracard, Amex, Max,
+Cal), offer B2 first: it needs no monthly download at all.
 
-B2. Isracard, pulled automatically every morning (Mac and Windows). The
-importer is READY in `card-import/`: do not write one. It is the importer the
-founder of MAKERS runs on his own card every morning, the same library at the same
-pinned version, with the rules that came from real mornings written into
-`card-import/lib.mjs` (each with its reason). `card-import/test.mjs` checks them
-on made-up lines. On a Mac it is proven by a real login to Isracard. On Windows
-every part of it ran on a Windows machine (setup, encrypted passwords, the
-morning task, from a home folder with Hebrew letters), but a real Isracard login
-from a Windows computer has not been tried yet: say that in one sentence. Your
-job is the steps below, in order, one request to the owner at a time.
-1) Ask first, in your own words: "the importer logs in to the Isracard website
-   with your ID, six digits of your card and your website password. That
-   password cannot move money, unlike a bank password. On a Mac it stays in the
-   Keychain; on Windows in a file Windows encrypts so only your user on this
-   computer can open it. Never in a plain file, and I never see it. OK?" No yes,
-   no importer.
-2) `cd card-import && npm ci && node test.mjs` (must print ALL PASS). The first
-   install downloads a browser, about 150MB, so say it takes a minute or two.
-3) The owner types the passwords himself, in a separate window, never in this
-   chat. If he starts pasting one here, stop him. Five questions: the three
-   Isracard fields, then his app email and password, which the importer uses to
-   sign in as him, so no service key exists anywhere. At the end he sees two
-   lines starting with `Stored`.
-   Mac, in Terminal: `bash "<full path>/card-import/setup-keychain.sh"`.
-   Windows, in PowerShell (Windows key, type PowerShell, Enter):
-   `powershell -NoProfile -ExecutionPolicy Bypass -File "<full path>\card-import\setup-windows.ps1"`.
-   Put the line on his clipboard for him; on Windows with `Set-Clipboard`.
-4) The address and public key of the app: the importer reads them from
-   `.env.local` in the app folder (git ignores it; never print it). If it is
-   missing and the app runs on Vercel, run `npx vercel env pull .env.local
-   --environment=production --yes` in the app folder.
-5) Dry run: `node import.mjs --months 2`. It prints each card's last 4 digits,
-   how many charges and the total, and writes nothing to the database. Ask the
-   owner to compare one card's total with the Isracard website, and whether any
-   of the cards is a business card. If so, write its last 4 digits to
-   `card-import/config.json` as `{"businessCards": ["1234"]}`.
-6) `node import.mjs --months 2 --post`. It prints how many new charges were
-   written. Then send the owner to `/sort` for merchants with no category yet;
-   from then on those merchants are filed by themselves.
-7) Every morning at 07:00.
-   Mac: copy `com.hotzaot.card-sync.plist.template` to
-   `~/Library/LaunchAgents/com.hotzaot.card-sync.plist`, replacing
-   `__RUN_DAILY__` with the full path of `card-import/run-daily.sh`. The owner
-   loads it himself, with the line written at the top of the template. The log
-   is `~/Library/Logs/hotzaot-card-sync.log`.
-   Windows: you register it yourself, a task of his own user, no admin rights,
-   no window: `HZ_NODE="<full path of node.exe>" powershell -NoProfile
-   -ExecutionPolicy Bypass -File "<full path>\card-import\schedule-windows.ps1"`.
-   It prints `Scheduled: hotzaot-card-sync` and the next run. The log is
-   `%LOCALAPPDATA%\hotzaot\card-sync.log`. If an antivirus objects to the hidden
-   run, register again with `-Visible`. If a work computer blocks scheduled
-   tasks, tell him in one line, and that he can ask you any day to pull the
-   charges by hand.
-   On both: the computer has to be on at 07:00, and a missed morning runs when
-   it is back.
-If the login fails: the importer never retries, because a few failed logins
-lock the Isracard website. Read the error to the owner in plain words. A 403 on
-the login page is Isracard's bot wall: it heals by itself, and the morning run
-tries once more an hour later. If Isracard asks for an SMS code, run once with
-`--show-browser` so the owner can type it in the window that opens.
-On Windows, you lead and solve: if a step fails, read the error, find your way
-past it, and tell him in one line what you changed. Three lines you never cross,
-even to get past a snag: no password in the chat, no password in a plain file,
-no Supabase service key. Already tested on Windows as alternatives: Windows
-Credential Manager through the `@napi-rs/keyring` package instead of the DPAPI
-file, and `schedule-windows.ps1 -Visible` instead of the hidden run.
-To stop it: Mac, `launchctl bootout gui/$(id -u)/com.hotzaot.card-sync`, delete
-the plist, and `security delete-generic-password -s hotzaot-isracard -a owner`
-and the same for `hotzaot-app`. Windows, `schedule-windows.ps1 -Remove`, then
-delete the folder `%APPDATA%\hotzaot`, which holds the encrypted passwords.
-
-B3. Bank Hapoalim, pulled automatically every morning, after Isracard. The
-importer is READY in `card-import/bank.mjs`: do not write one. It ran on a real
-Bank Hapoalim account from Windows (December 2026), first with a visible window
-for the SMS code, then with no window, the way the morning runs. The same login
-(same library, same saved-profile method) ran on a real account on a Mac too
-(MAKERS's own system, 07.12.2026); these Mac scripts as a whole were not yet run
-by an owner: say that in one sentence on a Mac. Read only on the bank side: the
-library logs in and reads accounts, balance and lines; nothing in it moves money.
-1) Ask first, in your own words: "the importer logs in to the Bank Hapoalim
-   website with your user code and password. This is the key to the account
-   itself, more sensitive than the Isracard one. It stays encrypted on this
-   computer (the Keychain on a Mac, a file only your Windows user can open on
-   Windows), never in a plain file, and I never see it. Before you agree,
-   check two things on your side: that a money transfer in Bank Hapoalim asks
-   for an extra SMS code, and that this computer has a login password. OK?"
-   No yes, no importer.
-2) The owner types the login himself, in a separate window, never in this chat:
-   Mac, in Terminal: `bash "<full path>/card-import/setup-bank-keychain.sh"`.
-   Windows: open the window for him with
-   `Start-Process powershell.exe -ArgumentList '-NoExit','-NoProfile','-ExecutionPolicy','Bypass','-File','"<full path>\card-import\setup-bank-windows.ps1"'`.
-   At the end he sees `Stored: hotzaot-hapoalim`. The script cannot tell a
-   wrong detail from a right one: ask him whether he is sure of both. If he
-   says he typed one wrong, run this step again now, before step 3.
-3) Right away, in the same sitting: a dry run with a visible window,
-   `node bank.mjs --months 2 --show-browser`. Until this run succeeds once the
-   morning run does not touch the bank (it waits for the `bank-ready` file this
-   run writes), so a login stored with a wrong detail is never tried alone at
-   07:00.
-   Tell him first: a browser opens on the bank's site; if the bank sends an
-   SMS code (it does for a computer it does not know), he types it there and
-   has 3 minutes. The browser keeps its profile (Mac `~/Library/Application
-   Support/hotzaot/bank-profile`, Windows `%LOCALAPPDATA%\hotzaot\bank-profile`),
-   so from then on the bank knows this computer and the morning needs no code.
-   It prints per account how much went out and came in, and writes nothing.
-4) READ the lines before you write anything (`bank-last-run.json`, never
-   printed whole to the owner). B3 runs only after B2 (it refuses otherwise),
-   because card lines are checked against the charges B2 brought. Bank Hapoalim
-   books each card charge as its own line named after the network
-   (`מסטרקרד`), and the wording does not say which card: such a line is skipped
-   only when B2 brought a charge of the same amount within 7 days, one for one.
-   An unmatched one younger than 10 days waits for a later morning; older, it
-   is a card B2 does not pull and is KEPT, waiting for the owner on the phone,
-   but only while B2 works (it ran in the last 3 days): with B2 stuck, card
-   lines wait. A monthly Isracard bill is skipped. A bill of another card
-   company (Amex, Max, Cal, Diners, Leumi Card) is kept and waits for the
-   owner; a refund from one is skipped. Money moved to or from savings or
-   between the owner's own accounts (`SAVINGS_RE`, exact bank wordings only) is
-   left out and printed line by line: read those lines to the owner. The
-   run prints each count: say them in plain words. If mission C (an export
-   file) brought bank lines before, write the day after the last of them to
-   `card-import/bank-config.json` (its own file, never config.json) as
-   `{"bankFrom": "YYYY-MM-DD"}` before the first `--post`, or those lines come
-   in twice. Show the owner the rest (rent, cash withdrawals, fees; money in)
-   and ask before writing.
-5) `node bank.mjs --months 2 --post`, with no window: this is also the proof
-   that the morning will work without a code.
-6) The morning run already includes the bank once step 3 succeeded (the
-   `bank-ready` file; storing new details in step 2 deletes it again), in
-   `run-daily-win.mjs` on Windows and `run-daily.sh` on a Mac: nothing to register.
-Lessons from the first real account, already in the code: a bank transfer line
+B2. Every card company and bank, pulled automatically every morning (Mac and
+Windows). READY in `card-import/`: do not write an importer. Follow
+`CONNECT.md` (in this folder, in Hebrew, written for you): one question about
+which card companies and banks, then four steps per connection, cards before
+banks, and one morning task for all of them. The list is
+`card-import/providers.mjs` (`node providers.mjs list`): Isracard, Amex, Max,
+Cal, and the banks Hapoalim, Leumi, Discount, Mercantile, Mizrahi Tefahot,
+Beinleumi, Otsar Hahayal, Massad, Pagi, Yahav and One Zero, all through
+israeli-bank-scrapers at the pinned version. Proven with a real account in
+this kit: Isracard (Mac; on Windows every part ran, the real login was not
+tried by a customer yet) and Bank Hapoalim (Windows and Mac). Every other row is
+`not-tried`: say so in one sentence before connecting it.
+What the code does, so you can read its output:
+- Isracard: `import.mjs` with `setup-keychain.sh` / `setup-windows.ps1`, as
+  before. Every other connection: `setup-login.mjs <id>` in the owner's own
+  window (it also asks for the app login when it is missing; for One Zero it
+  sends the SMS code and stores the long-term token), and
+  `connect.mjs --provider <id>` (`bank.mjs` is kept as Hapoalim's old name).
+- The morning (`run-daily.sh`, `run-daily-win.mjs`) runs Isracard when its login
+  is stored, then `node providers.mjs due`: the other cards, then the banks,
+  each only once its first run with `--show-browser` succeeded (its ready file;
+  storing new details deletes it). One attempt, never a retry. A refusal the
+  site names holds at once, any other failed login on the second morning in a
+  row; `--show-browser` once ends a hold. Exit 7 means nothing was sent.
+- A bank needs a card connection first, or `"cards": "none"` in
+  `card-import/bank-config.json`: card lines in the bank are checked against
+  the charges the cards brought. A per-charge card line (Hapoalim writes
+  `מסטרקרד`) is skipped only when a card charge of the same amount came within
+  7 days, one for one; unmatched and younger than 10 days, it waits; older, it
+  is a card no connection pulls and is KEPT, waiting for the owner, but only
+  while a card connection ran in the last 3 days. The monthly bill of a
+  CONNECTED card company is skipped (its `billWords`); the bill of any other
+  card company is kept and waits. Savings and own-account moves are left out
+  and printed by name.
+- The fitting step: the owner's own wording goes to `bank-config.json` per bank
+  id, as `cardBillWords`, `cardLineWords` and `leaveOutWords` (whole words,
+  plain text, never a pattern), and `bankFrom` when an export file (mission C)
+  brought lines before. `connect.mjs --provider <id> --replay` runs the rules
+  again on the lines of today's run, with no login.
+- To stop one connection: `node stop-connection.mjs <id>`. The last one: remove
+  the morning task too (Mac `launchctl bootout gui/$(id -u)/com.hotzaot.card-sync`
+  and the plist, Windows `schedule-windows.ps1 -Remove`).
+Lessons from real accounts, already in the code: a bank transfer line
 (`העב' לאחר-נייד`) goes to a different person each time, so it is a transfer
 (`TRANSFER_RE` in src/lib/sort.ts) and is never remembered; give it a category
 by hand (rent, for example). A cash withdrawal (`משיכה מבנקט`) is one merchant
 for memory, but not every withdrawal went to the same thing: let the owner file
-them one by one when he says so.
-If the login fails: no retry on your own. Read the error to the owner in plain words.
-Only exception, in the first sitting (step 3): ask whether a code from the bank
-arrived while the window was open. If it did and he was too late, the details
-are right (a code is sent only after a right password): run step 3 once more,
-after he says he is ready with the phone in hand. If no code came, he checks
-the details himself with one login on the bank's site, then step 2 and step 3
-once more. Never more than two step 3 runs in a day, and never step 5 to test.
-A login the bank refused by name (wrong or expired password, a blocked
-account) puts the morning run ON HOLD at once; any other failed login puts it
-on hold on the second morning in a row (the library does not always name a
-wrong password). The hold is a `bank-hold` file next to `bank-profile`. No
-network or a browser that did not start is not a login (exit 7) and counts
-nothing. On hold, later mornings do not try, so a wrong password is never tried
-again and again until the bank locks the account. The hold ends with one
-successful run with `--show-browser`, after the owner fixed the password with
-the setup script.
-To stop it: delete the `bank-ready` file (next to `bank-profile`), then the `hotzaot-hapoalim` secret (Mac `security
-delete-generic-password -s hotzaot-hapoalim -a owner`, Windows the file
-`%APPDATA%\hotzaot\hotzaot-hapoalim.dpapi`) and the `bank-profile` folder.
+them one by one when he says so. A wrong detail typed in setup was once tried
+alone the next morning: that is why the morning waits for the ready file.
+A missed SMS code is not a wrong password: a code is sent only after a right
+one (CONNECT.md, "if the login failed").
+Phone: on an iPhone, Apple Pay through the Shortcuts automation on `/applepay`.
+On Android, the same page shows a Google Wallet route through the free
+MacroDroid app (the notification's title and text are posted to the same
+capture link). Not tried on a real phone yet: say so, and the owner's first
+payment is the test.
 
 Merchant names: Isracard glues a reference code that changes every month to
 some merchants (`SPOTIFY P11A22B33C`, then `SPOTIFY P44D55E66F`).
