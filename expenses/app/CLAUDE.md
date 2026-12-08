@@ -241,6 +241,11 @@ What the code does, so you can read its output:
   plain text, never a pattern), and `bankFrom` when an export file (mission C)
   brought lines before. `connect.mjs --provider <id> --replay` runs the rules
   again on the lines of today's run, with no login.
+- The monthly bill of a card company is skipped only for the days its charges in the app cover (from
+  30 days after its oldest charge; once stopped, up to 35 days after its last good morning). An older
+  or later bill is the only record of those purchases and waits for the owner. A card connected AFTER
+  a bank: `node old-bills.mjs <card id>` lists the bank's old bills of it, now counted twice, and
+  `--drop` deletes exactly those, after the owner said yes (CONNECT.md, step 4).
 - To stop one connection: `node stop-connection.mjs <id>`. The last one: remove
   the morning task too (Mac `launchctl bootout gui/$(id -u)/com.hotzaot.card-sync`
   and the plist, Windows `schedule-windows.ps1 -Remove`).

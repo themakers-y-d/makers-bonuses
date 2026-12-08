@@ -26,7 +26,8 @@ function run() {
 let rc = 0, out = "";
 // An install from before the other connections may keep its login elsewhere (the keyring alternative):
 // a last-success file means Isracard ran here before, so it still runs.
-if (hasSecret("hotzaot-isracard") || existsSync(OK)) {
+// stop-connection.mjs isracard leaves a stopped file, so that last-success file no longer counts.
+if (hasSecret("hotzaot-isracard") || (existsSync(OK) && !existsSync(join(DIR, "isracard-stopped")))) {
   ({ rc, out } = run());
   if (rc === 2 && out.includes("status code: 403")) {
     appendFileSync(LOG, "bot wall (403 on the login page), one more try in an hour\n", "utf8");

@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { deriveBankRows, deriveRows, normalizeVendor } from "./lib.mjs";
 import { readSecret } from "./secrets.mjs";
-import { PROVIDERS, credentialsFor, secretName, statePaths, connectedCards } from "./providers.mjs";
+import { PROVIDERS, credentialsFor, secretName, statePaths, connectedCards, isStored, due } from "./providers.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -240,7 +240,12 @@ if (P.kind === "card") {
   console.log("\nPer card:");
   for (const [l4, c] of Object.entries(d.perCard)) console.log(`  card ...${l4}: ${c.rows} charges, ₪${(c.totalAgorot / 100).toFixed(2)} (${c.scope})`);
   console.log(`Skipped: ${d.skipped.pending} not yet posted, ${d.skipped.refund} refunds, ${d.skipped.zero} zero, ${d.skipped.undated} without a date, ${d.skipped.badAmount} unreadable amounts`);
+  const days = rows.map((r) => r.occurred_at).sort();
+  if (days.length) console.log(`Dates: ${days[0]} to ${days[days.length - 1]}`);
   report = { perCard: d.perCard, skipped: d.skipped };
+
+  // A card connected after a bank: the bank may hold this company's old bills, now counted twice.
+  if (due().some((b) => PROVIDERS[b].kind === "bank")) console.log(`A bank is connected too. If it was connected before ${P.he}, check its old bills: node old-bills.mjs ${ID}`);
 } else {
   const since = new Date(start.getTime() - 10 * 86400000).toISOString().slice(0, 10);
   const { data: cardData, error: cardErr } = await db.from("transactions").select("occurred_at,amount_gross")
@@ -249,17 +254,37 @@ if (P.kind === "card") {
   // Are the card connections working? A last-success file of one of them, or a card row written in
   // the last 3 days. If not, unmatched card lines are never kept (see lib.mjs).
   const fresh = (ms) => Number.isFinite(ms) && Date.now() - ms < 3 * 86400000;
-  const okFiles = cards.map((c) => (c === "isracard"
+  const okFile = (c) => (c === "isracard"
     ? (process.platform === "darwin" ? join(process.env.HOME || HERE, "Library", "Logs", "hotzaot-card-sync.last-success") : join(S.dir, "card-sync.last-success"))
-    : statePaths(c).lastSuccess));
+    : statePaths(c).lastSuccess);
+  const okFiles = cards.map(okFile);
   let cardFresh = okFiles.some((f) => { try { return fresh(statSync(f).mtimeMs); } catch { return false; } });
   const { data: newest } = await db.from("transactions").select("created_at").eq("source", "card_scan").order("created_at", { ascending: false }).limit(1);
   cardFresh = cardFresh || fresh(Date.parse(newest?.[0]?.created_at ?? ""));
   if (bankCfg.cards === "none" && !cards.length) cardFresh = true; // nothing will ever come from a card: keep what is unmatched
-  const billWords = [...cards.flatMap((c) => PROVIDERS[c].billWords ?? []), ...words("cardBillWords")];
+  // Which monthly card bills in the bank to skip, and for which days. Every card company this
+  // computer ever pulled counts, not only the ones connected right now: one whose details are being
+  // stored again, or that was stopped, still brought its charges one by one. Its bill is skipped only
+  // for the days its charges cover: from 30 days after its oldest charge in the app (an older bill
+  // paid for purchases before that, and is their only record), and, once stopped, up to 35 days after
+  // its last good morning (a later bill is new spending again). The owner's own bill words from the
+  // fitting step (cardBillWords) are always skipped.
+  const DAY = 86400000;
+  const bills = [];
+  for (const c of Object.keys(PROVIDERS).filter((k) => PROVIDERS[k].kind === "card")) {
+    let okMs = null;
+    try { okMs = statSync(okFile(c)).mtimeMs; } catch {}
+    const on = cards.includes(c) || isStored(c);
+    if (!on && okMs === null) continue;
+    const { data: oldest } = await db.from("transactions").select("occurred_at").eq("source", "card_scan")
+      .like("card_txn_id", `${c}:%`).order("occurred_at", { ascending: true }).limit(1);
+    const first = Date.parse(oldest?.[0]?.occurred_at ?? "");
+    bills.push({ words: PROVIDERS[c].billWords ?? [], from: Number.isFinite(first) ? first + 30 * DAY : null, until: on ? null : okMs + 35 * DAY });
+  }
   const d = deriveBankRows(result.accounts, {
     label: ID, memory, cardRows: cardData ?? [], cardFresh, from: BANK_FROM,
-    billWords, cardLineWords: words("cardLineWords"), leaveOutWords: words("leaveOutWords"),
+    bills, billWords: words("cardBillWords").length ? words("cardBillWords") : undefined,
+    cardLineWords: words("cardLineWords"), leaveOutWords: words("leaveOutWords"),
   });
   rows = d.rows;
   const { skipped, waiting, leftOut } = d;

@@ -32,7 +32,9 @@ fi
 # site asks for a code again, this fails and the log says so; run
 # connect.mjs --provider <id> --show-browser.
 orc=0
-for id in $(node providers.mjs due 2>>"$LOG"); do
+# If the list itself fails, say so and fail the morning: an empty list would look like a quiet success.
+if ! DUE="$(node providers.mjs due 2>>"$LOG")"; then echo "providers.mjs due failed: no connection ran" >> "$LOG"; orc=1; DUE=""; fi
+for id in $DUE; do
   echo "=== $id $(date '+%F %T')" >> "$LOG"
   node connect.mjs --provider "$id" --months 2 --post >> "$LOG" 2>&1; r=$?
   if [ "$id" = hapoalim ]; then okf="$HOME/Library/Logs/hotzaot-bank-sync.last-success"; else okf="$HOME/Library/Logs/hotzaot-$id-sync.last-success"; fi

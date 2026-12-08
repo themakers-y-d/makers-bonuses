@@ -183,13 +183,15 @@ export const ISRACARD_BILL_RE = /ישראכרט|isracard/i;
 export const OTHER_CARD_RE = /ישראכרט|isracard|אמריקן\s*אקספרס|אמקס|\bamex\b|ויזה|(^|\s)כאל(\s|$)|מקס\s*איט|(^|\s)מקס(\s|$)|לאומי\s*קארד|דיינרס|כרטיס(י)?\s*אשראי|\bvisa\b|\bmax\s*it\b|diners/i;
 // Words as whole words: "מקס" is a card company, "מקסים" is a shop. Plain text in, so a phrase the
 // owner gave in the fitting step can never be a broken pattern.
+// Whole words, so "מקס" never matches inside "מקסים". A Hebrew word may carry up to two of the
+// letters Hebrew glues in front (ל, ב, ה, ו, מ, ש, כ): "לישראכרט" is still Isracard.
 export function wordsRe(words) {
   const list = (words ?? []).map((w) => String(w).trim()).filter(Boolean)
     .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*"));
-  return list.length ? new RegExp(`(^|[^\\p{L}\\p{N}])(${list.join("|")})($|[^\\p{L}\\p{N}])`, "iu") : null;
+  return list.length ? new RegExp(`(^|[^\\p{L}\\p{N}])[ובלמהשכ]{0,2}(${list.join("|")})($|[^\\p{L}\\p{N}])`, "iu") : null;
 }
 export const SAVINGS_RE = /הפקדה\s*ל(ח|חי)סכון|הפקדה\s*ל(פ|פי)קדון|משיכה\s*מ(פ|פי)קדון|משיכה\s*מ(ח|חי)סכון|פרעון\s*(פ|פי)קדון|העברה\s*בין\s*חשבונות|קרן\s*השתלמות|קופת\s*גמל/;
-const WAIT_NOTE = {
+export const WAIT_NOTE = {
   network: "חיוב בכרטיס שלא נמצא בחיובי הכרטיס שנמשכים לאפליקציה. אם הכרטיס הזה כבר נמשך, לא לרשום",
   other: "חיוב של חברת אשראי שלא מחוברת לאפליקציה. זה הרישום היחיד של הקניות האלה",
 };
@@ -198,12 +200,17 @@ const WAIT_NOTE = {
  * opts.label: which bank (providers.mjs id; hapoalim by default, as every row it wrote carries).
  * opts.billWords: how the bills of the CONNECTED card companies are worded (skipped: their charges
  *   came one by one). Isracard's by default. A bill of any other card company is kept (OTHER_CARD_RE).
+ * opts.bills: the same, per card company, with the days its charges cover:
+ *   [{ words, from, until }] (ms; null = open). A bill dated before `from` (its charges are older than
+ *   anything the card brought) or after `until` (the card was stopped) is the only record of those
+ *   purchases, so it is kept, waiting for the owner, like a bill of a card that was never connected.
  * opts.cardLineWords / opts.leaveOutWords: the owner's own wording from the fitting step
  *   (bank-config.json): more per-charge card lines, and more moves that are neither spending nor income.
  */
 export function deriveBankRows(accounts, opts = {}) {
   const memory = opts.memory ?? new Map();
-  const BILL_RE = opts.billWords ? wordsRe(opts.billWords) : ISRACARD_BILL_RE;
+  const BILL_RE = opts.billWords ? wordsRe(opts.billWords) : opts.bills ? null : ISRACARD_BILL_RE;
+  const BILLS = (opts.bills ?? []).map((b) => ({ re: wordsRe(b.words), from: b.from ?? null, until: b.until ?? null })).filter((b) => b.re);
   const LINE_RE = wordsRe(opts.cardLineWords);
   const OUT_RE = wordsRe(opts.leaveOutWords);
   const from = opts.from ?? null; // config.json bankFrom: lines before it came from an export file (mission C)
@@ -237,6 +244,13 @@ export function deriveBankRows(accounts, opts = {}) {
         if (!cardFresh || today - day < 10 * 86400000) { skipped.cardDeferred += 1; continue; }
         wait = "network";
       } else if (BILL_RE && BILL_RE.test(text)) { skipped.cardBill += 1; continue; }
+      else if (BILLS.some((b) => b.re.test(text))) {
+        const day = Date.parse(t.date);
+        const covered = BILLS.some((b) => b.re.test(text) && (b.from === null || day >= b.from) && (b.until === null || day <= b.until));
+        if (covered) { skipped.cardBill += 1; continue; }
+        if (signed > 0) { skipped.cardRefund += 1; continue; }
+        wait = "other";
+      }
       else if (OTHER_CARD_RE.test(text)) {
         if (signed > 0) { skipped.cardRefund += 1; continue; }
         wait = "other";

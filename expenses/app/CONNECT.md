@@ -37,7 +37,7 @@ cd "$APP/card-import" && npm ci --no-audit --no-fund 2>&1 | tail -1 && node test
 
 שאל שאלה אחת, ועצור לתשובה:
 
-> באילו חברות אשראי יש לך כרטיס, ובאיזה בנק החשבון שלך? אפשר לחבר את ישראכרט, אמריקן אקספרס, מקס וכאל, ואת הבנקים הפועלים, לאומי, דיסקונט, מזרחי טפחות, הבינלאומי, מרכנתיל, אוצר החייל, מסד, פאג"י, יהב ו-One Zero. כל חיבור לוקח כעשר דקות, ואצטרך אותך בו ארבע פעמים. תגיד לי אילו מהם לחבר.
+> באילו חברות אשראי יש לך כרטיס, ובאיזה בנק החשבון שלך? אפשר לחבר את ישראכרט, אמריקן אקספרס, מקס וכאל, ואת הבנקים הפועלים, לאומי, דיסקונט, מזרחי טפחות, הבינלאומי, מרכנתיל, אוצר החייל, מסד, פאג"י, יהב ו-One Zero. כל חיבור לוקח כעשר דקות, ואצטרך אותך בו עד ארבע פעמים. תגיד לי אילו מהם לחבר.
 
 התאם כל תשובה למזהה שלה מהרשימה שהודפסה, למשל לאומי הוא `leumi` ו-One Zero הוא `oneZero`. בעמודה האחרונה כתוב אם החיבור הוכח בכניסה אמיתית (`proven`) או עוד לא נוסה (`not-tried`). לכל חיבור שעוד לא נוסה, אמור לו משפט אחד: הוא עובד באותה דרך ובאותם כללי בטיחות כמו החיבורים שהוכחו, אבל עוד לא נוסה אצלנו על חשבון אמיתי, ולכן הכניסה הראשונה שלו היא הבדיקה.
 
@@ -46,10 +46,11 @@ cd "$APP/card-import" && npm ci --no-audit --no-fund 2>&1 | tail -1 && node test
 אם הוא רוצה רק בנק ואין לו אף כרטיס שאפשר לחבר, שאל אם זה נכון שאין. אם כן, כתוב את זה, כדי שהבנק ידע שכל חיוב כרטיס בו הוא הרישום היחיד:
 
 ```bash
-APP="$(cat "$HOME/.hotzaot-app")"; cd "$APP/card-import" && node -e 'const f="bank-config.json",fs=require("fs");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c.cards="none";fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c))'
+APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node" "$HOME/.expenses-node/bin" "$HOME/.expenses-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+cd "$APP/card-import" && node -e 'const f="bank-config.json",fs=require("fs");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c.cards="none";fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c))'
 ```
 
-**לפני כל פקודה, אמור לו את זה במילים שלך, ושאל אם זה בסדר:** המחבר נכנס לאתרים האלה עם הפרטים שלו, ורק קורא. אין בו שום פעולה שמזיזה כסף. הפרטים נשמרים מוצפנים במחשב הזה בלבד, במק במחזיק המפתחות ובווינדוס בקובץ שרק המשתמש שלו יכול לפתוח, ואתה לא רואה אותם לעולם. לפני שהוא מסכים לחבר בנק, שיבדוק שני דברים: שבהעברת כסף מבקשים ממנו קוד נוסף בהודעה או באפליקציה של הבנק (מספיק לשאול: בהעברה האחרונה שעשה, ביקשו ממנו קוד?), ושלמחשב יש סיסמת כניסה. בלי כן מפורש, אין חיבור.
+**פעם אחת, לפני החיבור הראשון, אמור לו את זה במילים שלך, ושאל אם זה בסדר:** המחבר נכנס לאתרים האלה עם הפרטים שלו, ורק קורא. אין בו שום פעולה שמזיזה כסף. הפרטים נשמרים מוצפנים במחשב הזה בלבד, במק במחזיק המפתחות ובווינדוס בקובץ שרק המשתמש שלו יכול לפתוח, ואתה לא רואה אותם לעולם. לפני שהוא מסכים לחבר בנק, שיבדוק שני דברים: שבהעברת כסף מבקשים ממנו קוד נוסף בהודעה או באפליקציה של הבנק (מספיק לשאול: בהעברה האחרונה שעשה, ביקשו ממנו קוד?), ושלמחשב יש סיסמת כניסה. בלי כן מפורש, אין חיבור.
 
 סדר העבודה: קודם כל חברות האשראי, אחת אחרי השנייה, ואחריהן הבנקים. בכל חיבור אמור לו איזה חיבור עכשיו ואיזה נשאר.
 
@@ -71,7 +72,7 @@ APP="$(cat "$HOME/.hotzaot-app")"; printf 'PATH="$HOME/.makers-node/bin:$HOME/.e
 APP="$(cat "$HOME/.hotzaot-app")"; printf 'powershell -NoProfile -ExecutionPolicy Bypass -File "%s"' "$(cygpath -w "$APP/card-import/setup-windows.ps1")" > "$HOME/.hotzaot-line.txt"; powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 '$(cygpath -w "$HOME/.hotzaot-line.txt")' | Set-Clipboard"; rm -f "$HOME/.hotzaot-line.txt"; echo "בהעתקה"
 ```
 
-**כל חיבור אחר** משתמש באותה שורה, עם המזהה שלו. לפני שאתה שם אותה בהעתקה, הרץ `node providers.mjs fields <id>` בתיקייה `card-import`, כדי לדעת אילו שאלות הוא יראה, ואמור לו אותן מראש במילים פשוטות. אם המייל והסיסמה של האפליקציה עוד לא שמורים, השורה שואלת גם אותם. ב-One Zero היא גם שולחת לו קוד בהודעה, והוא מקליד אותו באותו חלון. במק:
+**כל חיבור אחר** משתמש באותה שורה, עם המזהה שלו. לפני שאתה שם אותה בהעתקה, הרץ `node providers.mjs fields <id>` בתיקייה `card-import`, כדי לדעת אילו שאלות הוא יראה, ואמור לו אותן מראש במילים פשוטות. אם המייל והסיסמה של האפליקציה עוד לא שמורים, השורה שואלת גם אותם. ב-One Zero היא גם שולחת לו קוד בהודעה, והוא מקליד אותו באותו חלון. במקס ובכאל החיבור נכנס עם שם משתמש וסיסמה לאתר: מי שנכנס לשם רק עם תעודת זהות וקוד בהודעה, יוצר קודם שם משתמש וסיסמה באתר של החברה, ורק אחר כך מדביק את השורה. השאלות בחלון באנגלית, ולכן אמור לו מראש בעברית מה כל אחת. במק:
 
 ```bash
 APP="$(cat "$HOME/.hotzaot-app")"; printf 'cd "%s/card-import" && PATH="$HOME/.makers-node/bin:$HOME/.expenses-node/bin:$PATH" node setup-login.mjs %s' "$APP" "<id>" | LANG=en_US.UTF-8 pbcopy; echo "בהעתקה"
@@ -80,7 +81,7 @@ APP="$(cat "$HOME/.hotzaot-app")"; printf 'cd "%s/card-import" && PATH="$HOME/.m
 בווינדוס:
 
 ```bash
-APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node" "$HOME/.expenses-node"; do [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done; printf '& "%s" "%s" %s' "$(cygpath -w "$(command -v node)")" "$(cygpath -w "$APP/card-import/setup-login.mjs")" "<id>" > "$HOME/.hotzaot-line.txt"; powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 '$(cygpath -w "$HOME/.hotzaot-line.txt")' | Set-Clipboard"; rm -f "$HOME/.hotzaot-line.txt"; echo "בהעתקה"
+APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node" "$HOME/.expenses-node"; do [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done; N="$(command -v node)"; case "$N" in *.exe) ;; *) N="$N.exe";; esac; printf '& "%s" "%s" %s' "$(cygpath -w "$N")" "$(cygpath -w "$APP/card-import/setup-login.mjs")" "<id>" > "$HOME/.hotzaot-line.txt"; powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 '$(cygpath -w "$HOME/.hotzaot-line.txt")' | Set-Clipboard"; rm -f "$HOME/.hotzaot-line.txt"; echo "בהעתקה"
 ```
 
 ואמור לו, בערך, לפי המערכת שלו: "שמתי לך שורה בהעתקה. תפתח את הטרמינל (Cmd ורווח, Terminal, Enter), או PowerShell בווינדוס (מקש ווינדוס, PowerShell, Enter). תדביק ותלחץ Enter. הוא ישאל: <השאלות>. כשאתה מקליד סיסמה לא רואים כלום על המסך, וזה בכוונה. בסוף יופיעו שורות שמתחילות ב-Stored. תגיד לי כשראית אותן, ואם נראה לך שהקלדת משהו לא נכון, תגיד לי גם את זה". זו הפעם הראשונה בחיבור הזה.
@@ -92,6 +93,8 @@ APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node" "$HOME/.expense
 ### 2) הכניסה הראשונה, מול המסך
 
 אמור לו לפני שאתה מריץ: ייפתח חלון של דפדפן על האתר, אולי מאחורי החלונות האחרים. אם האתר שולח קוד, בהודעה או באפליקציה שלו, וזה קורה במחשב שהוא עוד לא מכיר, הוא מקליד את הקוד בחלון הזה. יש לו שלוש דקות מהרגע שהחלון נפתח. מאז האתר מכיר את המחשב, והבוקר רץ בלי קוד. בקש ממנו לכתוב "מוכן" כשהטלפון ביד, והרץ רק אחרי שכתב. זו הפעם השנייה.
+
+הריצה הזו יכולה להימשך עד חמש דקות. הרץ אותה עם מגבלת זמן של 300000 מילישניות (timeout), אחרת הכלי שלך עוצר אותה אחרי שתי דקות, באמצע הקוד, וזו נספרת כניסה שנכשלה.
 
 לישראכרט:
 
@@ -117,15 +120,16 @@ cd "$APP/card-import" && node connect.mjs --provider <id> --months 2 --show-brow
 
 כאן האפליקציה מותאמת לו. אתה קורא את מה שהודפס, ומסדר יחד איתו מה שהכללים לא זיהו לבד.
 
-**בחברת אשראי:** הודפסו ארבע הספרות האחרונות של כל כרטיס, כמה חיובים נמצאו והסכום. אמור לו את זה בעברית, ובקש באותה הודעה שני דברים: להשוות את הסכום של כרטיס אחד לאתר, ולומר אם אחד הכרטיסים הוא כרטיס של העסק. זו הפעם השלישית. אם הסכום לא תואם, עצור את החיבור הזה, אמור לו מה ראית ומה הוא ראה, ותן לו את `makers@themakers.co.il`. כרטיס עסקי נכתב כך, ומצטרף לכרטיסים שכבר רשומים:
+**בחברת אשראי:** הודפסו ארבע הספרות האחרונות של כל כרטיס, כמה חיובים נמצאו והסכום, ובשורה `Dates` מאיזה יום ועד איזה יום. אמור לו את זה בעברית, ובקש באותה הודעה שני דברים: להשוות לאתר את הסכום של כרטיס אחד בין שני התאריכים האלה (לא את החיוב החודשי), ולומר אם אחד הכרטיסים הוא כרטיס של העסק. זו הפעם השלישית. אם הסכום לא תואם, עצור את החיבור הזה, אמור לו מה ראית ומה הוא ראה, ותן לו את `makers@themakers.co.il`. כרטיס עסקי נכתב כך, ומצטרף לכרטיסים שכבר רשומים:
 
 ```bash
-APP="$(cat "$HOME/.hotzaot-app")"; cd "$APP/card-import" && node -e 'const f="config.json",fs=require("fs");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c.businessCards=[...new Set([...(c.businessCards||[]),process.argv[1]])];fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c))' "<ארבע הספרות>"
+APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node" "$HOME/.expenses-node/bin" "$HOME/.expenses-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+cd "$APP/card-import" && node -e 'const f="config.json",fs=require("fs");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c.businessCards=[...new Set([...(c.businessCards||[]),process.argv[1]])];fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c))' "<ארבע הספרות>"
 ```
 
 **בבנק:** הודפסו לכל חשבון כמה יצא וכמה נכנס, כמה שורות של כרטיס נמצאו בחיובים שכבר הגיעו ודולגו, כמה חיובים חודשיים של חברת אשראי מחוברת דולגו, מה נשאר לבדיקה שלו, ואת ההעברות לחיסכון שהושמטו, כל אחת בשמה. עכשיו קרא בעצמך את השורות שמוכנות לכתיבה, בקובץ `card-import/<id>-last-run.json`, ואל תדפיס לו את כולו. חפש שלושה סוגים של שורות שהכללים לא זיהו:
 
-א) חיוב חודשי של חברת אשראי שמחוברת, בנוסח שהבנק שלו משתמש בו. אם הוא נשאר, כל קנייה בכרטיס נספרת פעמיים.
+א) חיוב חודשי של חברת אשראי שמחוברת, בנוסח שהבנק שלו משתמש בו, שנשאר ברשימה. אם הוא נשאר, כל קנייה בכרטיס נספרת פעמיים. רק מתאריך שהוא 30 יום אחרי היום הראשון בשורת `Dates` של הכרטיס: חיוב מוקדם יותר שילם על קניות מלפני שהכרטיס חובר, הוא הרישום היחיד שלהן, והקוד משאיר אותו בכוונה. אל תוסיף מילים בגללו.
 
 ב) שורה של קנייה בודדת בכרטיס, אם הבנק שלו רושם כל קנייה בנפרד, כמו שבנק הפועלים כותב "מסטרקרד".
 
@@ -134,7 +138,8 @@ APP="$(cat "$HOME/.hotzaot-app")"; cd "$APP/card-import" && node -e 'const f="co
 הראה לו רק את השורות החשודות, כל אחת בשורה: תאריך, סכום ומה כתוב. שאל מה כל אחת. זו הפעם השלישית. מה שהוא אישר, כתוב כמילים מתוך השורה, לא את השורה כולה. למשל "חיוב כרטיסים", ולא "חיוב כרטיסים 12/26". בפקודה, `<סוג>` הוא `cardBillWords` לחיוב חודשי, `cardLineWords` לקנייה בודדת, או `leaveOutWords` להעברה שלו:
 
 ```bash
-APP="$(cat "$HOME/.hotzaot-app")"; cd "$APP/card-import" && node -e 'const [id,k,w]=process.argv.slice(1),f="bank-config.json",fs=require("fs");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c[id]=c[id]||{};c[id][k]=[...new Set([...(c[id][k]||[]),w])];fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c[id]))' "<id>" "<סוג>" "<המילים>"
+APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node" "$HOME/.expenses-node/bin" "$HOME/.expenses-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+cd "$APP/card-import" && node -e 'const [id,k,w]=process.argv.slice(1),f="bank-config.json",fs=require("fs");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c[id]=c[id]||{};c[id][k]=[...new Set([...(c[id][k]||[]),w])];fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c[id]))' "<id>" "<סוג>" "<המילים>"
 ```
 
 אחרי כל שינוי, בדוק אותו על אותן שורות, בלי להיכנס שוב לבנק:
@@ -147,7 +152,8 @@ cd "$APP/card-import" && node connect.mjs --provider <id> --replay
 אמור לו מה השתנה בספירות. אם האפליקציה כבר קיבלה בעבר שורות של הבנק הזה מקובץ שהוא הוריד (משימה C ב-`CLAUDE.md`), כתוב את היום שאחרי השורה האחרונה ההיא, אחרת השורות האלה ייכנסו פעמיים:
 
 ```bash
-APP="$(cat "$HOME/.hotzaot-app")"; cd "$APP/card-import" && node -e 'const [id,d]=process.argv.slice(1),f="bank-config.json",fs=require("fs");if(!/^\d{4}-\d{2}-\d{2}$/.test(d))throw new Error("YYYY-MM-DD");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c[id]=c[id]||{};c[id].bankFrom=d;fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c[id]))' "<id>" "<YYYY-MM-DD>"
+APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node" "$HOME/.expenses-node/bin" "$HOME/.expenses-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+cd "$APP/card-import" && node -e 'const [id,d]=process.argv.slice(1),f="bank-config.json",fs=require("fs");if(!/^\d{4}-\d{2}-\d{2}$/.test(d))throw new Error("YYYY-MM-DD");const c=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,"utf8")):{};c[id]=c[id]||{};c[id].bankFrom=d;fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c[id]))' "<id>" "<YYYY-MM-DD>"
 ```
 
 ### 4) הכתיבה הראשונה, בלי חלון
@@ -157,7 +163,16 @@ APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node/bin" "$HOME/.mak
 cd "$APP/card-import" && node connect.mjs --provider <id> --months 2 --post
 ```
 
-בישראכרט הפקודה היא `node import.mjs --months 2 --post`. זו גם ההוכחה שהבוקר יעבוד בלי קוד. היא מדפיסה כמה שורות חדשות נכתבו. אמור לו שהן כבר באפליקציה. במסך "לסווג" (`/sort`) הוא יראה את בתי העסק שעוד אין להם סיווג, מקובצים, ולחיצה אחת מסווגת קבוצה שלמה. שורה שמחכה לו, למשל חיוב של כרטיס שלא מחובר, מופיעה במסך הבית ברשימה של מה שמחכה לאישור.
+בישראכרט הפקודה היא `node import.mjs --months 2 --post`. זו גם ההוכחה שהבוקר יעבוד בלי קוד.
+
+כרטיס שחובר אחרי בנק: עד היום הבנק שמר את החיובים החודשיים של החברה הזו כרישום היחיד של הקניות, ועכשיו אותן קניות הגיעו גם אחת אחת. אחרי הכתיבה הראשונה של כרטיס, אם בנק כבר מחובר, הרץ:
+
+```bash
+APP="$(cat "$HOME/.hotzaot-app")"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node" "$HOME/.expenses-node/bin" "$HOME/.expenses-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+cd "$APP/card-import" && node old-bills.mjs <id>
+```
+
+אם הודפסו שורות, הראה לו אותן (תאריך, סכום ומה כתוב), ושאל אם אלה החיובים החודשיים של הכרטיס הזה. רק על כן מפורש, הרץ את אותה שורה עם `--drop` בסוף. היא מוחקת בדיוק את השורות האלה, ושום דבר אחר. היא מדפיסה כמה שורות חדשות נכתבו. אמור לו שהן כבר באפליקציה. במסך "לסווג" (`/sort`) הוא יראה את בתי העסק שעוד אין להם סיווג, מקובצים, ולחיצה אחת מסווגת קבוצה שלמה. שורה שמחכה לו, למשל חיוב של כרטיס שלא מחובר, מופיעה במסך הבית ברשימה של מה שמחכה לאישור.
 
 כתוב בקובץ ההתקדמות שהחיבור הזה הותקן, ועבור לחיבור הבא.
 
@@ -200,6 +215,8 @@ HZ_NODE="$(cygpath -w "$(command -v node)")" powershell.exe -NoProfile -Executio
 
 • בישראכרט, `status code: 403`. זו חסימה זמנית של ישראכרט, לפני שנשלחה סיסמה. היא עוברת לבד, ומנסים שוב בעוד שעה.
 
+• `CHANGE_PASSWORD`: האתר מבקש להחליף סיסמה, וזה קורה בכמה בנקים כל כמה חודשים. החיבור נעצר מיד, והבוקר לא מנסה אותו שוב. הוא מחליף סיסמה באתר בעצמו, ואז צעד 1 עם הסיסמה החדשה וצעד 2, אחרי "מוכן".
+
 בכל מקרה אחר, קרא לו את השגיאה במילים פשוטות, ושאל שאלה אחת: הגיע אליו קוד בזמן שהחלון היה פתוח?
 
 • **כן, הגיע קוד ולא הספיק להקליד.** אז האתר קיבל את הפרטים, כי קוד נשלח רק אחרי סיסמה נכונה. הרץ את צעד 2 עוד פעם אחת, אחרי "מוכן" חדש. גם אם היא נכשלה, עוצרים להיום.
@@ -212,7 +229,7 @@ HZ_NODE="$(cygpath -w "$(command -v node)")" powershell.exe -NoProfile -Executio
 
 היומן של הבקרים: במק `~/Library/Logs/hotzaot-card-sync.log`, ובווינדוס `%LOCALAPPDATA%\hotzaot\card-sync.log`. הפקודה `node providers.mjs paths <id>` מדפיסה לכל חיבור איפה נשמר המועד של הריצה הטובה האחרונה שלו.
 
-מפסיקים חיבור אחד בפקודה אחת, בתיקייה `card-import`: `node stop-connection.mjs <id>`. היא מוחקת את הפרטים השמורים, את הקובץ שמכניס אותו לבוקר, ואת הפרופיל של הדפדפן שבו האתר זכר את המחשב. השורות שכבר נכנסו לאפליקציה נשארות. כשמפסיקים את החיבור האחרון, מוחקים גם את משימת הבוקר: במק `launchctl bootout gui/$(id -u)/com.hotzaot.card-sync`, שהוא מדביק בעצמו בטרמינל, ובווינדוס אתה מריץ בעצמך את `schedule-windows.ps1` מהתיקייה `card-import` עם `-Remove` בסוף, באותה צורה שרשמת אותו.
+מפסיקים חיבור אחד בפקודה אחת, בתיקייה `card-import`: `node stop-connection.mjs <id>`. היא מוחקת את הפרטים השמורים, את הקובץ שמכניס אותו לבוקר, ואת הפרופיל של הדפדפן שבו האתר זכר את המחשב. השורות שכבר נכנסו לאפליקציה נשארות. אם הופסק כרטיס האשראי האחרון ובנק עדיין מחובר, היא אומרת את זה: הבנק לא ירוץ בלי כרטיס, ושאל אותו אם לחבר כרטיס אחר, לכתוב שאין לו כרטיס שאפשר לחבר (הפקודה עם `"cards": "none"` למעלה), או להפסיק גם את הבנק. כשמפסיקים את החיבור האחרון, מוחקים גם את משימת הבוקר: במק `launchctl bootout gui/$(id -u)/com.hotzaot.card-sync`, שהוא מדביק בעצמו בטרמינל, ובווינדוס אתה מריץ בעצמך את `schedule-windows.ps1` מהתיקייה `card-import` עם `-Remove` בסוף, באותה צורה שרשמת אותו.
 
 ## מה כותבים בסוף
 

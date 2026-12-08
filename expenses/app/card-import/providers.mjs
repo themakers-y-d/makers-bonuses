@@ -9,7 +9,7 @@
 // The logins themselves come from israeli-bank-scrapers (pinned in package.json). "proven" means a
 // real account logged in with this kit's code. Every other row uses the same library and the same
 // safety rules, but nobody logged in to it with this kit yet: the owner's first run is the test.
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasSecret } from "./secrets.mjs";
@@ -35,9 +35,9 @@ export const PROVIDERS = {
   amex: { kind: "card", he: "אמריקן אקספרס", company: "amex", proven: false, fields: [F.id, F.card6, F.password],
     billWords: ["אמריקן אקספרס", "אמקס", "amex", "american express"], host: "https://he.americanexpress.co.il/" },
   max: { kind: "card", he: "מקס", company: "max", proven: false, fields: [F.username, F.password],
-    billWords: ["מקס איט", "מקס", "max it", "לאומי קארד"], host: "https://www.max.co.il/" },
+    billWords: ["מקס איט", "max it", "לאומי קארד"], host: "https://www.max.co.il/" },
   visaCal: { kind: "card", he: "כאל", company: "visaCal", proven: false, fields: [F.username, F.password],
-    billWords: ["כאל", "ויזה כאל", "כרטיסי אשראי לישראל", "cal"], host: "https://www.cal-online.co.il/" },
+    billWords: ["כאל", "ויזה כאל", "כרטיסי אשראי לישראל"], host: "https://www.cal-online.co.il/" },
 
   hapoalim: { kind: "bank", he: "בנק הפועלים", company: "hapoalim", proven: true, fields: [F.userCode, F.password],
     host: "https://login.bankhapoalim.co.il/" },
@@ -107,7 +107,10 @@ export function due() {
   return [...ids.filter((id) => PROVIDERS[id].kind === "card"), ...ids.filter((id) => PROVIDERS[id].kind === "bank")];
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Run as a command (not imported). Both sides through realpath: a code folder reached through a
+// link would otherwise print nothing, and the morning would quietly run no connection.
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+if (process.argv[1] && real(fileURLToPath(import.meta.url)) === real(process.argv[1])) {
   const [cmd, arg] = process.argv.slice(2);
   if (cmd === "list") {
     for (const [id, p] of Object.entries(PROVIDERS)) console.log([id, p.kind, p.he, p.proven ? "proven" : "not-tried"].join("\t"));

@@ -48,7 +48,13 @@ export function hasSecret(service) {
 // first setup scripts did; it is never written to a file or printed.
 export function writeSecret(service, text) {
   if (process.platform === "darwin") {
-    execFileSync("security", ["add-generic-password", "-U", "-s", service, "-a", "owner", "-w", text], { stdio: "ignore" });
+    // Node's error for a failed command quotes the whole command line, the secret with it: never pass
+    // that on, only the exit code.
+    try {
+      execFileSync("security", ["add-generic-password", "-U", "-s", service, "-a", "owner", "-w", text], { stdio: "ignore" });
+    } catch (e) {
+      throw new Error(`the Keychain refused to store ${service} (security exit ${e?.status ?? "?"})`);
+    }
     return service;
   }
   if (process.platform === "win32") return writeSecretWin(service, text);

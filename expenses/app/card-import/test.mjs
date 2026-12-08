@@ -167,4 +167,21 @@ eq(credentialsFor("oneZero", { email: "e", password: "p", otpLongTermToken: "tok
 eq(Object.values(PROVIDERS).every((p) => p.host?.startsWith("https://") && p.fields.some((f) => f.hidden)), true, "every connection has a network check and a hidden password field");
 eq([statePaths("hapoalim").ready.endsWith("bank-ready"), statePaths("leumi").ready.endsWith("leumi-ready")], [true, true], "Bank Hapoalim keeps its old file names");
 
+// Hebrew glues letters in front: "לישראכרט" is still Isracard's bill (as the old substring rule had it).
+const isrRe = wordsRe(PROVIDERS.isracard.billWords);
+eq([isrRe.test("לישראכרט"), isrRe.test("העברה לישראכרט בע\"מ"), isrRe.test("ישראכרטון")], [true, true, false], "a prefix letter is allowed, a longer word is not");
+// "מקס סטוק" is a shop, never swallowed as Max's bill: it is kept (waiting, as any line that looks like a card).
+const stock = deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "מקס סטוק", chargedAmount: -90 })] }], { label: "leumi", bills: [{ words: PROVIDERS.max.billWords }], cardRows: [], today: TODAY });
+eq([stock.skipped.cardBill, stock.rows.length], [0, 1], "a shop named like a card company is never skipped as its bill");
+// Coverage: a Max bill from before Max's charges reach is the only record of those purchases (kept);
+// one after a stopped card's last morning + 35 days is new spending (kept); one inside is skipped.
+const D = (iso) => Date.parse(iso);
+const cov = deriveBankRows([{ accountNumber: "1", txns: [
+  bl({ description: "מקס איט פיננסים", chargedAmount: -1000, date: "2026-10-02T21:00:00.000Z" }),
+  bl({ description: "מקס איט פיננסים", chargedAmount: -1100, date: "2026-11-02T22:00:00.000Z" }),
+  bl({ description: "מקס איט פיננסים", chargedAmount: -1200, date: "2026-12-02T22:00:00.000Z" }),
+] }], { label: "leumi", bills: [{ words: PROVIDERS.max.billWords, from: D("2026-09-10") + 30 * 86400000, until: D("2026-10-20") + 35 * 86400000 }], cardRows: [], today: TODAY });
+eq([cov.skipped.cardBill, cov.rows.map((r) => r.amount_gross)], [1, [100000, 120000]], "a bill outside the card's days is kept, inside is skipped");
+eq(deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "מקס איט", chargedAmount: -10 })] }], { bills: [{ words: PROVIDERS.max.billWords }], billWords: ["מקס איט"], cardRows: [], today: TODAY }).skipped.cardBill, 1, "the owner's cardBillWords are always skipped");
+
 console.log(`ALL PASS (${n} checks)`);

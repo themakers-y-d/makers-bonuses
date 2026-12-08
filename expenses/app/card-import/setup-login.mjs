@@ -68,11 +68,17 @@ if (p.otp) {
 }
 
 const name = secretName(id);
+// The ready file goes first: from here on the morning waits for one run with a window, even if
+// storing fails halfway (new details are never tried alone by the morning).
+const ready = statePaths(id).ready;
+if (existsSync(ready)) { try { unlinkSync(ready); } catch {} }
+if (existsSync(ready)) stop(`Could not delete ${ready}. Nothing was stored.`);
 try {
   writeSecret(name, JSON.stringify(toStore));
   if (app) writeSecret("hotzaot-app", JSON.stringify(app));
 } catch (e) {
-  stop(`Storing failed: ${String(e?.message ?? e).slice(0, 200)}.`);
+  console.log(`Storing failed: ${String(e?.message ?? e).slice(0, 200)}. Run this window again. Until a run with a window works, the morning does not try this connection.`);
+  rl.close(); process.exit(1);
 }
 for (const k of Object.keys(v)) v[k] = null;
 toStore = null; app = null;
@@ -82,8 +88,6 @@ let back = null;
 try { back = readSecret(name); } catch {}
 if (!back || !back.startsWith("{")) { console.log(`Could not read back ${name}.`); process.exit(1); }
 back = null;
-const ready = statePaths(id).ready;
-if (existsSync(ready)) { try { unlinkSync(ready); } catch {} }
 console.log(`Stored: ${name}`);
 if (hasSecret("hotzaot-app")) console.log("Stored: hotzaot-app");
 console.log("\nDone. You can close this window and tell Claude it is stored.");
