@@ -1,6 +1,6 @@
 // card-import/test.mjs — runs the pure rules on made-up scraper lines.
 //   node test.mjs    → prints ALL PASS, or the first failure and exits 1
-import { deriveRows, deriveBankRows, israelDate, fingerprint, toAgorot, wordsRe } from "./lib.mjs";
+import { deriveRows, deriveBankRows, israelDate, fingerprint, toAgorot, wordsRe, cardBillCoverage, cardTxnPrefix } from "./lib.mjs";
 import { PROVIDERS, credentialsFor, statePaths } from "./providers.mjs";
 
 let n = 0;
@@ -183,5 +183,20 @@ const cov = deriveBankRows([{ accountNumber: "1", txns: [
 ] }], { label: "leumi", bills: [{ words: PROVIDERS.max.billWords, from: D("2026-09-10") + 30 * 86400000, until: D("2026-10-20") + 35 * 86400000 }], cardRows: [], today: TODAY });
 eq([cov.skipped.cardBill, cov.rows.map((r) => r.amount_gross)], [1, [100000, 120000]], "a bill outside the card's days is kept, inside is skipped");
 eq(deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "מקס איט", chargedAmount: -10 })] }], { bills: [{ words: PROVIDERS.max.billWords }], billWords: ["מקס איט"], cardRows: [], today: TODAY }).skipped.cardBill, 1, "the owner's cardBillWords are always skipped");
+
+// The coverage lookup finds a card company's rows by the start of card_txn_id: it must be what
+// deriveRows really writes (a lookup that never matches would leave every bill skipped).
+const maxTxn = deriveRows([{ accountNumber: "4821", txns: [{ status: "completed", date: "2026-11-10T22:00:00.000Z", chargedAmount: -50, description: "סופר", identifier: 77 }] }], { label: "max" });
+eq([maxTxn.rows[0].card_txn_id.startsWith(cardTxnPrefix("max")), maxTxn.rows[0].card_txn_id.startsWith(cardTxnPrefix("amex"))], [true, false], "cardTxnPrefix finds the rows deriveRows writes, only its own company");
+const F0 = Date.parse("2026-10-01"), OK0 = Date.parse("2026-11-20"), DAYMS = 86400000;
+eq(cardBillCoverage({ connected: true, stored: true, okMs: OK0, firstMs: F0 }), { from: F0 + 30 * DAYMS, until: null }, "connected: from 30 days after its oldest charge");
+eq(cardBillCoverage({ connected: true, stored: true, okMs: null, firstMs: null }), { from: null, until: null }, "connected, rows without numbers (older install): always covered, as before");
+eq(cardBillCoverage({ connected: false, stored: true, okMs: null, firstMs: null }), null, "stored but never ran, no rows: covers nothing, its bills are kept");
+eq(cardBillCoverage({ connected: false, stored: true, okMs: null, firstMs: F0 }), { from: F0 + 30 * DAYMS, until: null }, "stored again after it ran: still covered");
+eq(cardBillCoverage({ connected: false, stored: false, okMs: OK0, firstMs: F0 }), { from: F0 + 30 * DAYMS, until: OK0 + 35 * DAYMS }, "stopped: up to 35 days after its last good morning");
+eq(cardBillCoverage({ connected: false, stored: false, okMs: null, firstMs: F0 }), null, "never connected here: covers nothing");
+eq(wordsRe(PROVIDERS.isracard.billWords).test("ישראכרט12/26"), true, "a bill word glued to digits still matches");
+const calLatin = deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "CAL", chargedAmount: -700 })] }], { label: "leumi", bills: [], cardRows: [], today: TODAY });
+eq(calLatin.waiting.other, 1, "a Cal bill in Latin letters waits for the owner, never counted silently");
 
 console.log(`ALL PASS (${n} checks)`);

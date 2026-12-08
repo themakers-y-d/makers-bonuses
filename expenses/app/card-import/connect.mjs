@@ -21,7 +21,7 @@ process.env.TZ = "Asia/Jerusalem";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { deriveBankRows, deriveRows, normalizeVendor } from "./lib.mjs";
+import { deriveBankRows, deriveRows, normalizeVendor, cardBillCoverage, cardTxnPrefix } from "./lib.mjs";
 import { readSecret } from "./secrets.mjs";
 import { PROVIDERS, credentialsFor, secretName, statePaths, connectedCards, isStored, due } from "./providers.mjs";
 
@@ -269,17 +269,18 @@ if (P.kind === "card") {
   // paid for purchases before that, and is their only record), and, once stopped, up to 35 days after
   // its last good morning (a later bill is new spending again). The owner's own bill words from the
   // fitting step (cardBillWords) are always skipped.
-  const DAY = 86400000;
   const bills = [];
   for (const c of Object.keys(PROVIDERS).filter((k) => PROVIDERS[k].kind === "card")) {
     let okMs = null;
     try { okMs = statSync(okFile(c)).mtimeMs; } catch {}
-    const on = cards.includes(c) || isStored(c);
-    if (!on && okMs === null) continue;
-    const { data: oldest } = await db.from("transactions").select("occurred_at").eq("source", "card_scan")
-      .like("card_txn_id", `${c}:%`).order("occurred_at", { ascending: true }).limit(1);
+    const connected = cards.includes(c), stored = isStored(c);
+    if (!connected && !stored && okMs === null) continue;
+    const { data: oldest, error: oErr } = await db.from("transactions").select("occurred_at").eq("source", "card_scan")
+      .like("card_txn_id", `${cardTxnPrefix(c)}%`).order("occurred_at", { ascending: true }).limit(1);
+    if (oErr) fail(5, `Reading the card charges failed: ${oErr.message}`);
     const first = Date.parse(oldest?.[0]?.occurred_at ?? "");
-    bills.push({ words: PROVIDERS[c].billWords ?? [], from: Number.isFinite(first) ? first + 30 * DAY : null, until: on ? null : okMs + 35 * DAY });
+    const cov = cardBillCoverage({ connected, stored, okMs, firstMs: Number.isFinite(first) ? first : null });
+    if (cov) bills.push({ words: PROVIDERS[c].billWords ?? [], ...cov });
   }
   const d = deriveBankRows(result.accounts, {
     label: ID, memory, cardRows: cardData ?? [], cardFresh, from: BANK_FROM,

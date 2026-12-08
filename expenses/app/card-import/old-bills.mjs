@@ -6,11 +6,12 @@
 // bill dated 30 days or more after the card's oldest charge in the app paid for purchases the app
 // already has, so it is counted twice. An older bill paid for purchases from before, and stays.
 // Only rows the bank import wrote and the owner has not handled yet (needs_review), never a row in an
-// accountant package. Nothing changes without --drop.
-import { existsSync, readFileSync } from "node:fs";
+// accountant package. Nothing changes without --drop, and --drop deletes only the rows the listing run
+// showed (it saves their ids in old-bills-<id>.json), never one that came in after the owner looked.
+import { existsSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { wordsRe, WAIT_NOTE } from "./lib.mjs";
+import { wordsRe, WAIT_NOTE, cardTxnPrefix } from "./lib.mjs";
 import { readSecret } from "./secrets.mjs";
 import { PROVIDERS } from "./providers.mjs";
 
@@ -39,16 +40,19 @@ app = null;
 if (authErr) stop(`Signing in to the app failed: ${authErr.message}`);
 
 const { data: oldest, error: oErr } = await db.from("transactions").select("occurred_at").eq("source", "card_scan")
-  .like("card_txn_id", `${id}:%`).order("occurred_at", { ascending: true }).limit(1);
+  .like("card_txn_id", `${cardTxnPrefix(id)}%`).order("occurred_at", { ascending: true }).limit(1);
 if (oErr) stop(`Reading the card charges failed: ${oErr.message}`);
 let first = oldest?.[0]?.occurred_at;
+// A site that gives no transaction number leaves rows with no company on them. Then the card's own
+// last run on this computer says where its charges start (the rows it wrote with --post).
 if (!first) {
-  // Rows from a card site that gives no transaction number carry no company name: use the oldest card
-  // charge of any company. The owner sees every line before anything is deleted.
-  const { data: any } = await db.from("transactions").select("occurred_at").eq("source", "card_scan").order("occurred_at", { ascending: true }).limit(1);
-  first = any?.[0]?.occurred_at;
+  try {
+    const run = JSON.parse(readFileSync(join(HERE, id === "isracard" ? "last-run.json" : `${id}-last-run.json`), "utf8"));
+    first = (run.rows ?? []).map((r) => r.occurred_at).filter(Boolean).sort()[0];
+  } catch {}
 }
-if (!first) { console.log(`No charge of ${P.he} is in the app yet: nothing is counted twice. Run this after its first --post.`); await db.auth.signOut(); process.exit(0); }
+// Still nothing: this cannot tell which bills are covered, and it never guesses.
+if (!first) { console.log(`No charge of ${P.he} can be found in the app by its card number, so this cannot tell which bank bills its charges cover. Nothing listed, nothing deleted. Run it after the card's first --post.`); await db.auth.signOut(); process.exit(0); }
 const coverFrom = new Date(Date.parse(first) + 30 * 86400000).toISOString().slice(0, 10);
 
 const { data: kept, error: kErr } = await db.from("transactions").select("id,occurred_at,vendor,amount_gross")
@@ -56,11 +60,21 @@ const { data: kept, error: kErr } = await db.from("transactions").select("id,occ
   .like("description", `${WAIT_NOTE.other}%`).gte("occurred_at", coverFrom).order("occurred_at");
 if (kErr) stop(`Reading the bank lines failed: ${kErr.message}`);
 const re = wordsRe(P.billWords);
-const twice = (kept ?? []).filter((r) => re.test(String(r.vendor ?? "")));
+let twice = (kept ?? []).filter((r) => re.test(String(r.vendor ?? "")));
+const shownFile = join(HERE, `old-bills-${id}.json`);
+if (DROP) {
+  let shown = [];
+  try { shown = JSON.parse(readFileSync(shownFile, "utf8")).ids ?? []; } catch {}
+  if (!shown.length) stop(`Run node old-bills.mjs ${id} first and show the owner the lines: --drop deletes only lines he saw.`);
+  twice = twice.filter((r) => shown.includes(r.id));
+}
 console.log(`${P.he}: charges in the app from ${first}. Bank bills of ${P.he} from ${coverFrom} on, kept before it was connected: ${twice.length}`);
 for (const r of twice) console.log(`    ${r.occurred_at}  ₪${(Number(r.amount_gross) / 100).toFixed(2)}  ${r.vendor}`);
 if (!DROP) {
-  if (twice.length) console.log("Show these to the owner. On yes: node old-bills.mjs " + id + " --drop");
+  if (twice.length) {
+    writeFileSync(shownFile, JSON.stringify({ at: new Date().toISOString(), ids: twice.map((r) => r.id) }, null, 2));
+    console.log("Show these to the owner. On yes: node old-bills.mjs " + id + " --drop");
+  }
   await db.auth.signOut(); process.exit(0);
 }
 if (!twice.length) { await db.auth.signOut(); process.exit(0); }
@@ -68,4 +82,5 @@ const { data: gone, error: dErr } = await db.from("transactions").delete()
   .in("id", twice.map((r) => r.id)).eq("source", "bank_import").eq("review_status", "needs_review").is("cpa_package_id", null).select("id");
 if (dErr) stop(`Deleting failed, nothing changed: ${dErr.message}`);
 console.log(`Deleted: ${gone?.length ?? 0} bank lines (their purchases are in the app one by one).`);
+rmSync(shownFile, { force: true });
 await db.auth.signOut();

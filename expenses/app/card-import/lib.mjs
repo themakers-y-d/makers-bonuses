@@ -180,15 +180,39 @@ export function deriveRows(accounts, opts = {}) {
 //   accounts, is neither spending nor income: skipped and counted.
 export const NETWORK_RE = /מסטרקרד|מאסטרקארד|מאסטרכרד|mastercard|^\s*ויזה\s*$|^\s*visa\s*$/i;
 export const ISRACARD_BILL_RE = /ישראכרט|isracard/i;
-export const OTHER_CARD_RE = /ישראכרט|isracard|אמריקן\s*אקספרס|אמקס|\bamex\b|ויזה|(^|\s)כאל(\s|$)|מקס\s*איט|(^|\s)מקס(\s|$)|לאומי\s*קארד|דיינרס|כרטיס(י)?\s*אשראי|\bvisa\b|\bmax\s*it\b|diners/i;
+export const OTHER_CARD_RE = /ישראכרט|isracard|אמריקן\s*אקספרס|אמקס|\bamex\b|ויזה|(^|\s)כאל(\s|$)|מקס\s*איט|(^|\s)מקס(\s|$)|לאומי\s*קארד|דיינרס|כרטיס(י)?\s*אשראי|\bvisa\b|\bmax\s*it\b|diners|\bcal\b/i;
 // Words as whole words: "מקס" is a card company, "מקסים" is a shop. Plain text in, so a phrase the
 // owner gave in the fitting step can never be a broken pattern.
+// The card_txn_id of every card row starts with this (deriveRows: `${label}-${last4}:${identifier}`),
+// so the rows of one card company can be found again. Rows from a site that gives no transaction
+// number have no card_txn_id at all.
+export const cardTxnPrefix = (id) => `${id}-`;
+
+// For which days a card company's monthly bill in a bank is covered by its charges in the app (and so
+// skipped). Returns null when it is not covered at all: then the bill is the only record and is kept.
+//   connected: the card is connected now (stored + its ready file; Isracard: stored)
+//   stored:    its details are stored (maybe being stored again, before the window run)
+//   okMs:      its last good morning (ms), or null
+//   firstMs:   its oldest charge in the app (ms, found by cardTxnPrefix), or null
+// A bill pays for the month before it, so it is covered from 30 days after the oldest charge on. A
+// card that ran but left no findable rows (an older install) keeps the old rule: always covered.
+// A card that never ran and has no rows covers nothing. A stopped card covers up to 35 days after its
+// last good morning.
+export function cardBillCoverage({ connected, stored, okMs, firstMs }) {
+  const DAY = 86400000;
+  const from = firstMs === null || firstMs === undefined ? null : firstMs + 30 * DAY;
+  if (connected) return { from, until: null };
+  if (stored && from !== null) return { from, until: null };
+  if (okMs !== null && okMs !== undefined) return { from, until: okMs + 35 * DAY };
+  return null;
+}
+
 // Whole words, so "מקס" never matches inside "מקסים". A Hebrew word may carry up to two of the
 // letters Hebrew glues in front (ל, ב, ה, ו, מ, ש, כ): "לישראכרט" is still Isracard.
 export function wordsRe(words) {
   const list = (words ?? []).map((w) => String(w).trim()).filter(Boolean)
     .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*"));
-  return list.length ? new RegExp(`(^|[^\\p{L}\\p{N}])[ובלמהשכ]{0,2}(${list.join("|")})($|[^\\p{L}\\p{N}])`, "iu") : null;
+  return list.length ? new RegExp(`(^|[^\\p{L}])[ובלמהשכ]{0,2}(${list.join("|")})($|[^\\p{L}])`, "iu") : null;
 }
 export const SAVINGS_RE = /הפקדה\s*ל(ח|חי)סכון|הפקדה\s*ל(פ|פי)קדון|משיכה\s*מ(פ|פי)קדון|משיכה\s*מ(ח|חי)סכון|פרעון\s*(פ|פי)קדון|העברה\s*בין\s*חשבונות|קרן\s*השתלמות|קופת\s*גמל/;
 export const WAIT_NOTE = {
