@@ -11,9 +11,10 @@ YYYY-MM-DD-where-the-code-is.md
 # קבצי הזהות של הבעלים במערכת שלו, שמהם לוקחים את השם לקומיט הראשון בשלב 2.
 1-me/me.md
 1-me/summary.md
-# נתיבים בתוך תיקיית הקוד של הבעלים ($APP), שמועתקת מ-app/ בשלב 2.
+# נתיבים בתוך תיקיית הקוד של הבעלים ($APP), שמועתקת מ-app/ בשלב 2. CONNECT.md יושב בערכה ב-app/CONNECT.md, והמדריך מפנה אליו כפי שהוא נראה אצל הבעלים.
 package.json
 vercel.json
+CONNECT.md
 # המהדורה הפתוחה (INSTALL.md): קובץ ההתקדמות וההערה ב-CLAUDE.md נוצרים בתיקיית הקוד של הבעלים בזמן ההתקנה.
 .install-progress.md
 CLAUDE.md
