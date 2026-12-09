@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { hasSecret } from "./secrets.mjs";
-import { due, statePaths } from "./providers.mjs";
+import { due, statePaths, PROVIDERS } from "./providers.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,7 +34,9 @@ if (hasSecret("hotzaot-isracard") || (existsSync(OK) && !existsSync(join(DIR, "i
     await new Promise((res) => setTimeout(res, 3600 * 1000));
     ({ rc } = run());
   }
-  if (rc === 0) writeFileSync(OK, stamp() + "\n", "utf8");
+  // Exit 6 is "logged in, the rest was written, foreign charges wait for the owner": the login works,
+  // so the last-success file is written too (the bank reads it). The morning still exits 6, red.
+  if (rc === 0 || rc === 6) writeFileSync(OK, stamp() + "\n", "utf8");
 }
 
 // Then every other connection (providers.mjs due): the other cards first, then the banks. Each only
@@ -47,7 +49,9 @@ for (const id of due()) {
   const b = spawnSync(process.execPath, [join(HERE, "connect.mjs"), "--provider", id, "--months", "2", "--post"], { cwd: HERE, encoding: "utf8", windowsHide: true });
   appendFileSync(LOG, `${b.stdout || ""}${b.stderr || ""}\n`, "utf8");
   const r = b.status ?? 1;
-  if (r === 0) writeFileSync(statePaths(id).lastSuccess, stamp() + "\n", "utf8");
-  else if (!otherRc) otherRc = r;
+  // A card's exit 8: the rest was written, foreign charges wait. It counts for last-success (the run
+  // stays red). Exit 6 from connect.mjs is a login hold and never counts.
+  if (r === 0 || (r === 8 && PROVIDERS[id]?.kind === "card")) writeFileSync(statePaths(id).lastSuccess, stamp() + "\n", "utf8");
+  if (r !== 0 && !otherRc) otherRc = r;
 }
 process.exit(rc || otherRc);

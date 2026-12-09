@@ -23,7 +23,9 @@ if security find-generic-password -s hotzaot-isracard -a owner >/dev/null 2>&1; 
     sleep 3600
     run
   fi
-  [ "$rc" -eq 0 ] && date '+%F %T' > "$OK"
+  # Exit 6 is "logged in, the rest was written, foreign charges wait for the owner": the login works,
+  # so the last-success file is written too (the bank reads it). The morning still exits 6, red.
+  { [ "$rc" -eq 0 ] || [ "$rc" -eq 6 ]; } && date '+%F %T' > "$OK"
 fi
 
 # Then every other connection (providers.mjs due): the other cards first, then the
@@ -34,11 +36,16 @@ fi
 orc=0
 # If the list itself fails, say so and fail the morning: an empty list would look like a quiet success.
 if ! DUE="$(node providers.mjs due 2>>"$LOG")"; then echo "providers.mjs due failed: no connection ran" >> "$LOG"; orc=1; DUE=""; fi
+# The card connections, by id: their exit 8 is "the rest was written, foreign charges wait" and counts
+# for the last-success file; exit 6 from connect.mjs is a login hold and never does.
+CARDS=" $(node providers.mjs list 2>>"$LOG" | awk -F'\t' '$2=="card"{printf "%s ", $1}') "
 for id in $DUE; do
   echo "=== $id $(date '+%F %T')" >> "$LOG"
   node connect.mjs --provider "$id" --months 2 --post >> "$LOG" 2>&1; r=$?
   if [ "$id" = hapoalim ]; then okf="$HOME/Library/Logs/hotzaot-bank-sync.last-success"; else okf="$HOME/Library/Logs/hotzaot-$id-sync.last-success"; fi
-  if [ "$r" -eq 0 ]; then date '+%F %T' > "$okf"; elif [ "$orc" -eq 0 ]; then orc=$r; fi
+  case "$CARDS" in *" $id "*) card=1 ;; *) card=0 ;; esac
+  if [ "$r" -eq 0 ] || { [ "$r" -eq 8 ] && [ "$card" -eq 1 ]; }; then date '+%F %T' > "$okf"; fi
+  if [ "$r" -ne 0 ] && [ "$orc" -eq 0 ]; then orc=$r; fi
 done
 [ "$rc" -ne 0 ] && exit "$rc"
 exit "$orc"

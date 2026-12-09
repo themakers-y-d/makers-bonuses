@@ -231,6 +231,56 @@ What the code does, so you can read its output:
   storing new details deletes it). One attempt, never a retry. A refusal the
   site names holds at once, any other failed login on the second morning in a
   row; `--show-browser` once ends a hold. Exit 7 means nothing was sent.
+- Foreign charges (any card): booked in shekels at the Bank of Israel rate.
+  A charge with no usable rate, more than 15% off that rate, or billed in a
+  third currency is NOT written: it is printed with a `✗` and its key, kept in
+  `fx-pending-<id>.json` in the state folder (Mac `~/Library/Application
+  Support/hotzaot`, Windows `%LOCALAPPDATA%\hotzaot`), and every run, the
+  morning too, exits 6 (`import.mjs`) or 8 (`connect.mjs`) until the owner
+  decides. That exit is not a failed login: the rest was written. The same for
+  an older row an earlier version booked at the foreign figure that the run
+  cannot correct by itself, for a "book" ack the app's row disagrees with by
+  more than 15% (`booked_row_disagrees`: only "skip", or the owner fixes the
+  row by hand), and for a row in a package already sent to the accountant (red
+  only the run it is first printed; it is an amendment for the accountant). A
+  dry run exits the same way and writes nothing.
+- The owner decides, never you. Show him each line the run printed (date,
+  merchant, amount) and ask: skip it, or write it at the shekel amount on his
+  own statement. His answer goes to `fx-ack.json` in the same folder, in the
+  exact form the run prints: `skip`, or `book` with `amount_shekel` taken only
+  from his own statement, always with `reason`. An amount more than 15% off
+  the rate is refused; `override_reason` is only the owner's own words, and you
+  never add one by yourself after a refusal: show him the refusal and ask.
+- A morning never rewrites a row already in the app. A run that finds rows at
+  the foreign figure lists each (`would correct` in a dry run, `waits for the
+  owner's yes` with `--post`, which also saves the list to
+  `fx-history-awaiting-<id>.json`), prints the list code, and exits red, the dry
+  run too. Show him that list (date, merchant, the amount now and after) and
+  ask. Only after his yes to that list, run the same command with
+  `--fix-history --approve <code>`, the code printed with the list he saw
+  (`node import.mjs --months 2 --post --fix-history --approve <code>`, or
+  `node connect.mjs --provider <id> --months 2 --post --fix-history --approve
+  <code>`). If the list changed since (a morning ran in between), it corrects
+  nothing, exits 1 and prints the list now with its new code: show him that one
+  and ask again. Never run it unasked. If he says no to a row, write the "skip"
+  ack printed next to it (`{"key": "row:<id>", "action": "skip", "reason":
+  "…"}`): the row stays as it is for good, it leaves the list and the pending
+  file, and the run turns green. Use that `row:<id>` key exactly, never the
+  row's transaction number: the parts of an installment share one. A skip or
+  book by a charge's own key settles only the one row it matched, which the
+  importer records in `fx-decided-rows.json` (never edit it, nor rewrite
+  `fx-ack.json`). It first saves the rows as they were to
+  `fx-history-before-<date>.json` and prints the undo line,
+  `node import.mjs --undo-fx "<that file>"` (a preview; `--post` puts them
+  back, and `fx-undone.json` keeps them from being corrected again). Only when
+  the owner asks.
+- What waits for the owner: every `--post` run writes `fx-attention.json` in
+  the same folder, one entry per connection, with `decisions` (charges and rows
+  waiting for his decision), `oldest`, `waiting_rate`, `locked` and
+  `history_awaiting`. When you check that the connections run, read it too. If
+  `decisions` or `history_awaiting` is not 0, tell him "connected, but N
+  charges wait for your decision", since when, and show them. The app itself
+  does not show this count.
 - A bank needs a card connection first, or `"cards": "none"` in
   `card-import/bank-config.json`: card lines in the bank are checked against
   the charges the cards brought. A per-charge card line (Hapoalim writes
