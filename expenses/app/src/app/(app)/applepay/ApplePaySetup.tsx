@@ -157,18 +157,20 @@ export function ApplePaySetup({
           </li>
           <li>
             <span>
-              שיטה: <code>POST</code>. גוף הבקשה: <code>JSON</code>.
+              באפשרויות שנפתחו יש שורה <b>שיטה</b> (Method): לוחצים עליה ובוחרים מהרשימה <code>POST</code>. מתחתיה יש
+              שורה <b>גוף הבקשה</b> (Request Body): לוחצים ובוחרים מהרשימה <code>JSON</code>. לא כותבים כאן כלום, רק בוחרים.
             </span>
           </li>
           <li>
             <span>
-              מוסיפים שדה טקסט בשם <code>amount</code>. בערך שלו בוחרים <b>קלט קיצור</b> (Shortcut Input), לוחצים עליו
+              לוחצים <b>הוספת שדה חדש</b> (Add new field) ובוחרים <b>טקסט</b> (Text). בשדה המפתח (Key) כותבים{" "}
+              <code>amount</code>. בערך שלו בוחרים <b>קלט קיצור</b> (Shortcut Input), לוחצים עליו
               שוב ובוחרים <b>סכום</b> (Amount).
             </span>
           </li>
           <li>
             <span>
-              מוסיפים שדה טקסט בשם <code>merchant</code>, ובערך בוחרים קלט קיצור ואז <b>סוחר</b> (Merchant). לוחצים סיום.
+              עוד פעם הוספת שדה חדש וטקסט. במפתח כותבים <code>merchant</code>, ובערך בוחרים קלט קיצור ואז <b>סוחר</b> (Merchant). לוחצים סיום.
             </span>
           </li>
           <li>
