@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { wordsRe, WAIT_NOTE, cardTxnPrefix } from "./lib.mjs";
 import { readSecret } from "./secrets.mjs";
-import { PROVIDERS } from "./providers.mjs";
+import { PROVIDERS, connectedCards } from "./providers.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const id = process.argv[2];
@@ -21,6 +21,9 @@ const DROP = process.argv.includes("--drop");
 const stop = (msg) => { console.error(`\n✗ ${msg}`); process.exit(1); };
 if (!PROVIDERS[id] || PROVIDERS[id].kind !== "card") stop(`Which card company? One of: ${Object.keys(PROVIDERS).filter((k) => PROVIDERS[k].kind === "card").join(", ")}`);
 const P = PROVIDERS[id];
+// Only for a card connected now (its details stored and its first good login). It lists only bills
+// its current connection's pull covers: see coverFrom below.
+if (!connectedCards().includes(id)) stop(`${P.he} is not connected on this computer now. This is run only right after connecting it, and lists nothing otherwise.`);
 
 const envPath = join(HERE, "..", ".env.local");
 if (!existsSync(envPath)) stop("../.env.local is missing.");
@@ -53,6 +56,16 @@ if (!first) {
 }
 // Still nothing: this cannot tell which bills are covered, and it never guesses.
 if (!first) { console.log(`No charge of ${P.he} can be found in the app by its card number, so this cannot tell which bank bills its charges cover. Nothing listed, nothing deleted. Run it after the card's first --post.`); await db.auth.signOut(); process.exit(0); }
+// A card stopped and connected again pulls only about two months back, so the oldest charge in the app
+// can be from before the gap, and the bills kept during the gap are the only record of those months.
+// The bills covered start 30 days after the LATER of the two: the oldest charge in the app, and the
+// oldest charge in this connection's last run (second look, 09.12.2026).
+let runFirst = null;
+try {
+  const run = JSON.parse(readFileSync(join(HERE, id === "isracard" ? "last-run.json" : `${id}-last-run.json`), "utf8"));
+  runFirst = (run.rows ?? []).map((r) => r.occurred_at).filter(Boolean).sort()[0] ?? null;
+} catch {}
+if (runFirst && runFirst > first) first = runFirst;
 const coverFrom = new Date(Date.parse(first) + 30 * 86400000).toISOString().slice(0, 10);
 
 const { data: kept, error: kErr } = await db.from("transactions").select("id,occurred_at,vendor,amount_gross")

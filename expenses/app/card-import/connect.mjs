@@ -21,9 +21,9 @@ process.env.TZ = "Asia/Jerusalem";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, unlinkSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { deriveBankRows, deriveRows, normalizeVendor, cardBillCoverage, cardTxnPrefix } from "./lib.mjs";
+import { deriveBankRows, deriveRows, normalizeVendor, cardBillCoverage, cardTxnPrefix, redact as redactSecrets } from "./lib.mjs";
 import { readSecret } from "./secrets.mjs";
-import { PROVIDERS, credentialsFor, secretName, statePaths, connectedCards, isStored, due } from "./providers.mjs";
+import { PROVIDERS, credentialsFor, secretName, statePaths, connectedCards, isStored, isBlocked, due } from "./providers.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -37,7 +37,7 @@ const REPLAY = flag("--replay");
 
 // Every secret value read below, so no error message can print one.
 const SECRETS = [];
-const redact = (text) => SECRETS.reduce((s, v) => s.split(v).join("***"), String(text));
+const redact = (text) => redactSecrets(text, SECRETS);
 function fail(code, msg) {
   console.error(`\n✗ ${redact(msg)}`);
   process.exit(code);
@@ -46,6 +46,11 @@ function fail(code, msg) {
 const P = PROVIDERS[ID];
 if (!P) fail(1, `No such connection: ${ID}. Known: ${Object.keys(PROVIDERS).join(" ")}`);
 if (ID === "isracard") fail(1, "Isracard is pulled by import.mjs (node import.mjs --months 2).");
+// A NEW connection the library cannot log in to today is not tried at all (providers.mjs, known).
+// One whose details were stored before goes on exactly as before (see isBlocked in providers.mjs).
+if (isBlocked(ID) && !isStored(ID)) {
+  fail(7, `${P.he} cannot be connected right now: ${P.known.why} (israeli-bank-scrapers issue ${P.known.issue}, since ${P.known.since}). Nothing was tried. Its monthly bill or lines stay in the bank as they are.`);
+}
 const SETUP = `node setup-login.mjs ${ID}`;
 const APP_SETUP = `node setup-login.mjs ${ID} (it asks for the app login when it is missing)`;
 

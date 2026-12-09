@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { deriveRows, last4, normalizeVendor } from "./lib.mjs";
+import { deriveRows, last4, normalizeVendor, redact as redactSecrets } from "./lib.mjs";
 import { readSecret } from "./secrets.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -22,7 +22,7 @@ const POST = flag("--post");
 // Every secret value read below, so no error message can print one (the scraper
 // has echoed login details into its errors before), not to the screen, not to the log.
 const SECRETS = [];
-const redact = (text) => SECRETS.reduce((s, v) => s.split(v).join("***"), String(text));
+const redact = (text) => redactSecrets(text, SECRETS);
 
 function fail(code, msg) {
   console.error(`\n✗ ${redact(msg)}`);
@@ -119,6 +119,9 @@ for (const [l4, c] of Object.entries(perCard)) {
   console.log(`  card ...${l4}: ${c.rows} charges, ₪${(c.totalAgorot / 100).toFixed(2)} (${c.scope === "business" ? "business" : "personal"})`);
 }
 console.log(`Skipped: ${skipped.pending} not yet posted, ${skipped.refund} refunds, ${skipped.zero} zero, ${skipped.undated} without a date, ${skipped.badAmount} unreadable amounts`);
+// The first and last day of the charges, like connect.mjs prints for the other cards: CONNECT.md reads it.
+const isrDays = rows.map((r) => r.occurred_at).filter(Boolean).sort();
+if (isrDays.length) console.log(`Dates: ${isrDays[0]} to ${isrDays[isrDays.length - 1]}`);
 if (!cfg.businessCards?.length && Object.keys(perCard).length > 1) {
   console.log("\nMore than one card came back. If one of them is a business card, put its last 4 digits in config.json:");
   console.log('  {"businessCards": ["' + Object.keys(perCard)[0] + '"]}');

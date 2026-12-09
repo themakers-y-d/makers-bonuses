@@ -1,7 +1,7 @@
 // card-import/test.mjs — runs the pure rules on made-up scraper lines.
 //   node test.mjs    → prints ALL PASS, or the first failure and exits 1
-import { deriveRows, deriveBankRows, israelDate, fingerprint, toAgorot, wordsRe, cardBillCoverage, cardTxnPrefix } from "./lib.mjs";
-import { PROVIDERS, credentialsFor, statePaths } from "./providers.mjs";
+import { deriveRows, deriveBankRows, israelDate, fingerprint, toAgorot, wordsRe, cardBillCoverage, cardTxnPrefix, redact } from "./lib.mjs";
+import { PROVIDERS, credentialsFor, statePaths, isBlocked } from "./providers.mjs";
 
 let n = 0;
 function eq(got, want, what) {
@@ -198,5 +198,17 @@ eq(cardBillCoverage({ connected: false, stored: false, okMs: null, firstMs: F0 }
 eq(wordsRe(PROVIDERS.isracard.billWords).test("ישראכרט12/26"), true, "a bill word glued to digits still matches");
 const calLatin = deriveBankRows([{ accountNumber: "1", txns: [bl({ description: "CAL", chargedAmount: -700 })] }], { label: "leumi", bills: [], cardRows: [], today: TODAY });
 eq(calLatin.waiting.other, 1, "a Cal bill in Latin letters waits for the owner, never counted silently");
+
+// Error messages (issue 1223: the library can echo the form it posted, with the password).
+const leak = 'POST failed {"id":"123456789","password":"Ab!c d"} form=id=123456789&password=Ab%21c+d url=Ab!c%20d';
+const clean = redact(leak, ["123456789", "Ab!c d"]);
+eq([clean.includes("123456789"), clean.includes("Ab!c"), clean.includes("Ab%21c"), clean.includes("Ab!c%20d")], [false, false, false, false], "no stored value survives in any encoding");
+eq(redact('{"card6Digits":"654321","userCode":"zz9"}', []), '{"card6Digits":***,"userCode":***}', "a login field's value is cut out even when it was never stored");
+eq(redact("Isracard answered with zero lines. Treated as a failure.", ["123456789"]), "Isracard answered with zero lines. Treated as a failure.", "an ordinary message is left as it is");
+
+// What the library's issue tracker says today (providers.mjs known).
+eq(Object.keys(PROVIDERS).filter(isBlocked), ["max", "otsarHahayal", "oneZero"], "blocked today: Max, Otsar Hahayal, One Zero");
+eq(Object.values(PROVIDERS).every((p) => !p.known || (["blocked", "unstable"].includes(p.known.state) && p.known.issue && p.known.since && p.known.why)), true, "every known problem has a state, a reason, an issue number and a date");
+eq([PROVIDERS.isracard.known, PROVIDERS.hapoalim.known], [undefined, undefined], "the proven connections carry no known problem");
 
 console.log(`ALL PASS (${n} checks)`);

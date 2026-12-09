@@ -314,3 +314,19 @@ export function deriveBankRows(accounts, opts = {}) {
   }
   return { rows, perAccount, skipped, waiting, leftOut };
 }
+
+// The library can put the login it sent into an error message (issue 1223: Isracard and Amex, on a
+// page that is not JSON), and that request is form-encoded. Every message that is printed, logged or
+// written to a hold file goes through here first (fail() and hold() in import.mjs and connect.mjs): each stored value is cut out, raw, URL-encoded (both ways) and JSON-escaped, and so is whatever
+// follows a login field's name.
+export function redact(text, secrets = []) {
+  let s = String(text ?? "");
+  for (const v of secrets) {
+    const t = String(v ?? "").trim();
+    if (t.length < 3) continue;
+    const formEnc = new URLSearchParams({ v: t }).toString().slice(2);
+    for (const form of new Set([t, encodeURIComponent(t), formEnc, JSON.stringify(t).slice(1, -1)])) s = s.split(form).join("***");
+  }
+  s = s.replace(/(\b(password|card6Digits|card6|userCode|username|nationalID|otpLongTermToken|num|id)"?\s*[:=]\s*)("[^"]*"|[^\s,&}]+)/gi, "$1***");
+  return s;
+}

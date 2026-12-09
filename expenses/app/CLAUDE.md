@@ -213,7 +213,12 @@ Beinleumi, Otsar Hahayal, Massad, Pagi, Yahav and One Zero, all through
 israeli-bank-scrapers at the pinned version. Proven with a real account in
 this kit: Isracard (Mac; on Windows every part ran, the real login was not
 tried by a customer yet) and Bank Hapoalim (Windows and Mac). Every other row is
-`not-tried`: say so in one sentence before connecting it.
+`not-tried`: say so in one sentence before connecting it. A fifth column says
+what the library's own issue tracker reports today (checked 09.12.2026):
+`blocked` (Max, Otsar Hahayal, One Zero: not offered; setup-login.mjs and a
+connect.mjs refuse a new one with exit 7, nothing tried; one whose details
+were stored before goes on exactly as before) or `unstable` (Leumi, Beinleumi:
+say so before the first run).
 What the code does, so you can read its output:
 - Isracard: `import.mjs` with `setup-keychain.sh` / `setup-windows.ps1`, as
   before. Every other connection: `setup-login.mjs <id>` in the owner's own

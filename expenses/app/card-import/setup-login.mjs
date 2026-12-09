@@ -21,6 +21,12 @@ if (!p) {
   process.exit(1);
 }
 if (process.platform !== "darwin" && process.platform !== "win32") { console.log("Mac or Windows only."); process.exit(1); }
+// A NEW connection the library cannot log in to today (providers.mjs, known): nothing is asked, nothing
+// stored. One whose details were stored before goes on exactly as before, a new password included.
+if (p.known?.state === "blocked" && !hasSecret(secretName(id))) {
+  console.log(`${p.he} cannot be connected right now: ${p.known.why} (israeli-bank-scrapers issue ${p.known.issue}, since ${p.known.since}). Nothing was asked and nothing was stored.`);
+  process.exit(7);
+}
 
 let muted = false;
 const out = new Writable({ write(chunk, enc, cb) { if (!muted) process.stdout.write(chunk); cb(); } });
