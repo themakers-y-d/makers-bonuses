@@ -43,4 +43,29 @@ APP="$HOME/Documents/MAKERS-code/expenses"
 [ -z "$(git -C "$APP" remote -v)" ] || fail "the owner's code has a remote"
 case "$APP" in "$V"/*) fail "code inside the vault";; esac
 kill "$DEV" 2>/dev/null; [ -n "${CI:-}" ] && pkill -f "next dev" 2>/dev/null
-echo "CI OK: steps 0-4 of INSTALL-makers.md, $(uname -s), home: $HOME"
+# The open edition (expenses/INSTALL.md, the /hotzaot page): the bash blocks of its step 0, verbatim, in order,
+# each in a fresh shell, ending in the computer's self-test. Its expected line is written in the guide word for word.
+S0="$BASE/open-step0"; mkdir -p "$S0"
+awk -v out="$S0" '
+  /^## שלב 0\./ { s = 1; next }
+  /^## שלב 1\./ { s = 0 }
+  s && /^```bash/ { n++; f = sprintf("%s/%02d.sh", out, n); inb = 1; next }
+  inb && /^```/ { inb = 0; close(f); next }
+  inb { print > f }
+' "$REPO/expenses/INSTALL.md"
+for f in "$S0"/*.sh; do echo "=== open $(basename "$f")" | tee -a "$LOG"; ( cd "$HOME" && bash "$f" ) 2>&1 | tee -a "$LOG" "$S0/log.txt"; done
+grep -qx "בדיקה עצמית: 5 מתוך 5" "$S0/log.txt" || fail "open edition step 0 self-test"
+# On the Mac, Claude Code's shell is often zsh, where a glob with no match is an error. The folder block of step 0,
+# in zsh, on a new install and on an installed app: no glob error, and the right branch.
+F2="$(grep -l 'my-expenses-app' "$S0"/*.sh | head -1)"
+if [ "$(uname -s)" = Darwin ] && command -v zsh >/dev/null; then
+  [ -n "$F2" ] || fail "zsh: the folder block of step 0 (my-expenses-app) was not found"
+  mkdir -p "$HOME/expenses-app" && echo '{"name": "hotzaot"}' > "$HOME/expenses-app/package.json"
+  Z="$( cd "$HOME" && zsh "$F2" 2>&1 )"; printf '%s\n' "$Z" >> "$LOG"
+  case "$Z" in *"no matches found"*) fail "zsh: the step 0 folder block printed a glob error";; esac
+  printf '%s\n' "$Z" | grep -q "^התקנה חדשה" || fail "zsh: step 0 folder block, new install"
+  echo "# x" > "$HOME/expenses-app/2026-01-01-my-expenses-app.md"
+  Z="$( cd "$HOME" && zsh "$F2" 2>&1 )"; printf '%s\n' "$Z" >> "$LOG"
+  printf '%s\n' "$Z" | grep -q "^האפליקציה כבר מותקנת" || fail "zsh: step 0 folder block, installed app"
+fi
+echo "CI OK: steps 0-4 of INSTALL-makers.md and step 0 of INSTALL.md, $(uname -s), home: $HOME"
