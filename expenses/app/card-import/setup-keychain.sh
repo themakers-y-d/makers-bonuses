@@ -21,13 +21,21 @@ echo
 [ -n "$ID" ] && [ -n "$CARD6" ] && [ -n "$PW" ] && [ -n "$AEMAIL" ] && [ -n "$APW" ] || { echo "All five are needed. Nothing was stored."; exit 1; }
 printf '%s' "$CARD6" | grep -qE '^[0-9]{6}$' || { echo "The card digits must be exactly 6 numbers. Nothing was stored."; exit 1; }
 
-# JSON is built by node from environment variables, so quotes in a password are safe
-# and no value ever appears on a command line or in the shell history.
-J1="$(ID="$ID" C="$CARD6" P="$PW" node -e 'process.stdout.write(JSON.stringify({id:process.env.ID,card6:process.env.C,password:process.env.P}))')"
-J2="$(E="$AEMAIL" P="$APW" node -e 'process.stdout.write(JSON.stringify({email:process.env.E,password:process.env.P}))')"
-security add-generic-password -U -s hotzaot-isracard -a owner -w "$J1"
-security add-generic-password -U -s hotzaot-app -a owner -w "$J2"
-unset PW APW J1 J2
+# The five answers go to node on stdin (printf is built into bash, so no process ever carries them on
+# its command line), node builds the JSON, and writeSecret in secrets.mjs hands it to `security -i` on
+# stdin too. Nothing lands in the shell history, in a file, or in `ps`.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+printf '%s\n' "$ID" "$CARD6" "$PW" "$AEMAIL" "$APW" | HZ_SECRETS="$HERE/secrets.mjs" node --input-type=module -e '
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const [id, card6, password, email, appPassword] = readFileSync(0, "utf8").split("\n");
+try {
+  const { writeSecret } = await import(pathToFileURL(process.env.HZ_SECRETS).href);
+  writeSecret("hotzaot-isracard", JSON.stringify({ id, card6, password }));
+  writeSecret("hotzaot-app", JSON.stringify({ email, password: appPassword }));
+} catch (e) { console.log(`Storing failed: ${String(e?.message ?? e).slice(0, 200)}`); process.exit(1); }
+' || { echo "Nothing more was stored. Run this again."; exit 1; }
+unset PW APW
 
 for s in hotzaot-isracard hotzaot-app; do
   security find-generic-password -s "$s" -a owner -w >/dev/null 2>&1 && echo "Stored: $s" || { echo "Could not read back $s."; exit 1; }

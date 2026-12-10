@@ -1,5 +1,5 @@
 // secrets.mjs — where the importer keeps its two secrets, per operating system. Never in a plain file.
-//   Mac:     the Keychain, through the `security` tool (setup-keychain.sh writes them).
+//   Mac:     the Keychain, through the `security` tool, the value on its stdin (writeSecretMac).
 //   Windows: one DPAPI file per secret in %APPDATA%\hotzaot, encrypted to this Windows user on this
 //            computer (setup-windows.ps1 writes them). Read back through the built-in PowerShell, with
 //            the file path in an environment variable and the value as base64 on stdout, so no secret
@@ -43,25 +43,35 @@ export function hasSecret(service) {
   return false;
 }
 
-// Stores a secret: the Keychain on a Mac, a DPAPI file on Windows. Used by setup-login.mjs, which
-// runs in the owner's own window. On a Mac the value is passed to `security` as an argument, as the
-// first setup scripts did; it is never written to a file or printed.
+// Stores a secret: the Keychain on a Mac, a DPAPI file on Windows. Used by setup-login.mjs and by the
+// two setup-*keychain.sh scripts, which run in the owner's own window. On a Mac the value goes to
+// `security -i` on stdin, never on a command line, so `ps` and Activity Monitor never show it.
 export function writeSecret(service, text) {
-  if (process.platform === "darwin") {
-    // Node's error for a failed command quotes the whole command line, the secret with it: never pass
-    // that on, only the exit code.
-    try {
-      execFileSync("security", ["add-generic-password", "-U", "-s", service, "-a", "owner", "-w", text], { stdio: "ignore" });
-    } catch (e) {
-      throw new Error(`the Keychain refused to store ${service} (security exit ${e?.status ?? "?"})`);
-    }
-    return service;
-  }
+  if (process.platform === "darwin") return writeSecretMac(service, text);
   if (process.platform === "win32") return writeSecretWin(service, text);
   throw new Error("This importer runs on a Mac or on Windows.");
 }
 
-// Windows only, for tests and for re-running setup from code. Mac setup stays setup-keychain.sh.
+// `security -i` reads one command per line, a line of at most about 4,000 bytes, and prints the part
+// of a longer line it could not parse. So the value is quoted, a line break or an over-long value is
+// refused before anything runs, every output of `security` is dropped (only its exit code is passed
+// on), and the value is read back to prove the Keychain kept it exactly.
+export function writeSecretMac(service, text) {
+  const q = (s) => '"' + String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+  if (/[\r\n\0]/.test(text)) throw new Error(`${service} has a line break, so it was not stored`);
+  const line = `add-generic-password -U -s ${q(service)} -a owner -w ${q(text)}\n`;
+  if (Buffer.byteLength(line, "utf8") > 4000) throw new Error(`${service} is too long to store in the Keychain, so it was not stored`);
+  try {
+    execFileSync("security", ["-i"], { input: line, stdio: ["pipe", "ignore", "ignore"] });
+  } catch (e) {
+    throw new Error(`the Keychain refused to store ${service} (security exit ${e?.status ?? "?"})`);
+  }
+  if (readSecret(service) !== text) throw new Error(`the Keychain did not keep ${service} as typed`);
+  return service;
+}
+
+// Windows only, for tests and for re-running setup from code. The Windows setup windows (setup-windows.ps1,
+// setup-bank-windows.ps1) encrypt in their own process and start no child process with the value.
 export function writeSecretWin(service, text) {
   const file = winSecretPath(service);
   const ps = "Add-Type -AssemblyName System.Security; New-Item -ItemType Directory -Force -Path (Split-Path -LiteralPath $env:HZ_BLOB) | Out-Null; " +

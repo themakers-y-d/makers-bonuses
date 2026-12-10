@@ -17,12 +17,20 @@ read -r -s -p "   Password (hidden as you type): " PW; echo
 echo
 [ -n "$UCODE" ] && [ -n "$PW" ] || { echo "Both are needed. Nothing was stored."; exit 1; }
 
-# JSON is built by node from environment variables, so quotes in a password are
-# safe and nothing lands in the shell history. The value is passed to `security`
-# as an argument for the fraction of a second it runs, the same as setup-keychain.sh.
-J="$(U="$UCODE" P="$PW" node -e 'process.stdout.write(JSON.stringify({userCode:process.env.U,password:process.env.P}))')"
-security add-generic-password -U -s hotzaot-hapoalim -a owner -w "$J"
-unset PW J
+# Both answers go to node on stdin (printf is built into bash, so no process ever carries them on its
+# command line), node builds the JSON, and writeSecret in secrets.mjs hands it to `security -i` on
+# stdin too, the same as setup-keychain.sh. Nothing lands in the shell history, in a file, or in `ps`.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+printf '%s\n' "$UCODE" "$PW" | HZ_SECRETS="$HERE/secrets.mjs" node --input-type=module -e '
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const [userCode, password] = readFileSync(0, "utf8").split("\n");
+try {
+  const { writeSecret } = await import(pathToFileURL(process.env.HZ_SECRETS).href);
+  writeSecret("hotzaot-hapoalim", JSON.stringify({ userCode, password }));
+} catch (e) { console.log(`Storing failed: ${String(e?.message ?? e).slice(0, 200)}`); process.exit(1); }
+' || { echo "Nothing was stored. Run this again."; exit 1; }
+unset PW
 security find-generic-password -s hotzaot-hapoalim -a owner -w >/dev/null 2>&1 && echo "Stored: hotzaot-hapoalim" || { echo "Could not read back hotzaot-hapoalim."; exit 1; }
 echo
 echo "Done. Go back to the chat and tell the agent it is stored."
