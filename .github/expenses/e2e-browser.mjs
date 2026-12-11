@@ -59,8 +59,14 @@ try {
 
   // ── step 7: "תוסיף הוצאת ניסיון של שקל אחד, תראה אותה במסך הבית" ──
   step = "step 7: a ₪1 expense is added and shows on the home screen";
-  await add.click();
+  // A tap before the page is live does nothing, and the owner taps again; so does this, until the sheet opens.
+  await page.waitForLoadState("networkidle");
   const sheet = page.locator('[role="dialog"].xp-sheet');
+  await until(async () => {
+    if (!(await sheet.getAttribute("class")).split(" ").includes("on")) await add.click();
+    await sleep(400);
+    return (await sheet.getAttribute("aria-hidden")) === "false";
+  }, 15000, "the + button to open the new-expense sheet");
   await sheet.locator('.xp-pad button[aria-label="1"]').click();
   await sheet.getByRole("button", { name: "המשך", exact: true }).click();
   await sheet.locator('input[aria-label="על מה ההוצאה"]').fill(VENDOR);
@@ -81,6 +87,7 @@ try {
 
   // ── step 7: "ואז תמחק אותה" ── the app sends the delete after a 10 s undo window
   step = "step 7: the expense is deleted and is gone, also after a reload";
+  await page.waitForLoadState("networkidle");
   await page.waitForTimeout(600);
   await row.first().locator(".xp-rowmain").click();
   await row.first().getByRole("button", { name: "מחיקה" }).click();
@@ -97,6 +104,7 @@ try {
   await page.getByRole("link", { name: /חבר את Apple Pay/ }).click();
   await page.waitForURL(`${APP}/applepay`, { timeout: 20000 });
   await page.getByRole("heading", { name: "שלב 1: הקישור האישי שלך" }).waitFor();
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "צור קישור", exact: true }).click();
   const box = page.locator(".ap-url");
   await box.waitFor({ timeout: 20000 });
@@ -131,6 +139,7 @@ try {
 
   // ── step 8.2: "על השורה הזאת הוא לוחץ 'לא לרשום'" ──
   step = "step 8.2: לא לרשום takes the test row away";
+  await page.waitForLoadState("networkidle");
   await page.waitForTimeout(600);
   await tap.first().getByRole("button", { name: "לא לרשום", exact: true }).click();
   await until(async () => (await tap.count()) === 0, 8000, "the בדיקת חיבור row to leave");
