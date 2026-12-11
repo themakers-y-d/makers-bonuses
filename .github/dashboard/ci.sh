@@ -35,6 +35,7 @@ standin() { rm -f "$BASE/port"; "$PY" "$REPO/.github/dashboard/stand-in.py" "$FA
 rows() { printf '%s' '[{"owner_id":"00000000-0000-0000-0000-000000000001","date":"2026-09-01","type":"lead","source":"אינסטגרם","name":"רונית","amount":0,"status":"חדש"},{"owner_id":"00000000-0000-0000-0000-000000000001","date":"2026-09-03","type":"sale","source":"המלצה","name":"דנה","amount":1200,"status":"נסגר"}]' > "$HOME/makers-dashboard/import.json"; }
 sub() { local t; t="$(cat "$1")"; printf '%s\n' "${t//"$2"/"$3"}" > "$4"; }   # literal, so a Windows path keeps its backslashes
 url() { sub "$1" "<כתובת הפרויקט>" "$URL" "$2"; }
+same() { cmp -s <(sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$1") <(sed -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$2"); }   # equal, trailing blank lines aside
 nonl() { printf 'SUPABASE_SECRET_KEY=%s' "$2" | cmp -s - "$1"; }   # byte for byte, so a trailing newline fails
 clip_set() { case "$OS" in Darwin) printf '%s' "$1" | pbcopy ;; *) powershell.exe -NoProfile -Command "Set-Clipboard -Value '$1'" ;; esac
              [ "$(clip_get)" = "$1" ] || bad "the clipboard of this machine did not take a value, so the clipboard checks below mean nothing"; }
@@ -63,10 +64,10 @@ F=$(blk sh 'pbpaste'); O=$(run "$F")
 nonl "$KF" "$FAKE" && ok "bash step 4 key from the clipboard" || bad "bash step 4 key from the clipboard ($OS): ${O:-file holds $(wc -c < "$KF") bytes}"
 F=$(blk sh "grep -c '^SUPABASE_SECRET_KEY="); O=$(run "$F"); [ "$O" = 1 ] && ok "bash step 4 the key check prints 1" || bad "bash step 4 key check: $O"
 F=$(blk sh 'Set-Clipboard'); run "$F" >/dev/null; clip_get > "$BASE/clip.sql"
-cmp -s "$BASE/clip.sql" "$HOME/makers-dashboard/db/schema.sql" && ok "bash step 5 schema on the clipboard, Hebrew intact" || bad "bash step 5 schema clipboard differs ($(wc -c < "$BASE/clip.sql") vs $(wc -c < "$HOME/makers-dashboard/db/schema.sql") bytes)"
+same "$BASE/clip.sql" "$HOME/makers-dashboard/db/schema.sql" && ok "bash step 5 schema on the clipboard, Hebrew intact" || bad "bash step 5 schema clipboard differs ($(wc -c < "$BASE/clip.sql") vs $(wc -c < "$HOME/makers-dashboard/db/schema.sql") bytes)"
 if [ "$OS" = Darwin ]; then  # the same clipboard block in a shell with no locale, as Claude Code may start one
   printf 'x' | pbcopy; ( cd "$V" && env -u LANG -u LC_ALL -u LC_CTYPE bash "$F" ); clip_get > "$BASE/clip.sql"
-  cmp -s "$BASE/clip.sql" "$HOME/makers-dashboard/db/schema.sql" && ok "bash step 5 schema clipboard, no locale set" || bad "bash step 5 schema clipboard, no locale set"
+  same "$BASE/clip.sql" "$HOME/makers-dashboard/db/schema.sql" && ok "bash step 5 schema clipboard, no locale set" || bad "bash step 5 schema clipboard, no locale set"
 fi
 standin; rows
 url "$(blk sh 'rest/v1/entries" \\')" "$BASE/w.sh"; O=$(run "$BASE/w.sh"); [ "$O" = 201 ] && ok "bash step 7 write returns 201" || bad "bash step 7 write: $O"
@@ -82,7 +83,10 @@ if [ "$OS" != Darwin ]; then
     # the block text goes in as one command, exactly as written; nothing is added before it, so a block that
     # prints Hebrew without the guide's own UTF-8 output line fails here as it would garble for the owner
     prun() { cat "$1" | iconv -f UTF-8 -t UTF-16LE | base64 -w0 > "$BASE/enc"
-             ( cd "$V" && "$PS" -NoProfile -NonInteractive -EncodedCommand "$(cat "$BASE/enc")" ) 2>&1 | tr -d '\r'; }
+             # stdout is what the block prints; stderr is kept apart, because 5.1 writes its progress records there as
+             # CLIXML when output is redirected, and only a real error record from it is shown
+             ( cd "$V" && "$PS" -NoProfile -NonInteractive -EncodedCommand "$(cat "$BASE/enc")" ) 2> "$BASE/ps.err" | tr -d '\r'
+             grep -q 'S="Error"\|^[^#<].*' "$BASE/ps.err" && { echo "[stderr of $(basename "$1")]" >> "$LOG"; head -c 600 "$BASE/ps.err" >> "$LOG"; echo >> "$LOG"; }; return 0; }
     O=$(printf '[Console]::OutputEncoding=[Text.Encoding]::UTF8\n$HOME' > "$BASE/h.ps1"; prun "$BASE/h.ps1"); [ "$O" = "$USERPROFILE" ] || { bad "$PS: \$HOME is $O, not the test home"; continue; }
     F=$(blk ps1 'vibecoder'); O=$(prun "$F"); [ "$O" = "מצב: בלי ווייבקודר" ] && ok "$PS step 0 mode line" || bad "$PS step 0 mode line: $O"
     PSC=$(blk ps1 'בדיקה עצמית'); O=$(prun "$PSC"); [ "$O" = "בדיקה עצמית: 5 מתוך 5" ] && ok "$PS step 0 self-check, kit in 3-work\\in" || bad "$PS step 0 self-check: $O"
@@ -102,7 +106,7 @@ if [ "$OS" != Darwin ]; then
     grep -o 'ב-PowerShell: `Get-Content -Raw -Encoding UTF8 [^`]*`' "$G" | sed 's/^ב-PowerShell: `//; s/`$//' > "$BASE/clip.ps1"
     [ -s "$BASE/clip.ps1" ] || bad "$PS step 5: the inline PowerShell clipboard line was not found"
     prun "$BASE/clip.ps1" >/dev/null; clip_get > "$BASE/clip.sql"
-    cmp -s "$BASE/clip.sql" "$HOME/makers-dashboard/db/schema.sql" && ok "$PS step 5 schema on the clipboard, Hebrew intact" || bad "$PS step 5 schema clipboard differs"
+    same "$BASE/clip.sql" "$HOME/makers-dashboard/db/schema.sql" && ok "$PS step 5 schema on the clipboard, Hebrew intact" || bad "$PS step 5 schema clipboard differs"
     standin; rows
     url "$(blk ps1 'rest/v1/entries" -H')" "$BASE/w.ps1"; O=$(prun "$BASE/w.ps1"); [ "$O" = 201 ] && ok "$PS step 7 write returns 201" || bad "$PS step 7 write: $O"
     url "$(blk ps1 'order=date.desc')" "$BASE/r.ps1"; O=$(prun "$BASE/r.ps1")

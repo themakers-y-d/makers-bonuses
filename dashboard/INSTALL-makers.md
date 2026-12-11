@@ -136,7 +136,7 @@ curl -s -o /dev/null --max-time 20 https://supabase.com && curl -s -o /dev/null 
 בווינדוס Claude Code מריץ את זה ב-Git Bash כמו שהוא. אם אין לך bash בכלל, אתה ב-PowerShell, ושם:
 
 ```powershell
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+[Console]::OutputEncoding = [Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'
 $ok=0; $bad=""; if ($IsWindows -or $env:OS -eq 'Windows_NT') { $ok++ } else { $bad+=" מערכת" }
 $f=Get-ChildItem 3-work\in,"$HOME\makers-dashboard" -Recurse -Depth 2 -Filter INSTALL-makers.md -ErrorAction SilentlyContinue | Select-Object -First 1
 $need='START-HERE.md','SECURITY.md','EXTEND.md','db\schema.sql','db\verify.sql','app\index.html','app\config.js','app\app.js','app\assets\dash.js','app\assets\style.css'
@@ -345,9 +345,9 @@ select id from auth.users where email = 'המייל-שלו@דוגמה.com';
 
 ```bash
 set -a; . ~/.config/makers-dashboard/supabase.env; set +a
-curl -sS -o /dev/null -w "%{http_code}\n" -X POST "<כתובת הפרויקט>/rest/v1/entries" \
+cd ~/makers-dashboard && curl -sS -o /dev/null -w "%{http_code}\n" -X POST "<כתובת הפרויקט>/rest/v1/entries" \
   -H "apikey: $SUPABASE_SECRET_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" \
-  --data-binary @"$HOME/makers-dashboard/import.json"
+  --data-binary @import.json
 ```
 
 חייב לחזור `201`. המפתח נשלח בכותרת `apikey` בלבד, ולא כ-`Authorization: Bearer`, כי המפתחות החדשים אינם JWT.
@@ -356,8 +356,10 @@ curl -sS -o /dev/null -w "%{http_code}\n" -X POST "<כתובת הפרויקט>/r
 
 ```powershell
 Get-Content "$HOME\.config\makers-dashboard\supabase.env" | ForEach-Object { $k,$v = $_ -split '=',2; if ($k) { Set-Item "env:$k" $v } }
-curl.exe -sS -o NUL -w "%{http_code}`n" -X POST "<כתובת הפרויקט>/rest/v1/entries" -H "apikey: $env:SUPABASE_SECRET_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" --data-binary "@$HOME\makers-dashboard\import.json"
+Set-Location "$HOME\makers-dashboard"; curl.exe -sS -o NUL -w "%{http_code}`n" -X POST "<כתובת הפרויקט>/rest/v1/entries" -H "apikey: $env:SUPABASE_SECRET_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" --data-binary "@import.json"
 ```
+
+בשתי המעטפות הפקודה נכנסת קודם לתיקייה ושולחת את הקובץ בשמו הקצר, כי curl בווינדוס לא מצליח לפתוח קובץ כשבנתיב שלו יש אותיות בעברית, למשל שם משתמש בעברית.
 
 קיבלת קוד אחר? אל תנסה שוב בלולאה. קודם הקריאה חזרה שלמטה, שטוענת את המפתח בעצמה. חזרו השורות: הכתיבה עברה ורק התשובה אבדה בדרך, וממשיכים כאילו חזר `201`. לא חזרו: הדרך השנייה תמיד פתוחה: אותה הכנסה כשאילתה שהוא מדביק בעורך, עם המזהה בשליפה לפי המייל. שים אותה בהעתקה, ומילה במילה: "הכתיבה מהמחשב שלך לסופאבייס לא עברה. לא ניסיתי שוב, כדי לא לכתוב פעמיים. יש דרך שנייה שתמיד עובדת: שמתי לך בהעתקה את השורות. SQL Editor, New query, תדביק ותלחץ Run. איך תדע: למטה יופיע Success. תכתוב לי 'הצליח'."
 
