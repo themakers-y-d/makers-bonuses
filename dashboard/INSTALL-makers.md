@@ -137,7 +137,7 @@ curl -s -o /dev/null --max-time 20 https://supabase.com && curl -s -o /dev/null 
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'
-$ok=0; $bad=""; if ($IsWindows -or $env:OS -eq 'Windows_NT') { $ok++ } else { $bad+=" מערכת" }
+$ok=0; $bad=""; if ([Environment]::OSVersion.Platform -eq 'Win32NT') { $ok++ } else { $bad+=" מערכת" }
 $f=Get-ChildItem 3-work\in,"$HOME\makers-dashboard" -Recurse -Depth 2 -Filter INSTALL-makers.md -ErrorAction SilentlyContinue | Select-Object -First 1
 $need='START-HERE.md','SECURITY.md','EXTEND.md','db\schema.sql','db\verify.sql','app\index.html','app\config.js','app\app.js','app\assets\dash.js','app\assets\style.css'
 if ($f -and @($need | Where-Object { Test-Path (Join-Path $f.DirectoryName $_) }).Count -eq 10) { $ok++ } else { $bad+=" ערכה" }
