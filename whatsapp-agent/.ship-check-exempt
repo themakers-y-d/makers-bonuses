@@ -1,0 +1,24 @@
+# הצהרות פטור למדריך הזה. פטור בלי סיבה כתובה הוא פטור שאף אחד לא יבדוק שוב.
+
+[stale]
+Vercel  # השרת של הסוכן, בשדרוג של 100,000 התווים. כאן זה הסטאק האמיתי: השרת נפרס לחשבון Vercel של הבעלים.
+launchd  # הדרך שבה הגשר של הקבוצה נשאר דלוק במק. לכל שורה שלו יש מקבילה בווינדוס, קובץ vbs בתיקיית ההפעלה.
+חצי שעה  # לא הבטחת זמן התקנה. זה הזמן שבו הבוט של Flow שותק בשיחה אחרי שהבעלים ענה בעצמו (Pause when I reply myself).
+
+[external]
+# נתיבים שחיים במערכת MAKERS של הקורא, ונוצרים או נקראים בזמן ההתקנה.
+3-work/now/whatsapp-agent/_process/install-in-progress.md
+_process/install-in-progress.md
+YYYY-MM-DD-what-is-live.md
+4-learned/log.md
+# קבצי הזהות של הבעלים במערכת שלו, שמהם מורטי כותב את המוח.
+1-me/me.md
+1-me/summary.md
+1-me/offers.md
+1-me/audience.md
+1-me/voice.md
+# קבצים בתיקיית השרת ובתיקיית הקבוצה של הבעלים, שמועתקות מ-server/ ומ-group/ בערכה.
+brain/rules.md
+brain/knowledge.md
+knowledge.md
+wa-group.mjs
