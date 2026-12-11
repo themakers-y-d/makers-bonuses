@@ -1,6 +1,8 @@
 # The expenses gift, steps 0-4 of expenses/INSTALL-makers.md, every bash block verbatim, on Windows (Git Bash,
 # the way Claude Code runs commands there) and on Mac, under a home folder with Hebrew letters and a space.
 # Everything happens in .github/expenses/ci.sh. Steps 5 on need the owner's live Supabase and Vercel accounts.
+# The e2e-linux job runs steps 5-8 of expenses/INSTALL.md (the open edition) against a real Supabase stack started
+# inside the runner, with the app built and served locally: no owner account, nothing kept. In .github/expenses/e2e.sh.
 name: expenses
 
 on:
@@ -40,3 +42,30 @@ jobs:
           fetch-depth: 0
       - name: Steps 0-4 from INSTALL-makers.md and step 0 of INSTALL.md, verbatim
         run: bash .github/expenses/ci.sh . "$RUNNER_TEMP/ci run"
+
+  e2e-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      - name: Steps 5-8 of INSTALL.md against a local Supabase stack, the owner's dashboard steps stood in
+        run: bash .github/expenses/e2e.sh . "$RUNNER_TEMP/e2e run"
+      - name: Logs and the failure screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-linux-logs
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/e2e run/*.log
+            ${{ runner.temp }}/e2e run/*.txt
+            ${{ runner.temp }}/e2e run/*.out
+            ${{ runner.temp }}/e2e run/*.png
