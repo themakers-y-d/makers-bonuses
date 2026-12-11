@@ -23,17 +23,25 @@ REF=e2elocalhotzaotstack; SB_HOST="$REF.supabase.co"          # a made-up projec
 OWNER_EMAIL=owner@example.com; OWNER_PW="e2e-$(openssl rand -hex 12)"
 INTRUDER_EMAIL=intruder@example.com; INTRUDER_PW="e2e-$(openssl rand -hex 12)"
 APP_URL=http://localhost:3000
-LOG="$BASE/log.txt"; : > "$LOG"
-TOTAL=21; PASSED=0; SERVER=""; PROXY=""; SBDIR=""
+LOG="$BASE/log.txt"; : > "$LOG"; RESULT="$BASE/e2e-result.txt"; : > "$RESULT"
+# What this job does not prove; printed at the end, pass or fail, so the output never reads as the whole install.
+UNCOVERED="לא נבדק כאן: 5.1-5.3 (מסכי Supabase, אזור, Data API, Max rows), 5.5 בדשבורד עצמו (כאן רק ההגדרה המקבילה), 6.8-6.9 ו-6.11 (חשבון Vercel, התחברות, כתובות חזרה), אזור fra1, ההעתקה ללוח בפועל וענף הווינדוס של ההדבקות, 8.1 ו-8.3 (מסך הבית באייפון ותשלום Apple Pay אמיתי), פורמט הסכום שהאייפון שולח, אנדרואיד"
+# Links with their key, and keys of any kind, never reach the printed output or the uploaded files.
+redact() { sed -E 's#/api/capture/[A-Za-z0-9_-]{20,}#/api/capture/<key>#g; s#sb_(publishable|secret)_[A-Za-z0-9_-]+#sb_\1_<key>#g; s#eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+#<jwt>#g'; }
+TOTAL=22; PASSED=0; SERVER=""; PROXY=""; SBDIR=""
 
 cleanup() {
+  for f in "$LOG" "$RESULT"; do redact < "$f" > "$f.r" && mv "$f.r" "$f"; done
   [ -n "$SERVER" ] && kill "$SERVER" 2>/dev/null; [ -n "$PROXY" ] && kill "$PROXY" 2>/dev/null
   [ -n "$SBDIR" ] && HOME="$REAL_HOME" supabase stop --no-backup --workdir "$SBDIR" >/dev/null 2>&1
 }
 trap cleanup EXIT
-fail() { echo "e2e FAIL: $*"; echo "--- last log lines"; tail -40 "$LOG"; echo "e2e: $PASSED מתוך $TOTAL"; exit 1; }
-ok() { PASSED=$((PASSED+1)); echo "ok $PASSED/$TOTAL: $*" | tee -a "$LOG"; }
-info() { echo "info: $*" | tee -a "$LOG"; }
+fail() {
+  echo "e2e FAIL: $*" | redact | tee -a "$RESULT"; echo "--- last log lines"; tail -40 "$LOG" | redact
+  echo "$UNCOVERED" | tee -a "$RESULT"; echo "e2e: $PASSED מתוך $TOTAL" | tee -a "$RESULT"; exit 1
+}
+ok() { PASSED=$((PASSED+1)); echo "ok $PASSED/$TOTAL: $*" | redact | tee -a "$LOG" "$RESULT"; }
+info() { echo "info: $*" | redact | tee -a "$LOG" "$RESULT"; }
 
 # ── in the background while steps 0-3 run: the local Supabase stack, and Chromium for the owner's hands ─────────────
 # A new, empty project, like the one the owner opens in step 5.1. Only the services the app uses run (Postgres, Auth,
@@ -79,7 +87,7 @@ fill() {
 }
 run() { # run <block file> [stand-in dir]: a fresh shell in the owner's home, as Claude Code runs each block
   echo "=== $(basename "$1")" | tee -a "$LOG"
-  ( cd "$HOME" && PATH="${2:+$2:}$PATH" bash "$1" ) 2>&1 | tee "$1.out" | tee -a "$LOG"
+  ( cd "$HOME" && PATH="${2:+$2:}$PATH" bash "$1" ) 2>&1 | tee "$1.out" | redact | tee -a "$LOG"
 }
 
 # ── steps 0, 2, 3: the code folder, the kit, the owner's copy of the code, the tests ───────────────────────────────
@@ -97,10 +105,15 @@ grep -q "^התקנה חדשה" "$LOG" && grep -q "הועתק אל: $APP" "$LOG" 
 ok "steps 0, 2, 3 verbatim: the owner's copy is at $APP, 8 PASS, types ok"
 
 # ── the local stack is up: its URL, the demo keys, the database ────────────────────────────────────────────────────
-wait "$SBJOB" || { tail -40 "$BASE/supabase.log"; fail "supabase start"; }
+wait "$SBJOB" || { tail -40 "$BASE/supabase.log" | redact; fail "supabase start"; }
 eval "$(HOME="$REAL_HOME" supabase status -o env --workdir "$SBDIR" 2>/dev/null | grep -E '^[A-Z_]+=')"
 SERVICE="${SERVICE_ROLE_KEY:-${SECRET_KEY:-}}"
-[ -n "${API_URL:-}" ] && [ -n "${ANON_KEY:-}" ] && [ -n "$SERVICE" ] && [ -n "${DB_URL:-}" ] || fail "supabase status did not print API_URL, ANON_KEY, SERVICE_ROLE_KEY and DB_URL"
+# The key the owner copies in step 6.10 is the Publishable key (sb_publishable_...); this stack has one too, and the
+# app and every Data API call below use it, never the legacy anon JWT.
+PK="${PUBLISHABLE_KEY:-}"
+[ -n "${API_URL:-}" ] && [ -n "$SERVICE" ] && [ -n "${DB_URL:-}" ] || fail "supabase status did not print API_URL, SERVICE_ROLE_KEY and DB_URL"
+[[ "$PK" == sb_publishable_* ]] || fail "this local stack offers no sb_publishable_ key (supabase status printed: $(HOME="$REAL_HOME" supabase status -o env --workdir "$SBDIR" 2>/dev/null | cut -d= -f1 | tr '\n' ' '))"
+info "NEXT_PUBLIC_SUPABASE_ANON_KEY = the stack's Publishable key (sb_publishable_...), as the owner pastes it in step 6.10"
 command -v psql >/dev/null && command -v jq >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client jq; } >/dev/null
 sql() { psql "$DB_URL" -X -v ON_ERROR_STOP=1 "$@"; }
 val() { psql "$DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "$1"; }
@@ -118,7 +131,7 @@ require("https").createServer({ cert: fs.readFileSync(cert), key: fs.readFileSyn
     headers: { ...req.headers, host: u.host, "x-forwarded-proto": "https" } }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
   p.on("error", (e) => { res.writeHead(502); res.end(String(e)); }); req.pipe(p);
 }).listen(443, "127.0.0.1");' "$BASE/tls.crt" "$BASE/tls.key" "$API_URL" > "$BASE/proxy.log" 2>&1 & PROXY=$!
-[ "$(curl -s --retry 10 --retry-delay 1 --retry-connrefused --cacert "$BASE/tls.crt" -o /dev/null -w '%{http_code}' "https://$SB_HOST/auth/v1/health" -H "apikey: $ANON_KEY")" = 200 ] \
+[ "$(curl -s --retry 10 --retry-delay 1 --retry-connrefused --cacert "$BASE/tls.crt" -o /dev/null -w '%{http_code}' "https://$SB_HOST/auth/v1/health" -H "apikey: $PK")" = 200 ] \
   || fail "https://$SB_HOST does not reach the local stack"
 
 # ── step 5.4, the first paste ──────────────────────────────────────────────────────────────────────────────────────
@@ -133,17 +146,16 @@ cp "$CLIP" "$BASE/paste-1.sql"
 sql -c "$(cat "$CLIP")" > "$BASE/paste-1.out" 2>&1; cat "$BASE/paste-1.out" | tee -a "$LOG"
 grep -Eq '^ *20 *\| *אוכל בחוץ / קפה *$' "$BASE/paste-1.out" || fail "step 5.4: the result is not 20 and אוכל בחוץ / קפה"
 ok "step 5.4: the first paste ran as one query: 20 categories, sample אוכל בחוץ / קפה"
-# Not counted: what a second Run of the same paste does (the guide's text on the "destructive" warning talks about it).
-R2="$(sql -c "$(cat "$BASE/paste-1.sql")" 2>&1 | grep -m1 -E 'ERROR|^ *[0-9]+ *\|')"
-info "the same first paste, Run a second time: ${R2:-no output}; categories now $(val 'select count(*) from public.categories')"
 
-# ── step 5.5: sign-up is off (set in the stack's config above); a sign-up through the Auth API is refused ──────────
-CODE="$(curl -s -o "$BASE/signup.json" -w '%{http_code}' -X POST "$API_URL/auth/v1/signup" -H "apikey: $ANON_KEY" \
+# ── step 5.5, STAND-IN: the dashboard switch is the owner's; here only its config equivalent, set by this script ────
+# This shows the stack honors enable_signup=false (a sign-up through the Auth API is refused). It cannot fail on the
+# owner's side and is not proof that the owner turned the switch off in his dashboard.
+CODE="$(curl -s -o "$BASE/signup.json" -w '%{http_code}' -X POST "$API_URL/auth/v1/signup" -H "apikey: $PK" \
   -H 'content-type: application/json' -d '{"email":"stranger@example.com","password":"stranger-e2e-123456"}')"
 cat "$BASE/signup.json" >> "$LOG"; echo >> "$LOG"
 [ "${CODE:0:1}" = 4 ] && grep -qi 'signup' "$BASE/signup.json" && [ "$(val "select count(*) from auth.users where email = 'stranger@example.com'")" = 0 ] \
   || fail "step 5.5: a sign-up was not refused (HTTP $CODE: $(head -c 200 "$BASE/signup.json"))"
-ok "step 5.5: sign-up is off: HTTP $CODE, $(jq -r '.msg // .error_description // .message // empty' "$BASE/signup.json")"
+ok "step 5.5 STAND-IN (config honored, not the dashboard step): with enable_signup=false a sign-up is refused, HTTP $CODE, $(jq -r '.msg // .error_description // .message // empty' "$BASE/signup.json")"
 
 # ── step 5.6: Add user, Create new user, email + password, Auto Confirm User on; copy the UID ───────────────────────
 # The dashboard does this through the Auth admin API with the project's service key; so does this stand-in (local key).
@@ -183,21 +195,21 @@ EOF
 chmod +x "$SH6/npx"
 F="$(block 6 'env add')"; fill "$F" '<מזהה הפרויקט>' "$REF" '<ה-UID>' "$OWNER_UID" '<המייל מהשאלה השלישית>' "$OWNER_EMAIL"; run "$F" "$SH6"
 # Step 6.10: the owner types the fifth variable into Vercel's Environment Variables screen himself. Its value is the
-# project's public key from Supabase's API keys screen; here, the local stack's anon key.
-printf '%s=%q\n' NEXT_PUBLIC_SUPABASE_ANON_KEY "$ANON_KEY" >> "$VENV"
+# project's Publishable key from Supabase's API keys screen; here, the local stack's Publishable key.
+printf '%s=%q\n' NEXT_PUBLIC_SUPABASE_ANON_KEY "$PK" >> "$VENV"
 F="$(block 6 'env ls')"; run "$F" "$SH6"
 WANT="$(grep -rhoE 'process\.env\.[A-Z_]+' "$APP/src" | sed 's/process\.env\.//' | grep -vx NODE_ENV | sort -u)"
 GOT="$(sort -u "$F.out")"
 [ "$(printf '%s\n' "$GOT" | grep -c .)" = 5 ] && [ "$GOT" = "$WANT" ] \
   || fail "step 6: the guide's check prints [$(echo $GOT)], the app reads [$(echo $WANT)]"
 [ "$(cut -d= -f1 "$VENV" | sort)" = "$WANT" ] || fail "step 6: the project holds other variables than the five: $(cut -d= -f1 "$VENV" | tr '\n' ' ')"
-grep -qx "NEXT_PUBLIC_BOOKS_START=$(date +%Y-%m-01)" "$VENV" && grep -qx "NEXT_PUBLIC_SUPABASE_URL=https://$SB_HOST" "$VENV" || fail "step 6: a variable's value is not what the guide sets"
+grep -qx "NEXT_PUBLIC_BOOKS_START=$(date +%Y-%m-01)" "$VENV" && grep -qx "NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_[A-Za-z0-9_-]*" "$VENV" && grep -qx "NEXT_PUBLIC_SUPABASE_URL=https://$SB_HOST" "$VENV" || fail "step 6: a variable's value is not what the guide sets"
 ok "step 6: exactly the five variables the app reads: $(echo $GOT)"
 F="$(block 6 'deploy --prod')"; run "$F" "$SH6"
 [ -f "$APP/.next/BUILD_ID" ] && grep -q "^Aliased: $APP_URL" "$F.out" || fail "step 6: next build failed"
 # The served app: Vercel runs it with the same variables. NODE_EXTRA_CA_CERTS = the throwaway certificate above.
 ( cd "$APP" && set -a && . "$VENV" && set +a && NODE_EXTRA_CA_CERTS="$BASE/tls.crt" exec ./node_modules/.bin/next start -p 3000 ) > "$BASE/server.log" 2>&1 & SERVER=$!
-[ "$(curl -s --retry 30 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' "$APP_URL/login")" = 200 ] || { tail -30 "$BASE/server.log"; fail "step 6: next start"; }
+[ "$(curl -s --retry 30 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' "$APP_URL/login")" = 200 ] || { tail -30 "$BASE/server.log" | redact; fail "step 6: next start"; }
 ok "step 6: next build with those variables, next start answers on $APP_URL"
 
 # ── step 7: the guide's checks of the live address, on the local server ────────────────────────────────────────────
@@ -210,9 +222,9 @@ ok "step 7: the built chunks carry the project address (project: מחובר ל-$
 info "step 7 region line: '$(grep '^region:' "$F.out")' (x-vercel-id exists on Vercel only; not checked here)"
 
 # ── step 7 (the owner's test) and step 8.2 (the Apple Pay screen), in Chromium ─────────────────────────────────────
-wait "$PWJOB" || { tail -30 "$BASE/playwright.log"; fail "playwright $PW_VERSION install"; }
+wait "$PWJOB" || { tail -30 "$BASE/playwright.log" | redact; fail "playwright $PW_VERSION install"; }
 PW_DIR="$PW" APP_URL="$APP_URL" SB_HOST="$SB_HOST" OWNER_EMAIL="$OWNER_EMAIL" OWNER_PW="$OWNER_PW" LINK_FILE="$BASE/link.txt" \
-  FAIL_SHOT="$BASE/fail.png" node "$HERE/e2e-browser.mjs" 2>&1 | tee "$BASE/browser.out" | tee -a "$LOG"
+  FAIL_SHOT="$BASE/fail.png" node "$HERE/e2e-browser.mjs" 2>&1 | redact | tee "$BASE/browser.out" | tee -a "$LOG"
 while read -r line; do ok "${line#E2E-PASS }"; done < <(grep '^E2E-PASS ' "$BASE/browser.out")
 grep -q '^E2E-FAIL ' "$BASE/browser.out" && fail "$(grep -m1 '^E2E-FAIL ' "$BASE/browser.out" | cut -c10-)"
 [ "$PASSED" = 17 ] || fail "the browser part did not finish (passed so far: $PASSED)"
@@ -231,13 +243,20 @@ FIELDS="$(printf '%s\n' "$CODES" | grep -E '^[a-z_]+$' | tr '\n' ' ')"
 printf '%s\n' "$CODES" | grep -qx POST && printf '%s\n' "$CODES" | grep -qx JSON && [ "$FIELDS" = "amount merchant " ] \
   || fail "step 8.2: the Shortcuts steps on the Apple Pay screen changed (codes: $(echo $CODES))"
 inbox_n() { val "select count(*) from public.expense_inbox"; }
-N0="$(inbox_n)"
-CODE="$(curl -s -o "$BASE/capture.txt" -w '%{http_code}' -X POST "$LINK" -H 'content-type: application/json' \
-  --data-raw '{"amount":"₪7.30","merchant":"קפה מהאייפון"}')"
-[ "$CODE" = 200 ] && grep -q '^נרשם\.' "$BASE/capture.txt" \
-  && [ "$(val "select status || ':' || amount_gross from public.expense_inbox where merchant = 'קפה מהאייפון'")" = "pending:730" ] \
-  && [ "$(inbox_n)" = $((N0+1)) ] || fail "step 8.2: the Shortcuts payload did not arrive as a pending row (HTTP $CODE: $(cat "$BASE/capture.txt"))"
-ok "step 8.2: POST {amount, merchant} as JSON to the personal link: HTTP 200, \"$(cat "$BASE/capture.txt")\", a pending ₪7.30 row"
+# The amount's text is ASSUMED: what iOS puts in the Wallet transaction's Amount cannot be seen from CI. Two shapes the
+# app's parser (src/lib/capture.ts, anyAmountToAgorot) is written to take: with the shekel sign, and a bare number.
+# Different merchants, so the app's "same tap twice within a minute" filter does not merge them.
+capture() { # capture <amount text> <merchant>: the Shortcuts POST, then the row it must leave
+  local n0 code; n0="$(inbox_n)"
+  code="$(curl -s -o "$BASE/capture.txt" -w '%{http_code}' -X POST "$LINK" -H 'content-type: application/json' \
+    --data-raw "$(jq -cn --arg a "$1" --arg m "$2" '{amount: $a, merchant: $m}')")"
+  [ "$code" = 200 ] && grep -q '^נרשם\.' "$BASE/capture.txt" \
+    && [ "$(val "select status || ':' || amount_gross from public.expense_inbox where merchant = '$2'")" = "pending:730" ] \
+    && [ "$(inbox_n)" = $((n0+1)) ] || fail "step 8.2: amount \"$1\" did not arrive as a pending ₪7.30 row (HTTP $code: $(cat "$BASE/capture.txt"))"
+  ok "step 8.2: POST {amount: \"$1\", merchant} as JSON to the personal link: HTTP 200, \"$(cat "$BASE/capture.txt")\", a pending ₪7.30 row"
+}
+capture "₪7.30" "קפה מהאייפון"
+capture "7.30" "מכולת מהאייפון"
 N1="$(inbox_n)"; U1="$(val "select coalesce(max(last_used_at)::text, '-') from public.expense_capture_keys")"
 RK="$(openssl rand -base64 64 | tr -dc 'A-Za-z0-9' | cut -c1-43)"
 CODE="$(curl -s -o "$BASE/capture-bad.txt" -w '%{http_code}' -X POST "$APP_URL/api/capture/$RK" -H 'content-type: application/json' \
@@ -249,10 +268,10 @@ ok "step 8.2: a random key gets 401 (\"$(cat "$BASE/capture-bad.txt")\") and not
 # ── RLS: "every other account that tries to read a row gets zero rows" (step 5.7) ──────────────────────────────────
 admin_user "$INTRUDER_EMAIL" "$INTRUDER_PW" > "$BASE/intruder.json"; [ -n "$(jq -r '.id // empty' "$BASE/intruder.json")" ] || fail "RLS: second user"
 token() {
-  curl -s -X POST "$API_URL/auth/v1/token?grant_type=password" -H "apikey: $ANON_KEY" -H 'content-type: application/json' \
+  curl -s -X POST "$API_URL/auth/v1/token?grant_type=password" -H "apikey: $PK" -H 'content-type: application/json' \
     -d "$(jq -n --arg e "$1" --arg p "$2" '{email: $e, password: $p}')" | jq -r '.access_token // empty'
 }
-rest() { curl -s -o "$BASE/rest.json" -w '%{http_code}' "$API_URL/rest/v1/$1?select=*" -H "apikey: $ANON_KEY" ${2:+-H "Authorization: Bearer $2"}; }
+rest() { curl -s -o "$BASE/rest.json" -w '%{http_code}' "$API_URL/rest/v1/$1?select=*" -H "apikey: $PK" ${2:+-H "Authorization: Bearer $2"}; }
 IT="$(token "$INTRUDER_EMAIL" "$INTRUDER_PW")"; OT="$(token "$OWNER_EMAIL" "$OWNER_PW")"
 [ -n "$IT" ] && [ -n "$OT" ] || fail "RLS: could not sign in the two users"
 # The control first: the same query with the owner's session does see rows, so zero below means the rules.
@@ -266,4 +285,10 @@ C="$(rest app_config "$IT")"; { [ "$C" != 200 ] || [ "$(jq length "$BASE/rest.js
 ok "RLS: a second user's session reads 0 rows from all 8 tables (the owner's reads 20 categories), and app_config is closed"
 
 [ "$PASSED" = "$TOTAL" ] || fail "only $PASSED checks ran"
-echo "e2e: $PASSED מתוך $TOTAL"
+
+# Not counted, and only after every check above, which all ran on the state one successful Run leaves: what a second
+# Run of the same first paste does (the guide's step 5.4 tells the owner a failed paste can simply be run again).
+R2="$(sql -c "$(cat "$BASE/paste-1.sql")" 2>&1 | grep -m1 -E 'ERROR|^ *[0-9]+ *\|')"
+info "after all checks: the first paste Run a second time: ${R2:-no output}; categories now $(val 'select count(*) from public.categories')"
+echo "$UNCOVERED" | tee -a "$RESULT"
+echo "e2e: $PASSED מתוך $TOTAL" | tee -a "$RESULT"

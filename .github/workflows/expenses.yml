@@ -58,14 +58,14 @@ jobs:
           version: 2.122.1
       - name: Steps 5-8 of INSTALL.md against a local Supabase stack, the owner's dashboard steps stood in
         run: bash .github/expenses/e2e.sh . "$RUNNER_TEMP/e2e run"
-      - name: Logs and the failure screenshot
+      # Only the step log and the result, both with links and keys removed (redact in e2e.sh). Never the capture
+      # link, the local stack's logs, the clipboard or the screenshot: this repository is public.
+      - name: The step log and the e2e result
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-linux-logs
+          name: e2e-linux-result
           retention-days: 3
           path: |
-            ${{ runner.temp }}/e2e run/*.log
-            ${{ runner.temp }}/e2e run/*.txt
-            ${{ runner.temp }}/e2e run/*.out
-            ${{ runner.temp }}/e2e run/*.png
+            ${{ runner.temp }}/e2e run/log.txt
+            ${{ runner.temp }}/e2e run/e2e-result.txt

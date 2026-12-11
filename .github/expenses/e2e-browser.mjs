@@ -110,11 +110,11 @@ try {
   await box.waitFor({ timeout: 20000 });
   const link = clean(await box.innerText());
   if (!new RegExp(`^${APP.replace(/[.]/g, "\\.")}/api/capture/[A-Za-z0-9_-]{32,64}$`).test(link)) {
-    throw new Error(`the link on the screen is "${link}"`);
+    throw new Error(`the link on the screen is not ${APP}/api/capture/<a 32-64 character key>`);
   }
   await page.getByRole("button", { name: "העתק קישור", exact: true }).click();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  if (clip !== link) throw new Error(`the clipboard holds "${clip}", the screen shows "${link}"`);
+  if (clip !== link) throw new Error("the clipboard does not hold the link the screen shows");
   writeFileSync(LINK_FILE, link);
   pass(step);
 
