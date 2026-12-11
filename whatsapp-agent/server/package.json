@@ -1,0 +1,14 @@
+{
+  "name": "whatsapp-agent-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/functions": "3.11.3"
+  }
+}

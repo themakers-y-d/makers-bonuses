@@ -1,0 +1,13 @@
+{
+  "outputDirectory": "public",
+  "functions": {
+    "api/flow-webhook.js": {
+      "maxDuration": 120,
+      "includeFiles": "brain/**"
+    },
+    "api/health.js": {
+      "maxDuration": 10,
+      "includeFiles": "brain/**"
+    }
+  }
+}

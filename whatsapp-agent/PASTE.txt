@@ -1,0 +1,2 @@
+מורטי, תקים לי את המתנה של MAKERS, סוכן וואטסאפ לעסק כמו אלפרד. הורד עם curl (בווינדוס curl.exe) את הקובץ שבקישור בשורה הבאה, ושמור אותו בתיקיית הבית שלי בשם makers-whatsapp-INSTALL.md, לא בתוך תיקיית המערכת. קרא אותו עד הסוף ועבוד לפיו. אם ההורדה נכשלת, תגיד לי.
+https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/main/whatsapp-agent/INSTALL-makers.md
