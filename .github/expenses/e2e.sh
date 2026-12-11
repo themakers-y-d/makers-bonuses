@@ -25,7 +25,7 @@ INTRUDER_EMAIL=intruder@example.com; INTRUDER_PW="e2e-$(openssl rand -hex 12)"
 APP_URL=http://localhost:3000
 LOG="$BASE/log.txt"; : > "$LOG"; RESULT="$BASE/e2e-result.txt"; : > "$RESULT"
 # What this job does not prove; printed at the end, pass or fail, so the output never reads as the whole install.
-UNCOVERED="לא נבדק כאן: 5.1-5.3 (מסכי Supabase, אזור, Data API, Max rows), 5.5 בדשבורד עצמו (כאן רק ההגדרה המקבילה), 6.8-6.9 ו-6.11 (חשבון Vercel, התחברות, כתובות חזרה), אזור fra1, ההעתקה ללוח בפועל וענף הווינדוס של ההדבקות, 8.1 ו-8.3 (מסך הבית באייפון ותשלום Apple Pay אמיתי), פורמט הסכום שהאייפון שולח, אנדרואיד"
+UNCOVERED="לא נבדק כאן: 5.1-5.3 (מסכי Supabase, אזור, Data API, Max rows), 5.5 בדשבורד עצמו (כאן רק ההגדרה המקבילה), 6.8-6.9 ו-6.11 (חשבון Vercel, התחברות, כתובות חזרה), אזור fra1, ההעתקה ללוח בפועל וענף הווינדוס של ההדבקות, 8.1 ו-8.3 (מסך הבית באייפון ותשלום Apple Pay אמיתי), פורמט הסכום שהאייפון שולח, אנדרואיד, אימות getClaims מול מפתחות חתימה אסימטריים של פרויקט חדש (הסטאק המקומי חותם אחרת)"
 # Links with their key, and keys of any kind, never reach the printed output or the uploaded files.
 redact() { sed -E 's#/api/capture/[A-Za-z0-9_-]{20,}#/api/capture/<key>#g; s#sb_(publishable|secret)_[A-Za-z0-9_-]+#sb_\1_<key>#g; s#eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+#<jwt>#g'; }
 TOTAL=22; PASSED=0; SERVER=""; PROXY=""; SBDIR=""
