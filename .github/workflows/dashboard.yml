@@ -1,0 +1,37 @@
+# The dashboard gift: the blocks of dashboard/INSTALL-makers.md that run on the owner's own computer, verbatim,
+# on Windows (Git Bash, Windows PowerShell 5.1, PowerShell 7) and on Mac, under a home folder with Hebrew letters
+# and a space. Everything happens in .github/dashboard/ci.sh. The steps on live Supabase and Vercel are not here.
+name: dashboard
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'dashboard/**'
+      - '.github/dashboard/**'
+      - '.github/workflows/dashboard.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout without CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: The owner-computer blocks of INSTALL-makers.md, verbatim
+        run: bash .github/dashboard/ci.sh . "$(cygpath -u "$RUNNER_TEMP")/ci run"
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: The owner-computer blocks of INSTALL-makers.md, verbatim
+        run: bash .github/dashboard/ci.sh . "$RUNNER_TEMP/ci run"

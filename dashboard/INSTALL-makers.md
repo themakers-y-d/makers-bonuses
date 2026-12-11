@@ -112,6 +112,11 @@
 [ -d 2-makers/vibecoder ] && echo "מצב: עם ווייבקודר" || echo "מצב: בלי ווייבקודר"
 ```
 
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+if (Test-Path 2-makers\vibecoder) { "מצב: עם ווייבקודר" } else { "מצב: בלי ווייבקודר" }
+```
+
 השורה הזו קובעת מי מבצע מה. אל תשאל אותו על זה ואל תעצור על זה.
 
 ואז הבדיקה העצמית, לפני שאתה מבקש ממנו משהו. גם היא מתוך שורש המערכת:
@@ -131,6 +136,7 @@ curl -s -o /dev/null --max-time 20 https://supabase.com && curl -s -o /dev/null 
 בווינדוס Claude Code מריץ את זה ב-Git Bash כמו שהוא. אם אין לך bash בכלל, אתה ב-PowerShell, ושם:
 
 ```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 $ok=0; $bad=""; if ($IsWindows -or $env:OS -eq 'Windows_NT') { $ok++ } else { $bad+=" מערכת" }
 $f=Get-ChildItem 3-work\in,"$HOME\makers-dashboard" -Recurse -Depth 2 -Filter INSTALL-makers.md -ErrorAction SilentlyContinue | Select-Object -First 1
 $need='START-HERE.md','SECURITY.md','EXTEND.md','db\schema.sql','db\verify.sql','app\index.html','app\config.js','app\app.js','app\assets\dash.js','app\assets\style.css'
@@ -174,6 +180,7 @@ find 3-work/in -maxdepth 3 -name INSTALL-makers.md
 ב-PowerShell:
 
 ```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 Get-ChildItem 3-work\in -Recurse -Depth 2 -Filter INSTALL-makers.md | Select-Object -ExpandProperty DirectoryName
 ```
 
@@ -264,7 +271,7 @@ $d="$HOME\.config\makers-dashboard"; New-Item -ItemType Directory -Force $d | Ou
 אם החלון לא נפתח בשלב 3, הדרך השנייה: הוא מעתיק בכפתור וכותב "העתקתי", ואתה כותב מההעתקה לקובץ בלי להדפיס כלום:
 
 ```bash
-f=~/.config/makers-dashboard/supabase.env; { printf 'SUPABASE_SECRET_KEY='; pbpaste | tr -d '\r\n '; } > "$f"; chmod 600 "$f"
+f=~/.config/makers-dashboard/supabase.env; case "$(uname -s)" in Darwin) p=pbpaste ;; *) p='powershell.exe -NoProfile -Command Get-Clipboard' ;; esac; { printf 'SUPABASE_SECRET_KEY='; $p | tr -d '\r\n '; } > "$f"; chmod 600 "$f"
 ```
 
 ```powershell
@@ -277,7 +284,11 @@ Set-Content -NoNewline -Encoding ascii "$HOME\.config\makers-dashboard\supabase.
 grep -c '^SUPABASE_SECRET_KEY=.\{20,\}' ~/.config/makers-dashboard/supabase.env
 ```
 
-יצא `1`: אומרים לו "הקוד הסודי נשמר במקום, ולא ראיתי אותו." יצא `0`: מילה במילה: "עצרתי. הקוד הסודי עוד לא נשמר בחלון. תבדוק שיש שם שורה אחת, SUPABASE_SECRET_KEY= ומיד אחריה הקוד, בלי רווח, ותשמור שוב עם Cmd+S. ואז תכתוב לי 'שמרתי'." ובודקים שוב פעם אחת.
+```powershell
+@(Select-String -Path "$HOME\.config\makers-dashboard\supabase.env" -Pattern '^SUPABASE_SECRET_KEY=.{20,}').Count
+```
+
+יצא `1`: אומרים לו "הקוד הסודי נשמר במקום, ולא ראיתי אותו." יצא `0`: מילה במילה: "עצרתי. הקוד הסודי עוד לא נשמר בחלון. תבדוק שיש שם שורה אחת, SUPABASE_SECRET_KEY= ומיד אחריה הקוד, בלי רווח, ותשמור שוב עם Cmd+S. ואז תכתוב לי 'שמרתי'." ובודקים שוב פעם אחת. בדרך השנייה, שאין בה חלון, יצא `0`: מילה במילה: "עצרתי. הקוד הסודי לא הגיע אליי מההעתקה. תלחץ שוב על כפתור ההעתקה ליד הקוד שמתחיל ב-sb_secret, ותכתוב לי 'העתקתי'." ומריצים את השמירה ואת הבדיקה שוב, פעם אחת.
 
 ואם הוא הדביק את המפתח הסודי בצ'אט, לא משתמשים בו ולא חוזרים עליו. מילה במילה: "את הקוד הזה עדיף לא לשלוח בצ'אט, וזה בסדר, מתקנים בדקה. ב-API Keys, ליד הקוד שמתחיל ב-sb_secret, יש שלוש נקודות. תיצור קוד סודי חדש, ואז תמחק את הישן. המחיקה בטוחה, כי עוד לא השתמשנו בו בשום מקום. את החדש תדביק בחלון הקטן, לא כאן." ואז ממשיכים ב-4ד.
 
@@ -289,7 +300,7 @@ grep -c '^SUPABASE_SECRET_KEY=.\{20,\}' ~/.config/makers-dashboard/supabase.env
 
 ```bash
 case "$(uname -s)" in
-  Darwin) pbcopy < ~/makers-dashboard/db/schema.sql ;;
+  Darwin) LANG=en_US.UTF-8 pbcopy < ~/makers-dashboard/db/schema.sql ;;
   MINGW*|MSYS*|CYGWIN*) powershell.exe -NoProfile -Command "Get-Content -Raw -Encoding UTF8 \"\$HOME\\makers-dashboard\\db\\schema.sql\" | Set-Clipboard" ;;
 esac
 ```
@@ -341,15 +352,14 @@ curl -sS -o /dev/null -w "%{http_code}\n" -X POST "<כתובת הפרויקט>/r
 
 חייב לחזור `201`. המפתח נשלח בכותרת `apikey` בלבד, ולא כ-`Authorization: Bearer`, כי המפתחות החדשים אינם JWT.
 
-ב-PowerShell `curl` הוא כינוי לפקודה אחרת, אז שם כותבים `curl.exe`, וטוענים את המפתח ככה:
+ב-PowerShell `curl` הוא כינוי לפקודה אחרת, ולכן שם:
 
 ```powershell
 Get-Content "$HOME\.config\makers-dashboard\supabase.env" | ForEach-Object { $k,$v = $_ -split '=',2; if ($k) { Set-Item "env:$k" $v } }
+curl.exe -sS -o NUL -w "%{http_code}`n" -X POST "<כתובת הפרויקט>/rest/v1/entries" -H "apikey: $env:SUPABASE_SECRET_KEY" -H "Content-Type: application/json" -H "Prefer: return=minimal" --data-binary "@$HOME\makers-dashboard\import.json"
 ```
 
-ובפקודה עצמה `$env:SUPABASE_SECRET_KEY` במקום `$SUPABASE_SECRET_KEY`.
-
-קיבלת קוד אחר? אל תנסה שוב בלולאה. הדרך השנייה תמיד פתוחה: אותה הכנסה כשאילתה שהוא מדביק בעורך, עם המזהה בשליפה לפי המייל. שים אותה בהעתקה, ומילה במילה: "הכתיבה מהמחשב שלך לסופאבייס לא עברה. לא ניסיתי שוב, כדי לא לכתוב פעמיים. יש דרך שנייה שתמיד עובדת: שמתי לך בהעתקה את השורות. SQL Editor, New query, תדביק ותלחץ Run. איך תדע: למטה יופיע Success. תכתוב לי 'הצליח'."
+קיבלת קוד אחר? אל תנסה שוב בלולאה. קודם הקריאה חזרה שלמטה, שטוענת את המפתח בעצמה. חזרו השורות: הכתיבה עברה ורק התשובה אבדה בדרך, וממשיכים כאילו חזר `201`. לא חזרו: הדרך השנייה תמיד פתוחה: אותה הכנסה כשאילתה שהוא מדביק בעורך, עם המזהה בשליפה לפי המייל. שים אותה בהעתקה, ומילה במילה: "הכתיבה מהמחשב שלך לסופאבייס לא עברה. לא ניסיתי שוב, כדי לא לכתוב פעמיים. יש דרך שנייה שתמיד עובדת: שמתי לך בהעתקה את השורות. SQL Editor, New query, תדביק ותלחץ Run. איך תדע: למטה יופיע Success. תכתוב לי 'הצליח'."
 
 ```sql
 insert into public.entries (owner_id, date, type, source, name, amount, status)
@@ -365,8 +375,17 @@ where u.email = 'המייל-שלו@דוגמה.com';
 אחרי `201` קרא אותן חזרה מהשרת, ואמור לו במשפט אחד כמה שורות חזרו ואת השם האחרון שביניהן, למשל: "השורות כבר בדאשבורד שלך: קראתי אותן בחזרה, שמונה שורות, האחרונה עמית מה-4.12." זו ההוכחה ש-`/connect-a-tool` מבקש, שורה שלו שחזרה מהחשבון שלו:
 
 ```bash
-curl -sS "<כתובת הפרויקט>/rest/v1/entries?select=date,type,name,amount,status&order=date.desc&limit=5" -H "apikey: $SUPABASE_SECRET_KEY"
+set -a; . ~/.config/makers-dashboard/supabase.env; set +a
+curl -sS "<כתובת הפרויקט>/rest/v1/entries?select=date,type,name,amount,status&order=date.desc" -H "apikey: $SUPABASE_SECRET_KEY"
 ```
+
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+Get-Content "$HOME\.config\makers-dashboard\supabase.env" | ForEach-Object { $k,$v = $_ -split '=',2; if ($k) { Set-Item "env:$k" $v } }
+curl.exe -sS "<כתובת הפרויקט>/rest/v1/entries?select=date,type,name,amount,status&order=date.desc" -H "apikey: $env:SUPABASE_SECRET_KEY"
+```
+
+השורה הראשונה ב-PowerShell היא כדי שהשמות בעברית יגיעו אליך כמו שהם ולא כסימני שאלה.
 
 ואז מחק את `import.json`. שמות הלקוחות שלו לא צריכים לשכב בקובץ פתוח.
 
@@ -391,6 +410,8 @@ curl -sS "<כתובת הפרויקט>/rest/v1/entries?select=date,type,name,amou
 ```bash
 npx --yes vercel login > ~/makers-dashboard/.vercel-login.log 2>&1 &
 ```
+
+ב-PowerShell אותה פקודה בלי ה-`&` בסוף, ורק עם האפשרות של קלוד קוד להריץ ברקע. שאר פקודות `npx vercel` בשלב הזה זהות בשתי המעטפות.
 
 בפעם הראשונה `npx` מוריד את וורסל, וזה לוקח עד דקה של שקט. לפני ההרצה אומרים לו: "אני מכין עכשיו את החיבור בין המחשב שלך לחשבון. בפעם הראשונה יש עד דקה של שקט, וזה תקין." תקרא את היומן כל כמה שניות עד שמופיעה בו שורה עם `https://vercel.com/oauth/device?user_code=`, ותן לו את הקישור, מילה במילה: "הנה קישור אחד: [הקישור]. תפתח אותו, תלחץ Confirm (אישור), ותכתוב לי 'אישרתי'. הקישור לא סודי. איך תדע: יופיע במסך שהמחשב חובר." זה הקליק שלו.
 
@@ -424,6 +445,8 @@ npx vercel deploy --prod --yes
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://<הכתובת היציבה>
 ```
+
+ב-PowerShell: `curl.exe -s -o NUL -w "%{http_code}`n" https://<הכתובת היציבה>`
 
 חייב לחזור `200`. אז אומרים לו: "הדף באוויר, בכתובת [הכתובת היציבה]. עוד לא תוכל להיכנס אליו, זה השלב הבא."
 
