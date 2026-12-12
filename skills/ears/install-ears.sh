@@ -40,8 +40,10 @@ if [ "$1" = "base" ]; then
   echo "BASE READY"
 fi
 if [ "$1" = "libs" ]; then
-  # the same pins as the video editor, plus the two that ears adds; an owner who has the editor gets only those
-  "$UV" pip install faster-whisper==1.2.1 ctranslate2==4.9.2 imageio-ffmpeg==0.6.0 numpy==2.5.3 certifi==2026.7.22 \
+  # the video editor's pins, plus yt-dlp and websocket-client, and ctranslate2 4.9.2 (the first with the Apple
+  # graphics backend; the editor, which leaves it unpinned, runs on it too). --exclude-newer resolves every
+  # library underneath to what existed on the day this was tested, so a later release never arrives unseen.
+  "$UV" pip install --exclude-newer 2026-12-13 faster-whisper==1.2.1 ctranslate2==4.9.2 imageio-ffmpeg==0.6.0 numpy==2.5.3 certifi==2026.7.22 \
     yt-dlp==2026.12.6 websocket-client==1.9.2 > "$STUDIO/ears-pip.log" 2>&1 &
   PIP=$!
   while kill -0 $PIP 2>/dev/null; do echo "installing libraries, $(du -sm "$STUDIO/.venv" 2>/dev/null | cut -f1) MB so far"; sleep 15; done
