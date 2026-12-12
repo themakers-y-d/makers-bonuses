@@ -1,0 +1,67 @@
+# The ears gift, installed from its runbook and run on real files, on Windows (Git Bash, the way Claude Code
+# runs commands there) and on Mac. Everything happens in .github/ears/ci.sh, which also runs by hand on a Mac:
+# bash .github/ears/ci.sh . "<empty folder>"
+# Step 2 downloads the skill from the commit the runbook pins, so that commit must already be on GitHub.
+name: ears
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'skills/ears/**'
+      - 'ears/**'
+      - '.github/ears/**'
+      - '.github/workflows/ears.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout without CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Cache the transcription models
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/model-cache
+          key: ears-models-72ad623a-536b0662-${{ runner.os }}
+      - name: Install from the runbook and hear real files, from a home folder with Hebrew letters and a space
+        run: MODEL_CACHE="$(cygpath -u "$RUNNER_TEMP")/model-cache" bash .github/ears/ci.sh . "$(cygpath -u "$RUNNER_TEMP")/ci run"
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ears-windows
+          path: |
+            ${{ runner.temp }}/ci run/*.txt
+            ${{ runner.temp }}/ci run/blocks
+          if-no-files-found: ignore
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache the transcription models
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/model-cache
+          key: ears-models-72ad623a-536b0662-${{ runner.os }}
+      - name: Install from the runbook and hear real files, from a home folder with Hebrew letters and a space
+        run: MODEL_CACHE="$RUNNER_TEMP/model-cache" bash .github/ears/ci.sh . "$RUNNER_TEMP/ci run"
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ears-macos
+          path: |
+            ${{ runner.temp }}/ci run/*.txt
+            ${{ runner.temp }}/ci run/blocks
+          if-no-files-found: ignore
