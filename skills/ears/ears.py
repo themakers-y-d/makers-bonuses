@@ -303,11 +303,16 @@ def logged_in():
     t = Tab()
     OPEN_TABS.append(t)
     try:
-        t.send("Network.enable")
         t.send("Page.navigate", {"url": "https://www.instagram.com/"})
-        t.pump(4)
-        cookies = t.send("Network.getCookies", {"urls": ["https://www.instagram.com/"]}).get("cookies", [])
-        return any(c.get("name") == "sessionid" and c.get("value") for c in cookies)  # presence only, never the value
+        # what the page shows, in any language: a signed-in home has the messages link, a signed-out one the
+        # username field. No cookie is read.
+        for _ in range(20):
+            t.pump(0.5)
+            state = t.evaluate("document.querySelector('a[href^=\"/direct/inbox\"]') ? 'in' : "
+                               "(document.querySelector('input[name=\"username\"]') ? 'out' : '')")
+            if state:
+                return state == "in"
+        return False
     finally:
         t.close()
         OPEN_TABS.remove(t)

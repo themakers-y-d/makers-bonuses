@@ -84,3 +84,9 @@ After a yes, run `bash ~/reel-studio/ears login`, and send: "החלון נפתח
 ## Where things live, and how to remove it
 
 Everything is in one folder, `reel-studio` in the home folder, shared with the MAKERS video editor: the tools, the two transcription models (about 2 GB), the ears browser, and every video it heard, in `reel-studio/heard`, one folder per link. The skill itself is `.claude/skills/ears` in the home folder. Deleting the `heard` folder frees the space the videos take. Deleting the skill folder removes ears; the `reel-studio` folder stays for the editor, and deleting it too removes everything.
+
+The only places ears talks to: the site of the video the owner sent, github.com once (the installer), the Python package index (the libraries), and huggingface.co (the two models). Nothing the owner hears is sent anywhere; it is transcribed on this computer.
+
+## What it does not do
+
+It does not know what a video means beyond what is said and the frames it shows, it does not hear a private account or an expired story, and it never reads the owner's own browser or its sign-ins. A protected service (Netflix, a paid course behind a login other than Instagram) stays closed.
