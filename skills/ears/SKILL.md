@@ -41,7 +41,7 @@ Before it, say one line: "זה סרטון ארוך, אז אני מקשיב לו 
 
 ## Reading what came back
 
-The first line on the screen is `ears: N item(s) via <route> in <seconds>s, saved in <folder>`. After it, between two markers, is the transcript of each clip, with its length, its language and the path of its frame image.
+One line (not always the first: progress lines can come before it) is `ears: N item(s) via <route> in <seconds>s, saved in <folder>`. After it, between two markers, is the transcript of each clip, with its length, its language and the path of its frame image.
 
 1) Answer from the transcript, and quote the words that were said when you claim something about the video.
 
