@@ -24,6 +24,13 @@ echo "$out" | grep -q 'בדיקה עצמית: 4 מתוך 4' && ok "step 0 self-c
 P="$(cat "$HOME/.whatsapp-agent")"
 [ "$P" = "$(cd "$HOME/תיקייה מלאה" && pwd)/whatsapp-agent" ] && [ -d "$P/_process" ] && ok "project folder created inside" || bad "project path, folder with files: $P"
 
+# resume: once install-in-progress.md exists, step 0 run again keeps the same project, from the same folder or from any other
+echo 'שלב: 5' > "$P/_process/install-in-progress.md"
+for from in "$HOME/תיקייה מלאה" "$P" "$HOME/תיקייה ריקה"; do
+  out="$(cd "$from" && bash -c "$(blk 0)" 2>&1)"
+  [ "$(cat "$HOME/.whatsapp-agent")" = "$P" ] && echo "$out" | grep -q 'התקנה שהתחילה: כן' && ok "resume from $(basename "$from")" || bad "resume from $from: $(cat "$HOME/.whatsapp-agent") / $out"
+done
+
 # the opening line reads the project back
 out="$(bash -c "$(blk 1)"'; echo "$PROJ"')"
 [ "$out" = "$P" ] && ok "opening line" || bad "opening line: $out"
