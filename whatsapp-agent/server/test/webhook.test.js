@@ -87,6 +87,7 @@ test('nobody is answered until ALLOWED_CHAT_IDS lists them; "*" opens to all; DE
   assert.equal((await send(leadMessage(STRANGER, 'היי'))).body.skipped, 'not allowed');
   assert.equal((await send(leadMessage(LEAD, 'היי'))).body.ok, true);
   assert.equal(state.tasks.length, 1);
+  await runTasks(); // let the started reply finish here, or on Node 22 it lands in the next test's state (12.12)
 });
 
 test('BOT_ENABLED other than "true" sends nothing', async () => {
@@ -96,7 +97,7 @@ test('BOT_ENABLED other than "true" sends nothing', async () => {
 });
 
 test('a burst of messages gets one answer, from the last webhook', async () => {
-  process.env.DEBOUNCE_MS = '500'; // the three webhooks land inside the wait (50 lost the race on a slow CI runner, 12.12)
+  process.env.DEBOUNCE_MS = '50'; // the three webhooks land inside the wait
   await send(leadMessage(LEAD, 'היי'));
   await send(leadMessage(LEAD, 'רציתי לשאול'));
   await send(leadMessage(LEAD, 'כמה זה עולה?'));
@@ -205,7 +206,7 @@ test('non-text messages get no answer; a caption does', async () => {
 });
 
 test('a voice note after a text does not swallow the answer to the text', async () => {
-  process.env.DEBOUNCE_MS = '500'; // same race as the burst test
+  process.env.DEBOUNCE_MS = '50';
   await send(leadMessage(LEAD, 'היי, שאלה'));
   await send(leadMessage(LEAD, null, { typeMessage: 'audioMessage' }));
   await runTasks();
