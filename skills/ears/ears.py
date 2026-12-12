@@ -214,9 +214,12 @@ def close_browser():
     LAUNCHED.clear()
 
 
+SIGNED = PROFILE / ".ears-signed-in"  # written only when login --check saw the owner signed in
+
+
 def has_profile():
-    """Has the owner ever opened the ears browser (and so, maybe, signed in)? Without it no window opens unasked."""
-    return TEST_PORT is not None or (PROFILE / "Default").is_dir()
+    """Has the owner signed in to the ears browser (login --check saw it)? Without it no window opens unasked."""
+    return TEST_PORT is not None or SIGNED.exists()
 
 
 class Tab:
@@ -711,6 +714,8 @@ def cmd_login(a):
         start_browser(headless=not was_open)
         ok = logged_in()
         say("LOGGED IN" if ok else "NOT LOGGED IN")
+        if ok and not TEST_PORT:
+            SIGNED.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
         if ok or not was_open:
             close_browser()  # signed in: the window is not needed open; a window still being signed in to stays
         return
@@ -815,6 +820,14 @@ def opt(a, name, default=None):
 
 
 def cmd_hear(a):
+    import threading
+    t0 = time.time()
+
+    def beat():  # a run in the background shows it is alive, so `ears wait` never reads a long listen as stuck
+        while True:
+            time.sleep(60)
+            log(f"still listening ({round((time.time() - t0) / 60)} min)")
+    threading.Thread(target=beat, daemon=True).start()
     try:
         _hear(a)
     finally:

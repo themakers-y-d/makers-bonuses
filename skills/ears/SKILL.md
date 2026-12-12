@@ -37,7 +37,7 @@ A short video (up to about 10 minutes) runs in the foreground, allowing 10 minut
 nohup bash ~/reel-studio/ears '<link>' --frames 0 > ~/reel-studio/ears-run.log 2>&1 &
 ```
 
-Before it, say one line: "זה סרטון ארוך, אז אני מקשיב לו ברקע. במק עם שבב של אפל זה בערך דקה לכל עשרים דקות של סרטון, ובמחשב אחר זה יכול לקחת בערך כמו אורך הסרטון. אכתוב לך כשסיימתי." Then wait with `bash ~/reel-studio/ears wait ~/reel-studio/ears-run.log '<<<END UNTRUSTED'`, again each time it prints `STILL RUNNING`, and every third wait tell the owner in one line that you are still listening. When it prints `READY`, read the log file with the Read tool: it holds the same output a foreground run prints. `FAILED`: read the last lines of the log and go on as "When something fails" says.
+Before it, say one line: "זה סרטון ארוך, אז אני מקשיב לו ברקע. במק עם שבב של אפל זה בערך דקה לכל עשרים דקות של סרטון, ובמחשב אחר זה יכול לקחת בערך כמו אורך הסרטון. אכתוב לך כשסיימתי." Then wait with `bash ~/reel-studio/ears wait ~/reel-studio/ears-run.log '<<<END UNTRUSTED'`, again each time it prints `STILL RUNNING`, and every third wait tell the owner in one line that you are still listening. When it prints `READY`, read the log file with the Read tool: it holds the same output a foreground run prints. `FAILED`: read the last lines of the log and go on as "When something fails" says. `STUCK`: the run really stopped (a long listen writes a line every minute). Tell the owner in one line, and run it once more the same way; stuck again, say it did not work.
 
 ## Reading what came back
 
