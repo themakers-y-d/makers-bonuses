@@ -114,7 +114,7 @@ FREE=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print int($4/1048576)}'); [ "${F
 אמור לו: "מתחיל. קודם אני שומר לעצמי את ההוראות לשמיעת סרטונים." ואז הרץ את הפקודה הזאת כמו שהיא. היא מורידה את שלושת הקבצים של הסקיל מגרסה קבועה, ובודקת את טביעת האצבע של כל אחד:
 
 ```bash
-D="$HOME/.claude/skills/ears"; mkdir -p "$D" && for f in SKILL.md ears.py install-ears.sh; do curl -fsSL "https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/7690e7d56ff2a85b4f5bb612c35f1e58f1767d85/skills/ears/$f" > "$D/$f" || echo "PROBLEM $f did not download"; done; ( cd "$D" && printf '%s  %s\n' 105079a219ed3573bddd3261101c3d888e95bd294b5e8cf407d1d822a7321d2b SKILL.md 41eaa264fcfaa912da1f2635d9a0232f50406dbfcd85c58a7666bec255cfe1d5 ears.py 9b88ccda91d1beda46e51919edd18e5d3b537e3071f24d7415edb06f8af589ca install-ears.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi ) || { rm -f "$D/SKILL.md" "$D/ears.py" "$D/install-ears.sh"; echo "CHECK FAILED, nothing was kept"; }
+D="$HOME/.claude/skills/ears"; mkdir -p "$D" && for f in SKILL.md ears.py install-ears.sh; do curl -fsSL "https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/483c0713246a00aeb7588a4a06c407837fb9df54/skills/ears/$f" > "$D/$f" || echo "PROBLEM $f did not download"; done; ( cd "$D" && printf '%s  %s\n' 98faa8cb79bd1a90eba6b41f42bcc2692d672a0bb9f15cdd74d5723f0d7afbdd SKILL.md 41eaa264fcfaa912da1f2635d9a0232f50406dbfcd85c58a7666bec255cfe1d5 ears.py 9b88ccda91d1beda46e51919edd18e5d3b537e3071f24d7415edb06f8af589ca install-ears.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi ) || { rm -f "$D/SKILL.md" "$D/ears.py" "$D/install-ears.sh"; echo "CHECK FAILED, nothing was kept"; }
 ```
 
 צריכות לצאת שלוש שורות שנגמרות ב-`OK`. שורה עם `FAILED` או `PROBLEM`: הפקודה כבר מחקה את מה שירד, הרץ אותה פעם נוספת. אם שוב לא, אמור לו "עצרתי. ההורדה של ההוראות לא עוברת כרגע. לא המשכתי, כדי לא לבנות על משהו חלקי. נסה שוב בעוד כמה דקות, והדבק לי שוב את ההודעה." ועצור.
@@ -186,13 +186,13 @@ bash ~/reel-studio/ears 'https://www.youtube.com/watch?v=jNQXAC9IVRw' --frames 4
 
 > סיימנו. האוזניים מותקנות.
 >
-> כדי שאשתמש בהן בכל שיחה חדשה, סגור ופתח את Claude Code פעם אחת: בטרמינל כותבים /exit ואז claude, וב-VS Code סוגרים את החלון ופותחים מחדש.
+> כדי שאשתמש בהן בכל שיחה חדשה, פתח שיחה חדשה פעם אחת: בטרמינל כותבים /exit ואז claude, ב-VS Code סוגרים את החלון ופותחים מחדש, ובאפליקציה של Claude למחשב לוחצים על שיחה חדשה.
 >
 > מעכשיו פשוט שולחים לי קישור ושואלים, למשל: "מה אומרים בריל הזה", "תעבור על חמשת הרילים האחרונים של @שם ותגיד לי מה עובד אצלו", "תסכם לי את הפרק הזה".
 >
 > (סטוריז ופרופילים באינסטגרם צריכים התחברות אחת בחלון נפרד. כשתרצה, תכתוב לי "תחבר אותי לאינסטגרם בשביל הסטוריז".)
 >
-> הכל יושב בתיקייה reel-studio בתיקיית הבית. הסרטונים ששמעתי נשמרים בה, בתיקייה heard, ומחיקה שלה מפנה את המקום. מחיקה של כל reel-studio מסירה הכל.
+> הכל יושב בתיקייה reel-studio בתיקיית הבית. הסרטונים ששמעתי נשמרים בה, בתיקייה heard, ומחיקה שלה מפנה את המקום. כדי להסיר הכל, מוחקים את reel-studio ואת התיקייה ears שבתוך .claude/skills בתיקיית הבית.
 
 ובשבילך, ולא בשבילו: אם בשלב 6 הוא דילג, והוא כותב אחר כך "תחבר אותי לאינסטגרם", עושים את שלב 6 מסעיף 1, לפי ההוראות שב-SKILL.md.
 
