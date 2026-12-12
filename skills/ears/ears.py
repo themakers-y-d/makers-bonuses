@@ -892,7 +892,12 @@ def _hear(a):
                 route, files = "instagram-browser", from_instagram_browser(target, t, out)
             else:
                 try:
-                    route, files = "yt-dlp", ytdlp(target, out, frames)
+                    try:
+                        route, files = "yt-dlp", ytdlp(target, out, frames)
+                    except Exception as e1:  # Instagram's answer without a login comes and goes: one more try first
+                        log(f"no login path did not answer ({str(e1)[:120]}), trying once more")
+                        time.sleep(4)
+                        route, files = "yt-dlp", ytdlp(target, out, frames)
                 except Exception as e:
                     log(f"no login path did not work ({str(e)[:120]}), trying the ears browser")
                     route, files = "instagram-browser", from_instagram_browser(target, t, out)
