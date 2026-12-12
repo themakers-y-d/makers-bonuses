@@ -176,16 +176,17 @@ def start_browser(url=None, headless=False):
             "--no-default-browser-check", "--disable-features=Translate"]
     if headless:
         args.append("--headless=new")
+    args += os.environ.get("EARS_CHROME_EXTRA", "").split()  # tests only: e.g. a CI Mac whose keychain is locked
     args.append(url or "about:blank")
     kw = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if IS_WIN:
         kw["creationflags"] = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     else:
         kw["start_new_session"] = True
-    subprocess.Popen(args, **kw)
+    proc = subprocess.Popen(args, **kw)
+    LAUNCHED.append(proc)
     for _ in range(40):
         if browser_up():
-            LAUNCHED.append(1)
             return
         time.sleep(0.5)
     die("the ears browser did not start. If a window of it is open, close it and run again.")
@@ -211,6 +212,16 @@ def close_browser():
         if not browser_up():
             break
         time.sleep(0.5)
+    for proc in LAUNCHED:  # a browser this run started and that did not close by itself is stopped, never left open
+        try:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(5)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
     LAUNCHED.clear()
 
 
@@ -711,13 +722,20 @@ def cmd_login(a):
             say("NO BROWSER (install Google Chrome)")
             return
         was_open = browser_up()
-        start_browser(headless=not was_open)
-        ok = logged_in()
-        say("LOGGED IN" if ok else "NOT LOGGED IN")
-        if ok and not TEST_PORT:
-            SIGNED.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
-        if ok or not was_open:
-            close_browser()  # signed in: the window is not needed open; a window still being signed in to stays
+        ok = False
+        try:
+            start_browser(headless=not was_open)
+            ok = logged_in()
+            say("LOGGED IN" if ok else "NOT LOGGED IN")
+            if ok and not TEST_PORT:
+                SIGNED.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
+        except SystemExit:
+            raise
+        except Exception as e:
+            die(f"the sign-in check did not finish ({type(e).__name__} {e}). Close the ears browser window and try again.")
+        finally:
+            if ok or not was_open:
+                close_browser()  # signed in: the window is not needed open; a window still being signed in to stays
         return
     if not browser_exe():
         die("no Chrome or Edge on this computer. Install Google Chrome (free) and run again.")
@@ -968,10 +986,15 @@ def main():
         say(__doc__)
         return
     cmds = {"login": cmd_login, "doctor": cmd_doctor, "model": cmd_model, "wait": cmd_wait, "update": cmd_update}
-    if a[0] in cmds:
-        cmds[a[0]](a[1:])
-    else:
-        cmd_hear(a)
+    try:
+        if a[0] in cmds:
+            cmds[a[0]](a[1:])
+        else:
+            cmd_hear(a)
+    except (SystemExit, KeyboardInterrupt):
+        raise
+    except Exception as e:  # one PROBLEM line the agent can read, never a traceback
+        die(f"{type(e).__name__}: {e}")
 
 
 if __name__ == "__main__":
