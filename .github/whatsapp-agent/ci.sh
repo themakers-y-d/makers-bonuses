@@ -38,7 +38,7 @@ out="$(bash -c "$(blk 1)"'; echo "$PROJ"')"
 # step 5 brain count: a Hebrew brain under the cap, no curly role headings left
 printf 'כלל פתיחה: רק בהודעה הראשונה בשיחה.\nעובדות:\nשיעור ניסיון עולה 50 ש"ח.\n' > "$P/brain.txt"
 out="$(bash -c "$(blk 2)" 2>&1)"
-echo "$out" | grep -q 'מתחת לתקרה' && echo "$out" | tail -1 | grep -qx '0' && ok "brain count, clean brain" || bad "brain count: $out"
+echo "$out" | grep -q 'נכנס במקום' && echo "$out" | tail -1 | grep -qx '0' && ok "brain count, clean brain" || bad "brain count: $out"
 printf '{מכירות} איך מנהלים שיחה\n' >> "$P/brain.txt"
 out="$(bash -c "$(blk 2)" 2>&1)"
 echo "$out" | tail -1 | grep -qx '1' && ok "brain count catches a role heading left in" || bad "role heading not caught: $out"
