@@ -59,9 +59,13 @@ SHEET="$(grep -o 'frames: .*sheet.jpg' "$RUN/link.txt" | head -1 | sed 's/^frame
 ears_browser_running() {
   case "$(uname -s)" in
     Darwin) pgrep -f "reel-studio/ears-browser" > /dev/null ;;
-    *) powershell -NoProfile -Command "if (Get-CimInstance Win32_Process | Where-Object { \$_.CommandLine -like '*ears-browser*' }) { exit 0 } else { exit 1 }" ;;
+    # only browser processes: the PowerShell that asks has the folder name in its own command line
+    *) powershell -NoProfile -Command "if (Get-CimInstance Win32_Process | Where-Object { (\$_.Name -eq 'chrome.exe' -or \$_.Name -eq 'msedge.exe') -and \$_.CommandLine -like '*ears-browser*' }) { exit 0 } else { exit 1 }" ;;
   esac
 }
+# a Mac runner where Chrome never ran has a locked keychain, and a new Chrome profile waits on it forever; a person's
+# Mac is signed in and has no such wait. This flag is for the runner only, and the result says so.
+if [ "$(uname -s)" = Darwin ]; then export EARS_CHROME_EXTRA="--use-mock-keychain --password-store=basic"; echo "INFO the Mac runner's Chrome uses a stand-in keychain" | tee -a "$OUT"; fi
 # a story link before the owner ever signed in: the need-login line, exit 1, and no window opened unasked
 bash "$HOME/reel-studio/ears" 'https://www.instagram.com/stories/instagram/' > "$RUN/story-nologin.txt" 2>&1; code=$?
 [ $code = 1 ] && grep -q "ears login" "$RUN/story-nologin.txt" && [ ! -d "$HOME/reel-studio/ears-browser/Default" ] && ! ears_browser_running \
