@@ -1,0 +1,2 @@
+Claude, תתקין לי את "אוזניים" של MAKERS, כדי שתוכל לשמוע ולראות כל סרטון שאשלח לך. הורד עם curl (בווינדוס curl.exe) את הקובץ שבקישור בשורה הבאה, ושמור אותו בתיקיית הבית שלי בשם ears-INSTALL.md. קרא אותו עד הסוף ועבוד לפיו. אם ההורדה נכשלת, תגיד לי.
+https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/main/ears/INSTALL-claude-code.md
