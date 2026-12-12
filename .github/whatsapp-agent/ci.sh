@@ -38,8 +38,9 @@ echo "$out" | tail -1 | grep -qx '1' && ok "brain count catches a role heading l
 
 # server and group tests
 for d in server group; do
-  r="$(cd "$REPO/whatsapp-agent/$d" && node --test 2>&1 | grep -E '^(ℹ|#) (pass|fail)')"
-  echo "$r" | grep -Eq '(ℹ|#) fail 0' && ok "$d tests ($(echo "$r" | tr '\n' ' '))" || bad "$d tests: $r"
+  full="$(cd "$REPO/whatsapp-agent/$d" && node --test 2>&1)"
+  r="$(echo "$full" | grep -E '^(ℹ|#) (pass|fail)')"
+  echo "$r" | grep -Eq '(ℹ|#) fail 0' && ok "$d tests ($(echo "$r" | tr '\n' ' '))" || { bad "$d tests: $r"; echo "$full" | grep -E -A12 '^(not ok|✖)' | head -60; }
 done
 
 echo "לא נבדק כאן: הרשמה ל-Flow, סריקת QR, מפתח Claude, Try it, תשובה בוואטסאפ, Vercel, --find-group, launchd ותיקיית ההפעלה של ווינדוס, Full Disk Access."
