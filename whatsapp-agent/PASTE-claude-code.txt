@@ -1,0 +1,2 @@
+Claude, תקים לי סוכן וואטסאפ לעסק לפי המדריך של MAKERS, כמו אלפרד. הורד עם curl (בווינדוס curl.exe) את הקובץ שבקישור בשורה הבאה, ושמור אותו בתיקיית הבית שלי בשם whatsapp-agent-INSTALL.md. קרא אותו עד הסוף ועבוד לפיו. אם ההורדה נכשלת, תגיד לי.
+https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/main/whatsapp-agent/INSTALL-claude-code.md

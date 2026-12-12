@@ -1,0 +1,53 @@
+# The WhatsApp agent guide for plain Claude Code (whatsapp-agent/INSTALL-claude-code.md): the blocks that run on the
+# owner's computer with no account, verbatim, on Windows (Git Bash, the way Claude Code runs commands there), Mac and
+# Linux, under a home folder with Hebrew letters and a space, plus the tests of the server and the group bridge.
+# Everything in .github/whatsapp-agent/ci.sh. Flow, Claude, Vercel and the phone are not run here.
+name: whatsapp-agent
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'whatsapp-agent/**'
+      - 'skills/whatsapp-agent-solo/**'
+      - '.github/whatsapp-agent/**'
+      - '.github/workflows/whatsapp-agent.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout without CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash .github/whatsapp-agent/ci.sh . "$(cygpath -u "$RUNNER_TEMP")/ci run"
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash .github/whatsapp-agent/ci.sh . "$RUNNER_TEMP/ci run"
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash .github/whatsapp-agent/ci.sh . "$RUNNER_TEMP/ci run"
