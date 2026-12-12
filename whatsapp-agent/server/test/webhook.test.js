@@ -96,7 +96,7 @@ test('BOT_ENABLED other than "true" sends nothing', async () => {
 });
 
 test('a burst of messages gets one answer, from the last webhook', async () => {
-  process.env.DEBOUNCE_MS = '50'; // the three webhooks land inside the wait
+  process.env.DEBOUNCE_MS = '500'; // the three webhooks land inside the wait (50 lost the race on a slow CI runner, 12.12)
   await send(leadMessage(LEAD, 'היי'));
   await send(leadMessage(LEAD, 'רציתי לשאול'));
   await send(leadMessage(LEAD, 'כמה זה עולה?'));
@@ -205,7 +205,7 @@ test('non-text messages get no answer; a caption does', async () => {
 });
 
 test('a voice note after a text does not swallow the answer to the text', async () => {
-  process.env.DEBOUNCE_MS = '50';
+  process.env.DEBOUNCE_MS = '500'; // same race as the burst test
   await send(leadMessage(LEAD, 'היי, שאלה'));
   await send(leadMessage(LEAD, null, { typeMessage: 'audioMessage' }));
   await runTasks();
