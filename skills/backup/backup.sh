@@ -7,6 +7,7 @@
 #                      start a backup in the background if the last try is 3+ hours old
 #   backup.sh stop     Stop hook: same 3-hour throttle, background, never prints
 #   backup.sh status   print the state, for the agent to read to the owner
+#   backup.sh size     print what the first upload would send, in KB, before setup
 #   backup.sh off      disconnect for good, after the owner's yes and after the two
 #                      hooks were removed: the remote, its login lines and the snapshots;
 #                      a .git the install made is set aside (renamed, never deleted)
@@ -38,6 +39,53 @@ EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 cd "$ROOT" 2>/dev/null || exit 0
+
+# The owner's own global ignore list, the one their git reads when nothing else is
+# set: core.excludesFile, else $XDG_CONFIG_HOME/git/ignore, else ~/.config/git/ignore.
+# Setting core.excludesFile below replaces it, so its lines are copied in first:
+# what the owner's git hides stays hidden from GitHub too. The fixed list comes
+# after it, so a "!" line of the owner's cannot bring a key file back in.
+GLOBAL_IGNORE="$(git config --path --get core.excludesFile 2>/dev/null)"
+[ -n "$GLOBAL_IGNORE" ] || GLOBAL_IGNORE="${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"
+# When the owner's own list hides the two skill folders (a line such as .claude/),
+# the cloud would never get them. Lines after the owner's bring back exactly the
+# files the kit ships in those two folders, and hide again the rest of each folder
+# the owner hid, so nothing else of the owner's comes back, not even a file they
+# put into one of these folders. The fixed list still comes after them.
+SKA=".claude/skills/duet"; SKB=".claude/skills/$(basename "$HERE")"
+SHIPA="SKILL.md duet.sh"; SHIPB="SKILL.md backup.sh exclude-base"
+reinclude() {
+  [ -f "$GLOBAL_IGNORE" ] || return 0
+  hid() { [ -e "$1" ] && git -c core.excludesFile="$GLOBAL_IGNORE" check-ignore -q --no-index -- "$1" 2>/dev/null; }
+  local l1=0 l2=0 d ship f dirhid filehid
+  hid .claude && l1=1
+  { [ "$l1" = 1 ] || hid .claude/skills; } && l2=1
+  [ "$l1" = 1 ] && printf '!/.claude/\n/.claude/*\n'
+  [ "$l2" = 1 ] && printf '!/.claude/skills/\n/.claude/skills/*\n'
+  for d in "$SKA" "$SKB"; do
+    ship="$SHIPA"; [ "$d" = "$SKB" ] && ship="$SHIPB"
+    dirhid=0; { [ "$l2" = 1 ] || hid "$d"; } && dirhid=1
+    filehid=0; for f in $ship; do hid "$d/$f" && filehid=1; done
+    [ "$dirhid" = 1 ] && printf '!/%s/\n/%s/*\n' "$d" "$d"
+    if [ "$dirhid" = 1 ] || [ "$filehid" = 1 ]; then for f in $ship; do printf '!/%s/%s\n' "$d" "$f"; done; fi
+  done
+  return 0
+}
+lists() { [ -f "$GLOBAL_IGNORE" ] && { cat "$GLOBAL_IGNORE"; echo; reinclude; }; cat "$HERE/exclude-base" 2>/dev/null; }
+
+# What the backup would send, in KB, before anything is set up: the same lists
+# (the owner's, the fixed one, the folder's own .gitignore files), without files
+# over 49 MB and separate git projects. Read in a git folder of its own, so it
+# also works where this folder has no .git yet, and changes nothing.
+if [ "$MODE" = "size" ]; then
+  T="$(mktemp -d 2>/dev/null)" || { echo "PROBLEM: no temporary folder"; exit 1; }
+  export GIT_DIR="$T/git" GIT_WORK_TREE="$ROOT"; git init -q 2>/dev/null
+  lists > "$T/exclude"
+  git -c core.excludesFile="$T/exclude" -c core.quotepath=off ls-files -o --exclude-standard -z 2>/dev/null \
+    | tr '\0' '\n' | LC_ALL=C grep -v '/$' | tr '\n' '\0' | xargs -0 du -k /dev/null 2>/dev/null \
+    | awk '$1 <= 50176 { s += $1 } END { printf "UPLOAD KB %d\n", s }'
+  rm -rf "$T"; exit 0
+fi
 
 loud() { [ "$MODE" = "now" ] || [ "$MODE" = "status" ] || [ "$MODE" = "run" ]; }
 bye() { loud && exit "${1:-0}"; exit 0; }
@@ -194,38 +242,6 @@ EXC="$ST/exclude"
 pat() { printf '/%s\n' "$(printf '%s' "$1" | sed -e 's/[][*?\\!#]/\\&/g' -e 's/ $/\\ /')"; }
 # held-reasons: one line per held file, "<code> <path>", code is one word.
 why_of() { case "$1" in secret) echo "looks like it has a password or token inside" ;; big) echo "bigger than 49 MB" ;; nested) echo "a separate git project, its files are not in the backup" ;; *) echo "$1" ;; esac; }
-# The owner's own global ignore list, the one their git reads when nothing else is
-# set: core.excludesFile, else $XDG_CONFIG_HOME/git/ignore, else ~/.config/git/ignore.
-# Setting core.excludesFile below replaces it, so its lines are copied in first:
-# what the owner's git hides stays hidden from GitHub too. The fixed list comes
-# after it, so a "!" line of the owner's cannot bring a key file back in.
-GLOBAL_IGNORE="$(git config --path --get core.excludesFile 2>/dev/null)"
-[ -n "$GLOBAL_IGNORE" ] || GLOBAL_IGNORE="${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"
-# When the owner's own list hides the two skill folders (a line such as .claude/),
-# the cloud would never get them. Lines after the owner's bring back exactly the
-# files the kit ships in those two folders, and hide again the rest of each folder
-# the owner hid, so nothing else of the owner's comes back, not even a file they
-# put into one of these folders. The fixed list still comes after them.
-SKA=".claude/skills/duet"; SKB=".claude/skills/$(basename "$HERE")"
-SHIPA="SKILL.md duet.sh"; SHIPB="SKILL.md backup.sh exclude-base"
-reinclude() {
-  [ -f "$GLOBAL_IGNORE" ] || return 0
-  hid() { [ -e "$1" ] && git -c core.excludesFile="$GLOBAL_IGNORE" check-ignore -q --no-index -- "$1" 2>/dev/null; }
-  local l1=0 l2=0 d ship f dirhid filehid
-  hid .claude && l1=1
-  { [ "$l1" = 1 ] || hid .claude/skills; } && l2=1
-  [ "$l1" = 1 ] && printf '!/.claude/\n/.claude/*\n'
-  [ "$l2" = 1 ] && printf '!/.claude/skills/\n/.claude/skills/*\n'
-  for d in "$SKA" "$SKB"; do
-    ship="$SHIPA"; [ "$d" = "$SKB" ] && ship="$SHIPB"
-    dirhid=0; { [ "$l2" = 1 ] || hid "$d"; } && dirhid=1
-    filehid=0; for f in $ship; do hid "$d/$f" && filehid=1; done
-    [ "$dirhid" = 1 ] && printf '!/%s/\n/%s/*\n' "$d" "$d"
-    if [ "$dirhid" = 1 ] || [ "$filehid" = 1 ]; then for f in $ship; do printf '!/%s/%s\n' "$d" "$f"; done; fi
-  done
-  return 0
-}
-lists() { [ -f "$GLOBAL_IGNORE" ] && { cat "$GLOBAL_IGNORE"; echo; reinclude; }; cat "$HERE/exclude-base" 2>/dev/null; }
 write_exclude() {
   cut -d' ' -f2- "$ST/held-reasons" > "$ST/held-paths" 2>/dev/null
   { lists; while IFS= read -r p; do [ -n "$p" ] && pat "$p"; done < "$ST/held-paths"; } > "$EXC"

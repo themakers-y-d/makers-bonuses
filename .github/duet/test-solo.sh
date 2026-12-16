@@ -139,6 +139,14 @@ for f in customers.sqlite data/app.db data/x.sqlite3; do t "a database file stay
 for d in venv env target dist build Pods .gradle .turbo; do t "a rebuilt folder stays out: $d/" not in_hub "$d/in/f.txt"; done
 CL="$HOME/Library/CloudStorage/GoogleDrive-someone/proj"; mkdir -p "$CL"; cd "$CL"; OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "a folder in the cloud is seen" has "IN A CLOUD FOLDER"
 
+# the size check counts only what goes up: a podcast folder with a big video passes it
+PC="$HOME/Desktop/פודקאסט"; mkdir -p "$PC/.claude/skills/duet-backup" "$PC/episodes" "$PC/cache"; cd "$PC"; cp "$REPO/skills/backup-solo/backup.sh" "$REPO/skills/backup-solo/exclude-base" .claude/skills/duet-backup/
+dd if=/dev/zero of=episodes/ep1.mp4 bs=1048576 count=60 2>/dev/null; dd if=/dev/zero of=episodes/raw.bin bs=1048576 count=55 2>/dev/null; dd if=/dev/zero of=cache/c.bin bs=1024 count=900 2>/dev/null
+dd if=/dev/zero of=episodes/notes.txt bs=1024 count=300 2>/dev/null; printf 'cache/\n' > .gitignore
+OUT="$(bash -c "$(block 'what will go up')" 2>&1)"; N="$(printf '%s\n' "$OUT" | sed -n 's/^UPLOAD KB //p')"
+t "size: the folder is big on disk" [ "$(du -sk . | cut -f1)" -gt 100000 ]; t "size: but what goes up is small (a video, a file over 49 MB and an ignored folder do not count)" [ -n "$N" ] && [ "$N" -lt 1000 ]
+t "size: and the notes do count" [ "$N" -ge 290 ]; t "size: nothing was set up to measure it" [ ! -e .git ]
+
 # Romi round 2: the owner's own global list hides .claude/ (or *.sh): the two skills still reach the copy, and nothing else of .claude does
 PC="$HOME/Desktop/גלובלי"; HUB="$RUN/hub9.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
 mkdir -p "$PC/.claude/skills/duet" "$PC/.claude/skills/duet-backup" "$PC/.claude/skills/other" "$PC/.claude/agents" "$PC/from-phone"; cd "$PC"; git init -q

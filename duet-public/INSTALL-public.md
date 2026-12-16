@@ -62,6 +62,8 @@ Say the plain words. When the word itself is on their screen, say both together.
 
 When a step names an expected line, it must come out as written. When a check fails and the step says what to do, do that once. Otherwise stop and tell the owner in one sentence what did not work, in their words, and what happens now. Never paste raw output at them. Every request is one action, with what they will see when it worked. Every message that ends your turn asks exactly one thing.
 
+When Claude Code itself refuses to run a block (a safety check), do not look for another way to run it. Join the block into one line with `; `, and say: "Claude Code ביקש שאת הפקודה הזו תריץ אתה. הקלד אותה בשורה של Claude Code, כולל הסימן ! בהתחלה, ושלח:" followed by the line, starting with `!`.
+
 ## Order of work
 
 ### שלב 1. Where you are
@@ -88,7 +90,6 @@ G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CO
 for f in index.html vercel.json netlify.toml CNAME _config.yml .vercel; do [ -e "$f" ] && echo "SITE $f"; done; [ -f .vercelignore ] && echo "VERCELIGNORE"
 C=""; pwd | grep -qiE "Mobile Documents|CloudStorage|OneDrive|Dropbox|Google Drive" && C=1
 for d in Desktop Documents; do case "$(pwd)/" in "$HOME/$d/"*) [ -d "$HOME/Library/Mobile Documents/com~apple~CloudDocs/$d" ] && C=1 ;; esac; done; [ -n "$C" ] && echo "IN A CLOUD FOLDER"
-du -sk . 2>/dev/null | cut -f1 | sed 's/^/SIZE KB /'
 ```
 
 The first line runs before anything else on purpose: on a Mac without Apple's developer tools, any `git` command opens Apple's install window, so this block calls `git` only inside a folder that already has its own `.git`, which proves git is there.
@@ -121,8 +122,6 @@ Read the result into facts:
 
 • `IN A CLOUD FOLDER`: the folder is inside iCloud, Dropbox, OneDrive or Google Drive, or on a Mac in the Desktop or Documents folder while iCloud keeps those two in iCloud Drive (they keep their usual address then, so the block looks for their copy in iCloud Drive). The history of the copy lives in a hidden `.git` folder that is written every few hours, and these services are known to break such folders while they sync them. Step 2 says so and recommends moving the project out first. Do not move anything yourself.
 
-• `SIZE KB` over 1000000 (1 GB): say in step 2 that the first upload takes longer. Over 2000000 (2 GB): stop after step 2's message and ask before going on, because GitHub takes at most 2 GB in one upload; the owner should first move videos and archives out of the folder.
-
 ### שלב 2. One message: what happens, and the questions
 
 Send one message, built from the facts of step 1, before anything is installed. The opening, word for word:
@@ -150,8 +149,6 @@ Add only the lines that apply, in this order, word for word:
 • `SITE` or `HAS ORIGIN`: "חשוב לדעת: מה שיחזור מהטלפון יישב בתיקייה from-phone, וגם שני החלקים שאתקין יישבו כאן. אם תעלה פעם את כל התיקייה לאתר, או תשמור ותשלח 'הכל' למקום האחר, גם הם יעלו איתה. אותם שולחים רק כשאתה מחליט."
 
 • `IN A CLOUD FOLDER`: "התיקייה נמצאת בתוך תיקייה שמסתנכרנת לענן (iCloud, Dropbox, OneDrive או Google Drive. במק זה כולל גם את שולחן העבודה ואת המסמכים, כשהם מסונכרנים ל-iCloud). העותק שומר היסטוריה בתיקייה נסתרת שמתעדכנת כל כמה שעות, ושירותי הסנכרון האלה ידועים כמי שמשבשים תיקיות כאלה. ההמלצה שלי: להעביר את הפרויקט לתיקייה רגילה במחשב, מחוץ לענן, ולהתקין שם."
-
-• `SIZE KB` over 1000000: "התיקייה גדולה, אז העותק הראשון ייקח יותר זמן. הבאים מהירים."
 
 Then the questions that apply, in this order, exactly one per message: the first one ends this message, and each next one is a message of its own after the answer. A no, or anything that is not a yes, to any of the first three: stop without touching anything.
 
@@ -202,7 +199,7 @@ A version line: continue. Nothing: ask whether the window is still installing. I
 
 ### שלב 5. The GitHub tool, into the home folder
 
-Skip when `GH PRESENT`. Say before: "מוריד כלי קטן של גיטהאב, בערך 15 מגה, לתיקייה אחת בבית. כמה שניות עד דקה של שקט, זה תקין."
+Skip when `GH PRESENT`.
 
 ```bash
 (
@@ -232,8 +229,11 @@ Expected: `gh version 2.102.0`. `DOWNLOAD FAILED`: try once more; again, tell th
 
 Skip when step 1 showed `Logged in`. The login waits for the owner in the browser, so **run it in the background** (your Bash tool's background option), then read its output after about five seconds:
 
+Why the block looks the way it does: it is a separate GitHub login only for this backup, kept in `~/.duet-backup`, so the owner's own GitHub login is never read or changed.
+
 ```bash
 # duet: the login
+# a GitHub login of its own for this backup, in ~/.duet-backup; the owner's own login is never touched
 G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
 "$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage 2>&1
 ```
@@ -279,6 +279,15 @@ mkdir -p from-phone
 ```
 
 Expected: five lines starting `OK`. `PROBLEM` beside a file: run the block once more; again, the download does not go through now, so stop and say that nothing changed.
+
+Then measure what the first upload will send, as the engine itself counts it: no videos, audio, archives, rebuilt folders, files over 49 MB or anything an ignore list leaves out.
+
+```bash
+# duet: what will go up
+bash .claude/skills/duet-backup/backup.sh size
+```
+
+`UPLOAD KB` over 2000000 (2 GB): stop here, before anything is on GitHub; GitHub takes at most 2 GB in one upload. Say: "מה שיעלה מהתיקייה הזו לגיטהאב גדול מ-2 ג'יגה, גם בלי סרטונים, הקלטות וארכיונים שממילא לא עולים, וגיטהאב לא מקבל כל כך הרבה בבת אחת. אפשר להעביר חלק מהקבצים הגדולים לתיקייה אחרת ולהדביק לי שוב את אותה הודעה." Over 1000000: the first upload takes longer; step 9's "still uploading" line covers it.
 
 Only when step 1 showed `VERCELIGNORE` and the owner said yes in step 2:
 
@@ -329,8 +338,6 @@ Expected: `CREATED` (on a reinstall `EXISTS`), a `REPO` line, `PRIVATE`, `ACCESS
 • `EXISTS` when step 1 showed no `REMOTE` means a `duet-backup` from before, maybe of another project. Ask, word for word: "בחשבון הגיטהאב שלך כבר יש עותק בשם duet-backup. זה עותק של התיקייה הזו, או של פרויקט אחר?" This folder: go on, the next backup is added on top. Another project: remove the remote with `git remote remove duet-backup`, run the block again with `N=duet-backup-2` in place of `N=duet-backup`, and use that name from here on. If that one exists too, count on to 3, 4.
 
 ### שלב 9. The first backup
-
-Say before: "שולח עכשיו את העותק הראשון. זה יכול לקחת בין חצי דקה לכמה דקות, בלי שום פלט בינתיים. זה תקין."
 
 Start it detached, so a big first upload is never cut off by a command time limit:
 
