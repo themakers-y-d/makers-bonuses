@@ -319,11 +319,11 @@ ls -d .git/duet-backup/lock >/dev/null 2>&1 && echo "STILL RUNNING" || bash .cla
 
 ### שלב 10. What the cloud will see
 
-The cloud sees only what reached the copy. A `.gitignore` of the project may keep out the skill or the folder `from-phone`.
+The cloud sees only what reached the copy. A `.gitignore` of the project may keep out the skill or the folder `from-phone`. (The check reads the copy with `ls-tree` and not with `ref:path`, because Git Bash on Windows rewrites a `name/with/slashes:path` argument as if it were a list of folders.)
 
 ```bash
 # duet: what the cloud will see
-git cat-file -e "refs/duet/backup:.claude/skills/duet/duet.sh" 2>/dev/null && git cat-file -e "refs/duet/backup:.claude/skills/duet/SKILL.md" 2>/dev/null && echo "SKILL IN BACKUP" || echo "SKILL NOT IN BACKUP"
+[ "$(git ls-tree -r --name-only refs/duet/backup -- .claude/skills/duet/duet.sh .claude/skills/duet/SKILL.md 2>/dev/null | wc -l | tr -d ' ')" = 2 ] && echo "SKILL IN BACKUP" || echo "SKILL NOT IN BACKUP"
 git -c core.excludesFile=.git/duet-backup/exclude check-ignore -q --no-index "from-phone/check.md" && echo "FROM-PHONE IGNORED" || echo "FROM-PHONE OK"
 ```
 
@@ -448,7 +448,7 @@ Run the self check:
 n=0
 [ -f .claude/skills/duet/duet.sh ] && [ -f .claude/skills/duet/SKILL.md ] && n=$((n+1))
 [ -f .claude/skills/duet-backup/backup.sh ] && [ -f .claude/skills/duet-backup/SKILL.md ] && [ -f .claude/skills/duet-backup/exclude-base ] && n=$((n+1))
-git cat-file -e "refs/duet/backup:.claude/skills/duet/duet.sh" 2>/dev/null && n=$((n+1))
+[ -n "$(git ls-tree -r --name-only refs/duet/backup -- .claude/skills/duet/duet.sh 2>/dev/null)" ] && n=$((n+1))
 bash .claude/skills/duet-backup/backup.sh status 2>/dev/null | grep -q "^LAST GOOD BACKUP: [0-9]" && n=$((n+1))
 [ "$(grep -o "duet-backup/backup.sh" .claude/settings.local.json 2>/dev/null | wc -l | tr -d ' ')" = 2 ] && n=$((n+1))
 bash .claude/skills/duet/duet.sh list >/dev/null 2>&1 && n=$((n+1))

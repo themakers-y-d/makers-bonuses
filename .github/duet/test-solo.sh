@@ -22,6 +22,7 @@ exec bash "$ALL" "$REPO" "$RUN/run"
 #### the solo tests
 not() { ! "$@"; }
 both_there() { [ -f "$1" ] && [ -f "$2" ]; }
+has_both() { has "$1" && has "$2"; }   # Git for Windows keeps a folder as D:/..., the test sees /d/...
 INST="$REPO/duet-public/INSTALL-public.md"
 block() { awk -v m="# duet: $1" '$0==m{f=1} f&&/^```$/{exit} f{print}' "$INST" | tr -d '\r'; }
 in_hub() { git --git-dir="$HUB" ls-tree -r --name-only main | LC_ALL=C grep -qxF -- "$1"; }
@@ -67,7 +68,7 @@ t "solo: still nothing went to the origin" [ "$(git --git-dir="$ORIGIN" for-each
 printf '{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/.claude/skills/duet-backup/backup.sh\\" start"}]}],"Stop":[{"hooks":[{"type":"command","command":"bash \\"$CLAUDE_PROJECT_DIR/.claude/skills/duet-backup/backup.sh\\" stop"}]}]}}\n' > .claude/settings.local.json
 OUT="$(bash -c "$(block 'what the cloud will see')" 2>&1)"; t "install: the cloud will see the skill" has "SKILL IN BACKUP"; t "install: and from-phone" has "FROM-PHONE OK"
 OUT="$(bash -c "$(block 'self check')" 2>&1)"; t "install: the self check counts six" has "SELF CHECK 6 OF 6"
-OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "install: an own repo is seen" has "OWN REPO"; t "install: with its origin" has "HAS ORIGIN"; t "install: and the copy" has "REMOTE $HUB"; t "install: and the skills" has "SKILLS PRESENT"; t "install: and the hooks" has "HOOKS PRESENT"
+OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "install: an own repo is seen" has "OWN REPO"; t "install: with its origin" has "HAS ORIGIN"; t "install: and the copy" has_both "REMOTE " "hub3.git"; t "install: and the skills" has "SKILLS PRESENT"; t "install: and the hooks" has "HOOKS PRESENT"
 mkdir -p "$PC/sub"; cd "$PC/sub"; OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "install: a folder inside another project is seen" has "INSIDE ANOTHER REPO $PC"; t "install: and is not taken for its own" hasnt "OWN REPO"
 cd "$HOME"; OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "install: the home folder is refused" has "HOME FOLDER"
 mkdir -p "$RUN/grad/.claude/skills/duet"; cp "$REPO/skills/duet/duet.sh" "$RUN/grad/.claude/skills/duet/"; cd "$RUN/grad"; OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "install: a MAKERS system is sent to its own gift" has "MAKERS DUET"
