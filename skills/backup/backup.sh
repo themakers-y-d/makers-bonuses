@@ -37,6 +37,13 @@ cd "$ROOT" 2>/dev/null || exit 0
 loud() { [ "$MODE" = "now" ] || [ "$MODE" = "status" ] || [ "$MODE" = "run" ]; }
 bye() { loud && exit "${1:-0}"; exit 0; }
 
+# A cloud session (Claude on the web, the phone, Duet) opens a copy of the backup
+# itself. There is nothing to back up there, and nothing to warn about.
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+  loud && echo "CLOUD SESSION: the backup runs on the owner's computer, not here."
+  bye 0
+fi
+
 # Not installed here: nothing to do, and the hooks stay silent.
 if [ ! -d .git ] || ! git rev-parse --git-dir >/dev/null 2>&1; then
   loud && echo "NOT INSTALLED: this folder has no backup yet."
