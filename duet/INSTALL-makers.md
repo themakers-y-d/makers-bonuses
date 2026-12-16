@@ -99,11 +99,11 @@ The files come from one fixed version, and each is checked by its fingerprint. C
 
 ```bash
 (
-P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/7479a4832865185ad65d690673658c45af028a36/skills"; S="$(pwd)/.claude/skills"; T="$(mktemp -d)"
+P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/273151cd0bcf7bf1c76b209035123fb7ece5b980/skills"; S="$(pwd)/.claude/skills"; T="$(mktemp -d)"
 sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi | cut -d" " -f1; }
 get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$2" ] && mkdir -p "$(dirname "$S/$1")" && cp "$T/f" "$S/$1.new" && mv -f "$S/$1.new" "$S/$1" && echo "OK $1" || echo "PROBLEM $1"; }
-get duet/SKILL.md 68d49459c1d2e6d9d9307ab6c70dd7556504304ff33ebe769651f6e9227b54f2
-get duet/duet.sh 38b0e3456bfe5ed329209bb171caa8b94be372252b0929ae0e124ab5446ab6a9
+get duet/SKILL.md 0f8fbcc2958b3c88f0c5fa2bd00ffc8f1d966d3ba7569146c074defc4d030177
+get duet/duet.sh a7e0d9d7215d06c7bd176f9853f492b768f0ee26c2fcae804159d5a133da4a37
 get backup/backup.sh 6bdff33f5c3a228b394d9c0dbe84aef6539ede6a02c9cb674f8d1cdb4b925935
 get backup/SKILL.md 217b1545f57b737fc68963fcdfbe49588eb9b50cac7f81d8c3315fd571ae7d61
 rm -rf "$T"
