@@ -72,10 +72,10 @@ When the owner asks to disconnect Duet from this project ("תנתק את דוא�
 bash .claude/skills/duet-backup/backup.sh off
 ```
 
-`OFF` is the success. It removes the GitHub address of the copy and its login lines from this folder's git settings, deletes the snapshots and lets git free their space. `REMOVED` means the `.git` folder was made by the install and held nothing of the owner, so it is gone. `KEPT` means it stays: it was there before, or the owner's own work is in it now. Say which, in one sentence.
+`OFF` is the success. It removes the GitHub address of the copy and its login lines from this folder's git settings and drops the snapshots; git frees their space by itself over time. It never deletes a `.git` folder. `SET ASIDE` means the install made it and nothing of the owner's is in it, so it was renamed to `.git-duet-off-<date>`: tell the owner they can delete that folder once they are sure. `KEPT` means it stays as it is: it was there before, or something of the owner's is in it now. `PROBLEM` with "damaged" means git found a broken part and nothing was changed: say so, and do not try to repair it yourself. Say which, in one sentence.
 
 3) Delete the two skill folders, `.claude/skills/duet` and `.claude/skills/duet-backup`. The folder `from-phone` and everything that came back stay: they are the owner's files.
 
 4) Ask whether Duet is connected on another project of theirs. Only if not, delete `~/.duet-backup` in the home folder: it holds the GitHub tool and the login of the copy, and nothing else.
 
-5) Tell the owner what only they can do, on their screen: delete the copy at https://github.com/<username>/duet-backup/settings , at the bottom under Danger Zone, "Delete this repository"; remove the Claude app at https://github.com/settings/installations ; and delete the rule in Duet, under Settings and then Rules. Until they delete it, the copy on GitHub keeps the files as they were.
+5) Tell the owner what only they can do, on their screen: if they no longer want the copy, delete it at https://github.com/<username>/duet-backup/settings , at the bottom under Danger Zone, "Delete this repository"; remove the Claude app at https://github.com/settings/installations ; take back the GitHub login at https://github.com/settings/applications , under Authorized OAuth Apps, "GitHub CLI", Revoke (this also signs out any other GitHub CLI of theirs, so only if they do not use one elsewhere); and delete the rule in Duet, under Settings and then Rules. Until they delete it, the copy on GitHub keeps the files as they were.

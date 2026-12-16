@@ -160,12 +160,15 @@ cd "$PC"; git init -q; git remote add makers-backup "$HUB"; git config --local -
 not() { ! "$@"; }; in6() { git --git-dir="$HUB" ls-tree -r --name-only main | LC_ALL=C grep -qxF -- "$1"; }
 SG="S""G.abcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"; SKT="sk""_test_4eC39HqLyjWDarjtT1zdp7dc"
 printf 'export DATABASE_URL=postgres://app:hunter2@db.example.com/app\n' > .envrc; printf 'SENDGRID=%s\n' "$SG" > .dev.vars; echo '{"k":1}' > config/credentials.json; echo '{}' > infra/terraform.tfstate; echo '{}' > infra/terraform.tfstate.backup; echo 'a = 1' > infra/prod.tfvars
-echo "the db: postgres://app:hunter2@db.example.com/app" > notes/db.md; echo "mail key $SG" > notes/mail.txt; echo "stripe $SKT" > notes/stripe.md
+echo "the db: postgres://app:hunter2@db.example.com/app" > notes/db.md; echo "cache: redis://:pw123@cache:6379" > notes/redis.md; echo "mail key $SG" > notes/mail.txt; echo "stripe $SKT" > notes/stripe.md
 printf 'https://github.com/someone/x\nssh://git@github.com/x.git\nhttp://localhost:3000/a@b\nmailto:a@b.c\n' > notes/links.md
 printf 'private-*.md\n' > "$HOME/my global ignore"; git config --global core.excludesFile "$HOME/my global ignore"; echo diary > notes/private-diary.md
 backup; t "public kit review: the backup runs" has "BACKED UP"
 for f in .envrc .dev.vars config/credentials.json infra/terraform.tfstate infra/terraform.tfstate.backup infra/prod.tfvars; do t "a key file by its name stays out: $f" not in6 "$f"; done
-for f in notes/db.md notes/mail.txt notes/stripe.md; do t "a key inside stays out: $f" not in6 "$f"; done
+for f in notes/db.md notes/redis.md notes/mail.txt notes/stripe.md; do t "a key inside stays out: $f" not in6 "$f"; done
+t "the engine's own file goes up, not held as a password (round 2)" in6 .claude/skills/backup/backup.sh
+eval "$(grep -E '^(B|PAT)=' "$REPO/skills/backup/backup.sh")"
+for f in "$REPO/skills/backup/backup.sh" "$REPO/skills/backup/exclude-base" "$REPO/skills/duet/duet.sh"; do t "the content check flags nothing in the shipped ${f##*/skills/}" not env LC_ALL=C grep -aqE -- "$PAT" "$f"; done
 t "addresses without a password go up" in6 notes/links.md
 t "the owner's own global ignore list holds (core.excludesFile)" not in6 notes/private-diary.md
 git config --global --unset core.excludesFile; unset XDG_CONFIG_HOME; mkdir -p "$HOME/.config/git"; printf 'scratch/\n!.env\n' > "$HOME/.config/git/ignore"; echo s > scratch/a.md; echo 'API=1' > .env; echo n > notes/next.md
@@ -176,12 +179,13 @@ dd if=/dev/zero of=big/clip.bin bs=1 count=0 seek=52428800 2>/dev/null; cp big/c
 mkdir -p "$RUN/bin6"; printf '#!/bin/bash\n"%s" "$@" | tee -a "%s/found.log"\n' "$(command -v find)" "$RUN" > "$RUN/bin6/find"; chmod +x "$RUN/bin6/find"; : > "$RUN/found.log"
 PATH="$RUN/bin6:$PATH" backup; t "a big file is held" has "BACKED UP"; t "and found" grep -aq "big/clip.bin" "$RUN/found.log"; t "a folder that never goes up is not walked" not grep -aq "node_modules" "$RUN/found.log"
 OUT="$(bash .claude/skills/backup/backup.sh status 2>&1)"; t "and the owner hears why" has "big/clip.bin (bigger than 49 MB)"; rm -f big/clip.bin node_modules/pkg/huge.bin
-# switching off, in a folder whose .git was there before
+# switching off, in a folder whose .git was there before: no gc, so a stash the owner dropped can still be found
+git add notes/next.md; git commit -qm mine; echo more >> notes/next.md; git stash -q; DROP="$(git rev-parse stash)"; git stash drop -q
 S6="$(git rev-parse refs/makers/backup)"; echo '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"bash x/.claude/skills/backup/backup.sh stop"}]}]}}' > .claude/settings.local.json
 OUT="$(bash .claude/skills/backup/backup.sh off 2>&1)"; t "off refuses while the hooks are there" has "PROBLEM: remove the two hooks"; t "and changed nothing" [ "$(git remote)" = makers-backup ]
 echo '{}' > .claude/settings.local.json; OUT="$(bash .claude/skills/backup/backup.sh off 2>&1)"; t "off: done" has "OFF:"; t "off: a .git that was there before stays" has "KEPT: the .git folder that was here before"
 t "off: the address of the copy is gone" [ -z "$(git remote)" ]; t "off: and its login lines" [ -z "$(git config --local --get-regexp '^credential\.' 2>/dev/null)" ]
-t "off: and the snapshots" [ -z "$(git for-each-ref refs/makers/backup refs/remotes/)" ]; t "off: and their space" not git cat-file -e "$S6"; t "off: and the state" [ ! -e .git/makers-backup ]
+t "off: and the snapshots" [ -z "$(git for-each-ref refs/makers/backup refs/remotes/)" ]; t "off: no gc: the owner's dropped stash is still there" git cat-file -e "$DROP"; t "off: and the state" [ ! -e .git/makers-backup ]
 t "off: the files are all here" is notes/next.md n; t "off: and the copy on GitHub is untouched" [ "$(git --git-dir="$HUB" rev-parse main)" = "$S6" ]
 
 # the download block of the install file, as it is written, in every shell Claude Code may use

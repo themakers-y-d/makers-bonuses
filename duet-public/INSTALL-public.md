@@ -86,7 +86,8 @@ grep -qs "duet-backup/backup.sh" .claude/settings.local.json && echo "HOOKS PRES
 G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
 [ -x "$G" ] && { echo "GH PRESENT"; "$G" auth status 2>&1 | grep -E "Logged in to github.com" | sed 's/^ *//'; }
 for f in index.html vercel.json netlify.toml CNAME _config.yml .vercel; do [ -e "$f" ] && echo "SITE $f"; done; [ -f .vercelignore ] && echo "VERCELIGNORE"
-pwd | grep -qiE "Mobile Documents|CloudStorage|OneDrive|Dropbox|Google Drive" && echo "IN A CLOUD FOLDER"
+C=""; pwd | grep -qiE "Mobile Documents|CloudStorage|OneDrive|Dropbox|Google Drive" && C=1
+for d in Desktop Documents; do case "$(pwd)/" in "$HOME/$d/"*) [ -d "$HOME/Library/Mobile Documents/com~apple~CloudDocs/$d" ] && C=1 ;; esac; done; [ -n "$C" ] && echo "IN A CLOUD FOLDER"
 du -sk . 2>/dev/null | cut -f1 | sed 's/^/SIZE KB /'
 ```
 
@@ -118,7 +119,7 @@ Read the result into facts:
 
 • `VERCELIGNORE`: the site has a list of files Vercel leaves out. Step 2 offers to add `from-phone/` to it.
 
-• `IN A CLOUD FOLDER`: the folder is inside iCloud, Dropbox, OneDrive or Google Drive. The history of the copy lives in a hidden `.git` folder that is written every few hours, and these services are known to break such folders while they sync them. Step 2 says so and recommends moving the project out first. Do not move anything yourself.
+• `IN A CLOUD FOLDER`: the folder is inside iCloud, Dropbox, OneDrive or Google Drive, or on a Mac in the Desktop or Documents folder while iCloud keeps those two in iCloud Drive (they keep their usual address then, so the block looks for their copy in iCloud Drive). The history of the copy lives in a hidden `.git` folder that is written every few hours, and these services are known to break such folders while they sync them. Step 2 says so and recommends moving the project out first. Do not move anything yourself.
 
 • `SIZE KB` over 1000000 (1 GB): say in step 2 that the first upload takes longer. Over 2000000 (2 GB): stop after step 2's message and ask before going on, because GitHub takes at most 2 GB in one upload; the owner should first move videos and archives out of the folder.
 
@@ -133,7 +134,7 @@ Send one message, built from the facts of step 1, before anything is installed. 
 1) העותק נכנס לחשבון גיטהאב שלך ורק אתה רואה אותו. דואט יקבל גישה רק אליו.
 2) מה שחוזר מהטלפון נכנס לבד רק לתיקייה חדשה בשם from-phone. כל שינוי בקובץ שכבר קיים, כל מחיקה וכל קוד מחכים שתאשר, ואני מראה לך קודם מה ישתנה. קובץ ששינית בעצמך לא מוחלף.
 3) קבצי סיסמאות ומפתחות בשמות המוכרים (כמו .env), קבצים שיש בהם מפתח מסוג מוכר, קבצי מסד נתונים, סרטונים וקבצים מעל 49 מגה לא עולים לגיטהאב. הבדיקה מכירה רק סוגים נפוצים: סיסמה שכתבת במילים בתוך פתק, או מפתח מסוג שהיא לא מכירה, כן עולים, אז סיסמאות שומרים במנהל סיסמאות.
-4) סיסמאות וקודים לא כותבים כאן. מקלידים אותם רק באתר של השירות.
+4) סיסמאות וקודים לא כותבים כאן. מקלידים אותם רק באתר של השירות. ההתחברות לגיטהאב נשמרת בקובץ בתיקיית הבית שלך, בתיקייה ‎.duet-backup, שרק המשתמש שלך במחשב יכול לקרוא.
 5) גיטהאב חינמי. דואט צריך מנוי Claude בתשלום, והעבודה שלו יורדת מהמכסה של המנוי.
 מה יבקשו ממך: חשבון גיטהאב, אישור בדפדפן עם קוד שאתן לך, וכמה אישורים בתוך Claude Code.
 ```
@@ -148,7 +149,7 @@ Add only the lines that apply, in this order, word for word:
 
 • `SITE` or `HAS ORIGIN`: "חשוב לדעת: מה שיחזור מהטלפון יישב בתיקייה from-phone, וגם שני החלקים שאתקין יישבו כאן. אם תעלה פעם את כל התיקייה לאתר, או תשמור ותשלח 'הכל' למקום האחר, גם הם יעלו איתה. אותם שולחים רק כשאתה מחליט."
 
-• `IN A CLOUD FOLDER`: "התיקייה נמצאת בתוך תיקייה שמסתנכרנת לענן (iCloud, Dropbox, OneDrive או Google Drive). העותק שומר היסטוריה בתיקייה נסתרת שמתעדכנת כל כמה שעות, ושירותי הסנכרון האלה ידועים כמי שמשבשים תיקיות כאלה. ההמלצה שלי: להעביר את הפרויקט לתיקייה רגילה במחשב, מחוץ לענן, ולהתקין שם."
+• `IN A CLOUD FOLDER`: "התיקייה נמצאת בתוך תיקייה שמסתנכרנת לענן (iCloud, Dropbox, OneDrive או Google Drive. במק זה כולל גם את שולחן העבודה ואת המסמכים, כשהם מסונכרנים ל-iCloud). העותק שומר היסטוריה בתיקייה נסתרת שמתעדכנת כל כמה שעות, ושירותי הסנכרון האלה ידועים כמי שמשבשים תיקיות כאלה. ההמלצה שלי: להעביר את הפרויקט לתיקייה רגילה במחשב, מחוץ לענן, ולהתקין שם."
 
 • `SIZE KB` over 1000000: "התיקייה גדולה, אז העותק הראשון ייקח יותר זמן. הבאים מהירים."
 
@@ -297,7 +298,7 @@ Only when there is no `.git` here (step 1 did not print `OWN REPO`), create one;
 [ -d .git ] || { git init -q -b main && mkdir -p .git/duet-backup && date > .git/duet-backup/made-git; }; [ -d .git ] && echo "REPO READY"
 ```
 
-The file `made-git` records that the install made this `.git`, so that switching off later may remove it again, and only it.
+The file `made-git` records that the install made this `.git`, so that switching off later may set it aside again, and only it.
 
 Then create the private repository on their GitHub and connect it under the remote name `duet-backup`, never `origin`. On a reinstall (step 1 showed a `REMOTE`) the same block only checks what is there:
 
@@ -500,11 +501,11 @@ Then send this as it is:
 
 כדי שזה יעבוד בכל שיחה, סגור ופתח את Claude Code באותה תיקייה פעם אחת. בטרמינל כותבים /exit ואז claude, ובחלון של התוכנה סוגרים ופותחים אותו מחדש.
 
-ואם פעם תרצה לנתק הכל: כתוב לי "תנתק את דואט". אני מוריד את מה שהתקנתי כאן ומסביר איך מוחקים את העותק בגיטהאב.
+ואם פעם תרצה לנתק הכל: כתוב לי "תנתק את דואט". אני מוריד את מה שהתקנתי כאן. מה שרק אתה עושה בגיטהאב: לבטל את ההתחברות בכתובת github.com/settings/applications, ולמחוק את העותק duet-backup אם אתה כבר לא צריך אותו. אסביר לך איך באותו רגע.
 ```
 
 ### Switching it off, when the owner asks
 
-This file is gone by then; the `duet-backup` skill, section "Switch it off", holds the order and does it: the hooks first, then `backup.sh off`, which removes the GitHub address of the copy and its login lines, deletes the snapshots and frees their space in `.git`, and removes `.git` itself only when `made-git` shows the install made it and the owner has nothing of their own in it; then the two skill folders, then `~/.duet-backup` with its login only when no other project uses it. Deleting the repository on GitHub, the Claude app and the rule in Duet are the owner's, and the skill tells them where.
+This file is gone by then; the `duet-backup` skill, section "Switch it off", holds the order and does it: the hooks first, then `backup.sh off`, which removes the GitHub address of the copy and its login lines and drops the snapshots, never runs a gc, and never deletes `.git`: only when `made-git` shows the install made it and nothing of the owner's is in it, it renames it aside for the owner to delete later; then the two skill folders, then `~/.duet-backup` with its login only when no other project uses it. Revoking the GitHub CLI login at github.com/settings/applications, deleting the repository on GitHub, the Claude app and the rule in Duet are the owner's, and the skill tells them where.
 
 If you saved this file inside the project folder to read it, delete it now.

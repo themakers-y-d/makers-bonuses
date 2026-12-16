@@ -8,9 +8,9 @@
 #   backup.sh stop     Stop hook: same 3-hour throttle, background, never prints
 #   backup.sh status   print the state, for the agent to read to the owner
 #   backup.sh off      disconnect for good, after the owner's yes and after the two
-#                      hooks were removed: the remote, its login lines, the snapshots
-#                      and their space in .git, and .git itself only when the install
-#                      made it and the owner has nothing of their own in it
+#                      hooks were removed: the remote, its login lines and the snapshots;
+#                      a .git the install made is set aside (renamed, never deleted)
+#                      only when nothing of the owner's is in it
 #
 # How it stays out of the owner's way: the snapshot is built in its own index
 # file, kept on its own ref (refs/duet/backup) and sent to its own remote
@@ -84,20 +84,39 @@ if [ "$MODE" = "off" ]; then
   fi
   OWNER=$(cat "$ST/lock/pid" 2>/dev/null)
   if [ -n "$OWNER" ] && kill -0 "$OWNER" 2>/dev/null; then echo "BUSY: a backup is running right now. Try again in a few minutes."; exit 1; fi
+  MADE=no; [ -f "$ST/made-git" ] && MADE=yes
+  # A .git the install made goes aside only when it is provably only ours. Read the
+  # files themselves, not what git makes of them: a damaged ref is still a file.
+  OURS="^(${REF%/*}/|refs/remotes/$REMOTE/)"
+  if [ "$MADE" = yes ]; then
+    WARN="$( { git for-each-ref >/dev/null; git rev-parse -q --verify HEAD >/dev/null; git stash list >/dev/null; } 2>&1 )"
+    if [ -n "$WARN" ]; then
+      echo "PROBLEM: git reports something damaged in this folder ($(printf '%s' "$WARN" | head -1 | cut -c1-160)), so nothing was changed. Ask someone who knows git to look before switching off."
+      exit 1
+    fi
+  fi
+  OWN=""
+  [ -d .git/refs ] && OWN="$OWN$(cd .git && find refs -type f 2>/dev/null | LC_ALL=C grep -vE "$OURS" | head -3 | tr '\n' ' ')"
+  [ -f .git/packed-refs ] && OWN="$OWN$(LC_ALL=C grep -E '^[0-9a-f]{40,} ' .git/packed-refs | cut -d' ' -f2 | LC_ALL=C grep -vE "$OURS" | head -3 | tr '\n' ' ')"
+  [ -d .git/logs ] && OWN="$OWN$(cd .git && find logs -type f 2>/dev/null | sed 's#^logs/##' | LC_ALL=C grep -vE "$OURS" | head -3 | sed 's#^#log of #' | tr '\n' ' ')"
+  LC_ALL=C grep -qE '^ref: ' .git/HEAD 2>/dev/null || OWN="${OWN}a HEAD of its own "
+  [ -n "$(GIT_INDEX_FILE=.git/index git ls-files 2>/dev/null | head -1)" ] && OWN="${OWN}staged files "
+  [ -n "$(git remote | LC_ALL=C grep -vxF "$REMOTE")" ] && OWN="${OWN}another remote "
   U="$(git config --get "remote.$REMOTE.url" 2>/dev/null)"
   [ -n "$U" ] && { git config --local --unset-all "credential.$U.helper" 2>/dev/null; git config --local --remove-section "credential.$U" 2>/dev/null; }
   git remote remove "$REMOTE" 2>/dev/null
   for r in $(git for-each-ref --format='%(refname)' "${REF%/*}/" "refs/remotes/$REMOTE/"); do git update-ref -d "$r"; done
-  MADE=no; [ -f "$ST/made-git" ] && MADE=yes
   rm -rf "$ST" "$DUETST"
-  echo "OFF: the copy is no longer sent from this computer, and its snapshots are gone from here."
-  MINE="$(git for-each-ref --format='%(refname)' | head -1)$(git remote | head -1)$(git rev-parse -q --verify HEAD 2>/dev/null)"
-  if [ "$MADE" = yes ] && [ -z "$MINE" ]; then
-    cd "$ROOT" && rm -rf .git && echo "REMOVED: the .git folder the install made, with nothing of the owner in it."
+  echo "OFF: the copy is no longer sent from this computer, and its snapshots are no longer kept here."
+  # No gc here: it could destroy what the owner can still recover, and races other git
+  # commands. Git frees the space by itself over time.
+  if [ "$MADE" = yes ] && [ -z "$OWN" ]; then
+    A=".git-duet-off-$(date '+%Y%m%d-%H%M%S')"
+    mv .git "$A" && echo "SET ASIDE: the .git folder the install made is now $A. The owner can delete that folder once they are sure they do not need it."
+  elif [ "$MADE" = yes ]; then
+    echo "KEPT: the .git folder the install made, because something of the owner's is in it now ($OWN)."
   else
-    git gc -q --prune=now 2>/dev/null
-    if [ "$MADE" = yes ]; then echo "KEPT: the .git folder the install made, because the owner's own work is in it now."
-    else echo "KEPT: the .git folder that was here before; only the copy's part was taken out."; fi
+    echo "KEPT: the .git folder that was here before; only the copy's part was taken out. Its space comes back by itself over time."
   fi
   echo "LEFT FOR THE OWNER: the repository on GitHub, and the login in the home folder (see the skill)."
   exit 0
@@ -167,7 +186,25 @@ why_of() { case "$1" in secret) echo "looks like it has a password or token insi
 # after it, so a "!" line of the owner's cannot bring a key file back in.
 GLOBAL_IGNORE="$(git config --path --get core.excludesFile 2>/dev/null)"
 [ -n "$GLOBAL_IGNORE" ] || GLOBAL_IGNORE="${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"
-lists() { [ -f "$GLOBAL_IGNORE" ] && { cat "$GLOBAL_IGNORE"; echo; }; cat "$HERE/exclude-base" 2>/dev/null; }
+# When the owner's own list hides the two skill folders (a line such as .claude/),
+# the cloud would never get them. Lines after the owner's bring back exactly those
+# two folders, and hide again the rest of each folder the owner hid, so nothing
+# else of the owner's comes back. The fixed list still comes after them.
+SKA=".claude/skills/duet"; SKB=".claude/skills/$(basename "$HERE")"
+reinclude() {
+  [ -f "$GLOBAL_IGNORE" ] || return 0
+  hid() { [ -e "$1" ] && git -c core.excludesFile="$GLOBAL_IGNORE" check-ignore -q --no-index -- "$1" 2>/dev/null; }
+  local l1=0 l2=0 any=0 f
+  hid .claude && l1=1
+  { [ "$l1" = 1 ] || hid .claude/skills; } && l2=1
+  [ "$l2" = 1 ] && any=1
+  for f in "$SKA" "$SKB" "$SKA"/* "$SKB"/*; do [ "$any" = 1 ] && break; hid "$f" && any=1; done
+  [ "$l1" = 1 ] && printf '!/.claude/\n/.claude/*\n'
+  [ "$l2" = 1 ] && printf '!/.claude/skills/\n/.claude/skills/*\n'
+  [ "$any" = 1 ] && printf '!/%s/\n!/%s/**\n!/%s/\n!/%s/**\n' "$SKA" "$SKA" "$SKB" "$SKB"
+  return 0
+}
+lists() { [ -f "$GLOBAL_IGNORE" ] && { cat "$GLOBAL_IGNORE"; echo; reinclude; }; cat "$HERE/exclude-base" 2>/dev/null; }
 write_exclude() {
   cut -d' ' -f2- "$ST/held-reasons" > "$ST/held-paths" 2>/dev/null
   { lists; while IFS= read -r p; do [ -n "$p" ] && pat "$p"; done < "$ST/held-paths"; } > "$EXC"
@@ -205,9 +242,10 @@ rebuild_held_list() {
 
 # Passwords and tokens. Each alternative must start a word, so a long note
 # name with "sk-" inside it is not mistaken for a key. An address with a
-# password in it (postgres://user:password@host) counts as one.
+# password in it counts as one: a scheme, two slashes, a user (maybe empty),
+# a colon, the password, then the at sign before the host.
 B='(^|[^A-Za-z0-9_-])'
-PAT="${B}(sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9_-]{32,}|sk_[a-f0-9]{40,}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{80,}|hf_[A-Za-z0-9]{30,}|(ntn|secret)_[A-Za-z0-9]{40,}|sbp_[A-Za-z0-9]{30,}|[sr]k_(live|test)_[A-Za-z0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{20,}|[A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@]+:[^/[:space:]@]+@|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|[0-9]{8,10}:[A-Za-z0-9_-]{35})|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+PAT="${B}(sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9_-]{32,}|sk_[a-f0-9]{40,}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{80,}|hf_[A-Za-z0-9]{30,}|(ntn|secret)_[A-Za-z0-9]{40,}|sbp_[A-Za-z0-9]{30,}|[sr]k_(live|test)_[A-Za-z0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{20,}|[A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@]*:[^/[:space:]@]+@|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|[0-9]{8,10}:[A-Za-z0-9_-]{35})|-----BEGIN [A-Z ]*PRIVATE KEY-----"
 
 # A file held for a secret comes back by itself once the secret is gone from it.
 if [ -s "$ST/held-reasons" ]; then
