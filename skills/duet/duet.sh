@@ -86,8 +86,9 @@ if [ "$CMD" = "open" ]; then
   SEEN=" "
   for r in $(git for-each-ref --sort=-refname --format='%(refname)' refs/remotes/origin/duet/); do
     t="$(git rev-parse "$r")"
-    case "$SEEN" in *" $t "*) continue ;; esac
-    SEEN="$SEEN$(git log --format=%b "origin/main..$t" | sed -n 's/^carried \([0-9a-f]\{40\}\)$/\1/p' | tr '\n' ' ')"
+    IN="$(git log --format=%b "origin/main..$t" | sed -n 's/^carried \([0-9a-f]\{40\}\)$/\1/p' | tr '\n' ' ')"
+    case "$SEEN" in *" $t "*) SEEN="$SEEN$IN"; continue ;; esac
+    SEEN="$SEEN$IN"
     grep -q "^$t" "$BROUGHT" 2>/dev/null && continue
     carry "$t" && echo "CARRIED ${r#refs/remotes/origin/}"
   done
@@ -151,24 +152,28 @@ base_of() { awk 'NR==FNR{a[$0];next} $0 in a{print;exit}' <(git rev-list "$1") <
 # done: "<snapshot> <old blob> <new blob> <branch> <path>". A change was decided on
 # here when that snapshot was the latest. A branch that started from that snapshot
 # or before it may carry the same change again, and it is skipped. One that started
-# later made the change on purpose, and it counts as new. The branch that was marked
-# is measured only by its own last mark: it may go back to an earlier version.
+# later made the change on purpose, and it counts as new. Two more cases are not done:
+# the branch that was marked went on to another version, and this computer holds an
+# earlier step of the same branch, so the work went on, or back, after that step.
 marks() { P="$1" awk '{i=length($1 $2 $3 $4)+5} substr($0,i)==ENVIRON["P"] {print $1,$2,$3,$4}' "$DONE"; }
-is_done() { # <base> <old> <new> <path> <branch>
+is_done() { # <base> <old> <new> <path> <tip>
   local at o n b own=1 any=1
   while read -r at o n b; do
     git merge-base --is-ancestor "$1" "$at" 2>/dev/null || continue
-    if [ "$b" = "$5" ]; then own=2; [ "$o $n" = "$2 $3" ] && own=0; elif [ "$o $n" = "$2 $3" ]; then any=0; fi
+    if [ "$b" = "$B" ]; then own=2; [ "$o $n" = "$2 $3" ] && own=0; elif [ "$o $n" = "$2 $3" ]; then any=0; fi
   done < <(marks "$4")
-  case "$own" in 0) return 0 ;; 2) return 1 ;; *) return "$any" ;; esac
+  case "$own" in 0) return 0 ;; 2) return 1 ;; esac
+  [ "$any" = 0 ] || return 1
+  at="$(local_blob "$4")"; [ "$at" != "$3" ] && own_step "$1" "$5" "$4" "$at" && return 1
+  return 0
 }
 mark() { printf '%s %s %s %s %s\n' "$SNAP" "$1" "$2" "$B" "$3" >> "$DONE"; }
 
 # A folder on the way that is a link could lead outside the system.
 through_link() { local d="$1"; while [ "$d" != "${d%/*}" ]; do d="${d%/*}"; [ -L "$d" ] && return 0; done; [ -L "$1" ]; }
 local_blob() { if [ -f "$1" ]; then git hash-object --path="$1" -- "$1" 2>/dev/null || echo unreadable; elif [ -e "$1" ]; then echo folder; else echo none; fi; }
-# The version on this computer is an earlier step of this same branch.
-own_step() { g log --format= --raw --no-abbrev --no-renames -m "$1..$2" -- ":(literal)$3" | grep -q " $4 "; }
+# The version on this computer was written by an earlier step of this same branch.
+own_step() { g log --format= --raw --no-abbrev --no-renames -m "$1..$2" -- ":(literal)$3" | awk -v b="$4" '$4==b{f=1} END{exit !f}'; }
 beside() { # a free name next to the file
   local d="$1" e="" n; case "${d##*/}" in *.*) e=".${d##*.}"; d="${d%.*}" ;; esac
   n="$d (מדואט)$e"; local i=2; while [ -e "$n" ]; do n="$d (מדואט $i)$e"; i=$((i+1)); done; printf '%s' "$n"
@@ -186,15 +191,15 @@ write_file() { # <blob> <path in the branch> <target> <expected local blob>
 # One line for every change in a branch that is not settled yet:
 #   <kind> TAB <old blob> TAB <new blob> TAB <blob here> TAB <path>
 # kind: new | update | same | conflict | wait-new | wait-update | wait-conflict | wait-delete | odd | locked
-raw_changes() { # <base> <tip>: what git sees, and what this branch brought here before and then took back
+raw_changes() { # <base> <tip>: what git sees, and what the branch wrote and then took back, when this computer holds it
   g diff --raw -z --no-renames --no-abbrev "$1" "$2"
-  local at o n b p ob nb
-  B="$B" awk '$4==ENVIRON["B"] {p=substr($0,length($1 $2 $3 $4)+5); if(!(p in s)){s[p];print p}}' "$DONE" | while IFS= read -r p; do
-    odd_name "$p" && continue
-    read -r at o n b < <(marks "$p" | awk -v b="$B" '$4==b' | tail -1)
-    git merge-base --is-ancestor "$1" "$at" 2>/dev/null || continue
+  local p ob nb lb
+  g log --format= --name-only -z --no-renames -m "$1..$2" | tr '\0' '\n' | sort -u | while IFS= read -r p; do
+    [ -n "$p" ] && ! odd_name "$p" && ! through_link "$p" || continue
     ob="$(git rev-parse -q --verify "$1:$p" || echo $ZERO)"; nb="$(git rev-parse -q --verify "$2:$p" || echo $ZERO)"
-    [ "$ob" = "$nb" ] && [ "$n" != "$nb" ] || continue
+    [ "$ob" = "$nb" ] || continue
+    lb="$(local_blob "$p")"; case "$lb" in none|folder|unreadable|"$nb") continue ;; esac
+    own_step "$1" "$2" "$p" "$lb" || continue
     if [ "$nb" = "$ZERO" ]; then printf ':100644 000000 %s %s D\0%s\0' "$ZERO" "$ZERO" "$p"; else printf ':100644 100644 %s %s M\0%s\0' "$ob" "$nb" "$p"; fi
   done
 }
@@ -204,9 +209,9 @@ changes() {
   while IFS= read -r -d '' meta && IFS= read -r -d '' p; do
     set -- $meta; ob="$3"; nb="$4"; st="$5"; lb=none
     if odd_name "$p" || [ "$2" = "120000" ] || [ "$2" = "160000" ] || through_link "$p"; then
-      p="$(printf '%s' "$p" | tr '[:cntrl:]' '?')"; k=odd; is_done "$base" "$ob" "$nb" "$p" "$B" && continue
+      p="$(printf '%s' "$p" | tr '[:cntrl:]' '?')"; k=odd; is_done "$base" "$ob" "$nb" "$p" "$tip" && continue
     else
-      is_done "$base" "$ob" "$nb" "$p" "$B" && continue
+      is_done "$base" "$ob" "$nb" "$p" "$tip" && continue
       lb="$(local_blob "$p")"
       if [ "$lb" = unreadable ]; then k=locked
       elif [ "$st" = "D" ]; then [ "$lb" = none ] && continue; k=wait-delete
@@ -258,34 +263,42 @@ find_branch() { # <branch> <sha>: the owner's yes is for what was shown, nothing
 
 case "$CMD" in
   list|bring)
-    N=0; WAIT=0
+    N=0; WAIT=0; : > "$ST/asked"
     for ref in $(branches); do
-      tip="$(git rev-parse "$ref")"; B="${ref#refs/remotes/$R/}"
+      tip="$(git rev-parse -q --verify "$ref")" || continue
+      HOLD=""; B="${ref#refs/remotes/$R/}"
       settled "$tip" && continue
-      case "$B" in merged/*) asked_already "$tip" && continue ;; esac
       changes "$tip" > "$ST/changes"
-      [ -s "$ST/changes" ] || { [ "$CMD" = bring ] && settle "$tip"; continue; }
+      case "$B" in merged/*) if asked_already "$tip"; then
+        HOLD=1; M="$(grep '^wait-' "$ST/changes" | cut -f3,5 | grep -vxFf "$ST/asked" | grep -c .)"
+        [ "$M" = 0 ] || echo "LATER: $M more change(s) from what was merged on GitHub will be asked about after the ones above are settled"
+        grep -v '^wait-' "$ST/changes" > "$ST/ready"; mv -f "$ST/ready" "$ST/changes"; fi ;; esac
+      [ -s "$ST/changes" ] || { [ "$CMD" = bring ] && [ -z "$HOLD" ] && settle "$tip"; continue; }
       if [ "$(cat "$ST/changes")" = "UNRELATED" ]; then echo "BRANCH $B does not come from this backup, left alone"; continue; fi
       N=$((N+1)); echo "BRANCH $B ${tip:0:10} | $(note_of "$tip")"
       w=0
       while IFS="$TAB" read -r k ob nb lb p; do
         case "$k" in
-          wait-*) w=$((w+1)); WAIT=$((WAIT+1)); echo "  WAITS FOR A YES (${k#wait-}) $p" ;;
+          wait-*) w=$((w+1)); WAIT=$((WAIT+1)); printf '%s\t%s\n' "$nb" "$p" >> "$ST/asked"; echo "  WAITS FOR A YES (${k#wait-}) $p" ;;
           *) if [ "$CMD" = bring ]; then take "$k" "$ob" "$nb" "$lb" "$p" | sed 's/^/  /'; else [ "$k" = same ] || echo "  READY ($k) $p"; fi ;;
         esac
       done < "$ST/changes"
-      [ "$CMD" = bring ] && [ "$w" = 0 ] && [ -z "$(changes "$tip")" ] && settle "$tip"
+      [ "$CMD" = bring ] && [ -z "$HOLD" ] && [ "$w" = 0 ] && [ -z "$(changes "$tip")" ] && settle "$tip"
     done
     if [ "$N" = 0 ]; then echo "NOTHING WAITS: everything from the cloud is already here"
     elif [ "$CMD" = bring ]; then echo "DONE: $N branch(es) read, $WAIT change(s) wait for the owner's yes"; fi
     ;;
   show)
     TIP="$(git rev-parse -q --verify "refs/remotes/$R/${2:-}^{commit}")" || stop "there is no branch ${2:-}"
-    B="$2"; BASE="$(base_of "$TIP")"; [ -n "$BASE" ] || stop "the branch does not come from this backup"
+    B="$2"; [ -n "$(base_of "$TIP")" ] || stop "the branch does not come from this backup"
+    EMPTY="$(git hash-object -w -t blob --stdin < /dev/null)"
     echo "BRANCH $2 ${TIP:0:10}"
     changes "$TIP" | while IFS="$TAB" read -r k ob nb lb p; do
       case "$k" in wait-*) echo "----- ${k#wait-} $p"
-        T="$(g diff --no-color --no-ext-diff --no-renames "$BASE" "$TIP" -- ":(literal)$p" | sed -n '/^@@/,$p;/^Binary/p')"
+        # against what is on this computer now, because that is what a yes would change
+        [ "$nb" = "$ZERO" ] && nb="$EMPTY"
+        case "$lb" in none) lb="$EMPTY" ;; folder|unreadable) lb="$ob"; [ "$lb" = "$ZERO" ] && lb="$EMPTY" ;; *) git hash-object -w --path="$p" -- "$p" >/dev/null 2>&1 ;; esac
+        T="$(g diff --no-color --no-ext-diff "$lb" "$nb" | sed -n '/^@@/,$p;/^Binary/p')"
         if [ -n "$T" ]; then printf '%s\n' "$T"; else echo "(an empty file)"; fi ;; esac
     done
     ;;

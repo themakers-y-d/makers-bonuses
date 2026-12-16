@@ -55,6 +55,8 @@ Finished work enters without a question. Read the lines and tell the owner in He
 
 • `KEPT` after a yes to a deletion: the version here is not in the backup, so it was not removed. Say so.
 
+• `LATER`: more questions come after these are answered. Run `bring` again then.
+
 • `SKIPPED`: a link, or a name this computer cannot keep. Say which one, and offer to ask for it again under a plain name.
 
 • `NOTHING WAITS`: say that everything from the cloud is already here.

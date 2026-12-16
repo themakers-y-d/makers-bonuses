@@ -12,7 +12,7 @@ Duet, Claude's personal assistant that also works from the phone, gets to know t
 
 **What it stands on.** The backup gift: the private copy of the system on the owner's GitHub. Without it there is nothing for Duet to open. Step 2 checks, and this install never builds another copy.
 
-**What you install.** One skill, `duet`, and a small update to the `backup` skill so that it stays quiet in the cloud. Nothing runs in the background and there is no scheduled job.
+**What you install.** One skill, `duet`, and a small update to the `backup` skill so that it stays quiet in the cloud and knows this road. Nothing runs in the background and there is no scheduled job.
 
 **What you cannot do.** You do not see Duet and cannot open it. The owner does steps 4, 5 and 6 on their own screen, one at a time, and tells you what they see.
 
@@ -104,13 +104,14 @@ sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum
 get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$2" ] && mkdir -p "$(dirname "$S/$1")" && cp "$T/f" "$S/$1.new" && mv -f "$S/$1.new" "$S/$1" && echo "OK $1" || echo "PROBLEM $1"; }
 get duet/SKILL.md 780337339562eb26304aa709069416800db794e24fe075623c6cfbcc2ea4e2e9
 get duet/duet.sh 71f272f5b14a64154930fd28e2add5be67c92bcab9762f2fd5e24c9ca2aeef67
-get backup/backup.sh 6bdff33f5c3a228b394d9c0dbe84aef6539ede6a02c9cb674f8d1cdb4b925935
+get backup/backup.sh x
+get backup/SKILL.md x
 rm -rf "$T"
 )
 bash .claude/skills/backup/backup.sh now; bash .claude/skills/duet/duet.sh list
 ```
 
-Expected: three lines starting `OK`, then `BACKED UP`, then `NOTHING WAITS`. `PROBLEM` beside a file: run the block once more; again, the download does not go through now, stop and say that nothing changed. `PROBLEM` from the backup: handle it with the `backup` skill before going on, because Duet sees only what was backed up. `BUSY`: wait a minute and run the last line again.
+Expected: four lines starting `OK`, then `BACKED UP`, then `NOTHING WAITS`. `PROBLEM` beside a file: run the block once more; again, the download does not go through now, stop and say that nothing changed. `PROBLEM` from the backup: handle it with the `backup` skill before going on, because Duet sees only what was backed up. `BUSY`: wait a minute and run the last line again.
 
 ### שלב 4. Open the private copy to Claude
 

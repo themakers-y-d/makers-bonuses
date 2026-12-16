@@ -27,7 +27,7 @@ bash .claude/skills/backup/backup.sh now
 
 • `no internet connection`: say so, nothing is lost, the next session retries.
 • `GitHub refused the upload` with `Authentication` or `403` in it: the login expired. Run `~/.makers-backup/gh/bin/gh auth login --web --clipboard --git-protocol https` in the background (on Windows the file is `gh.exe`), give the owner the code from its output and https://github.com/login/device, wait for `Logged in`, and back up again.
-• `GitHub refused the upload` with `rejected` or `fetch first`: GitHub has snapshots this computer does not, almost always because the backup was also connected on another computer. Never force. Say that one backup can only come from one computer, and ask which computer is the main one.
+• `GitHub refused the upload` with `rejected` or `fetch first`: GitHub has something this computer does not. When `.claude/skills/duet/duet.sh` exists, run `bash .claude/skills/duet/duet.sh bring` first, handle what it says with the `duet` skill, and back up again: work from Duet was probably merged on GitHub. When there is no such skill, or `bring` prints a `NOTE` about another computer, it is almost always because the backup was also connected on another computer. Never force. Say that one backup can only come from one computer, and ask which computer is the main one.
 
 ## Files kept out on purpose
 

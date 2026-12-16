@@ -10,6 +10,7 @@ t() { local n="$1"; shift; if "$@"; then ok "$n"; else echo "FAIL $n"; fail=$((f
 has() { case "$OUT" in *"$1"*) return 0 ;; *) echo "   wanted: $1"; printf '%s\n' "$OUT" | sed 's/^/   | /'; return 1 ;; esac; }
 hasnt() { ! case "$OUT" in *"$1"*) true ;; *) false ;; esac; }
 is() { [ "$(tr -d '\r' < "$1" 2>/dev/null)" = "$2" ] || { echo "   $1 holds: $(cat "$1" 2>/dev/null)"; return 1; }; }
+is_n() { [ "$1" = "$2" ] || { echo "   $1 and not $2"; printf '%s\n' "$OUT" | sed 's/^/   | /'; return 1; }; }
 PC="$HOME/Desktop/המערכת שלי"; HUB="$RUN/hub.git"; D=.claude/skills/duet/duet.sh
 git init -q --bare "$HUB"
 mkdir -p "$PC/.claude/skills/duet" "$PC/1-me" "$PC/2-makers/morty" "$PC/3-work/now" "$PC/4-learned"
@@ -129,6 +130,19 @@ cloud d1; again 'echo v2 > 3-work/now/plan.md'; again 'echo v3 > 3-work/now/plan
 again 'echo "plan 3" > 3-work/now/plan.md'; t "and back to where it started" is 3-work/now/plan.md "plan 3"
 again 'echo d > 3-work/now/draft.md'; again 'git mv 3-work/now/draft.md 3-work/now/final.md'; t "a rename after it was brought brings the new name" is 3-work/now/final.md d; t "and asks about the old one" has "WAITS FOR A YES (delete) 3-work/now/draft.md"
 backup; pc approve "$BR" "${TIP:0:10}"; t "which goes after a yes" [ ! -e 3-work/now/draft.md ]; backup
+# Romi, third review: work that is undone in a later session, before the computer was open and after
+cd "$PC"; echo plan > 3-work/now/plan.md; backup
+cloud x1; echo v2 > 3-work/now/plan.md; send x1; cloud x2; echo plan > 3-work/now/plan.md; send x2; pc bring; pc bring; t "a later session that undoes is followed" is 3-work/now/plan.md plan; backup
+cloud y1; echo v2 > 3-work/now/plan.md; send y1; pc bring; cloud y2; echo v3 > 3-work/now/plan.md; send y2; cloud y3; echo v2 > 3-work/now/plan.md; send y3; pc bring; pc bring; t "v2, v3 and v2 again in three sessions" is 3-work/now/plan.md v2; backup
+cloud z1; echo post > 3-work/now/d4.md; send z1; cloud z2; git mv 3-work/now/d4.md 3-work/now/f4.md; send z2; W="$BR"; WT="$TIP"; cloud z3; echo o > 3-work/now/o4.md; send z3; cloud z4
+t "a file that was renamed does not come back in a fourth session" [ ! -e 3-work/now/d4.md ]; t "and the new name is there" [ -e 3-work/now/f4.md ]
+pc bring; t "the old name is asked about" has "WAITS FOR A YES (delete) 3-work/now/d4.md"; pc show "$W"; t "show prints what would go" has "-post"; backup; pc approve "$W" "${WT:0:10}"; t "and goes after a yes" [ ! -e 3-work/now/d4.md ]; backup
+cloud own; echo o2 > 3-work/now/plan.md; send own; pc bring; backup; cloud own2; echo n > 3-work/now/n5.md; send own2; echo v2 > "$PC/3-work/now/plan.md"; pc bring; t "what the owner put back by hand stays" is 3-work/now/plan.md v2; backup
+cloud w1; echo "voice B" > 1-me/voice.md; send w1; pc bring; pc approve "$BR" "${TIP:0:10}"; cd "$RUN/cloud"; echo "new voice" > 1-me/voice.md; send w1; pc bring; pc show "$BR"; t "show of a change that was taken back is not an empty file" has "+new voice"; pc decline "$BR" "${TIP:0:10}"; pc bring; t "and a no to it holds" has "NOTHING WAITS"; t "with the text as it was" is 1-me/voice.md "voice B"; backup
+# two branches merged, one was deleted, and the other waits
+cloud q1; mv "$RUN/cloud" "$RUN/q1"; cloud q2; cd "$RUN/q1"; echo q1 > 3-work/now/q1.md; CLAUDE_CODE_REMOTE=true bash $D close q1 >/dev/null; A="$(git symbolic-ref --short HEAD)"; cd "$RUN/cloud"; echo "voice C" > 1-me/voice.md; send q2
+merge --no-ff -m "Merge one"; B1="$BR"; BR="$A"; merge --no-ff -m "Merge two"; BR="$B1"; git --git-dir="$HUB" branch -q -D "$A"
+pc bring; t "finished work from a deleted branch is not held by another question" is 3-work/now/q1.md q1; t "which is asked once" is_n "$(printf '%s\n' "$OUT" | grep -c 'WAITS FOR A YES')" 1; t "and nothing is promised for later" hasnt "LATER"; pc approve "$BR" "${TIP:0:10}"; pc bring; t "and then all is settled" has "NOTHING WAITS"; backup; t "with a backup" has "BACKED UP"
 # a file that cannot be read
 cloud lock; echo cloud > 3-work/now/plan.md; send lock; chmod 000 "$PC/3-work/now/plan.md"
 if ! cat "$PC/3-work/now/plan.md" >/dev/null 2>&1; then pc bring; t "an unreadable file is a failure, not a file without a name" has "FAILED 3-work/now/plan.md"; t "nothing strange was written" [ -z "$(find "$PC" -maxdepth 1 -name '*מדואט*')" ]; fi
@@ -136,9 +150,10 @@ chmod 644 "$PC/3-work/now/plan.md"; pc bring; t "and it arrives once it can be r
 cd "$PC"; if echo z > 'a\tb' 2>/dev/null && [ -e 'a\tb' ] && [ ! -d a ]; then rm -f 'a\tb'; cloud bs; echo z > '3-work/now/a\tb.md'; send bs; pc bring; t "a name with a backslash is skipped" has "SKIPPED"; pc bring; t "once" has "NOTHING WAITS"; fi
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
-BLOCK="$(awk '/^\($/{f=1} f{print} /^\)$/{f=0}' "$REPO/duet/INSTALL-makers.md" | tr -d '\r' | sed "s#^P=\"[^\"]*\"#P=\"file://$RUN/kit\"#")"
-for f in duet/SKILL.md duet/duet.sh backup/backup.sh; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done
-for s in bash zsh; do command -v "$s" >/dev/null 2>&1 || continue; I="$RUN/install $s"; mkdir -p "$I"; cd "$I"; OUT="$("$s" -c "$BLOCK" 2>&1)"
-  t "the install block works in $s" [ "$(printf '%s\n' "$OUT" | grep -c '^OK ')" = 3 ]; t "and leaves no half file ($s)" [ "$(find .claude -type f | wc -l | tr -d ' ')" = 3 ]
+BLOCK="$(awk '/^\($/{f=1} f{print} /^\)$/{f=0}' "$REPO/duet/INSTALL-makers.md" | tr -d '\r')"
+for f in duet/SKILL.md duet/duet.sh backup/backup.sh backup/SKILL.md; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done
+mkdir -p "$RUN/bin3"; printf '#!/bin/bash\nfor a; do case "$a" in https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/*/skills/*) exec cat "%s/kit/${a##*/skills/}" ;; esac; done\nexit 22\n' "$RUN" > "$RUN/bin3/curl"; chmod +x "$RUN/bin3/curl"
+for s in bash zsh; do command -v "$s" >/dev/null 2>&1 || continue; I="$RUN/install $s"; mkdir -p "$I"; cd "$I"; OUT="$(PATH="$RUN/bin3:$PATH" "$s" -c "$BLOCK" 2>&1)"; N="$(printf '%s\n' "$OUT" | grep -c '^OK ')"
+  t "the install block works in $s" is_n "$N" 4; t "and leaves no half file ($s)" is_n "$(find .claude -type f | wc -l | tr -d ' ')" 4
 done
 echo "RESULT $pass passed, $fail failed on $(uname -s)"; [ "$fail" = 0 ]
