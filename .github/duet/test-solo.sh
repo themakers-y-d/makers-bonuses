@@ -90,7 +90,7 @@ cat > "$FAKE" <<'GH'
 #!/bin/bash
 printf '%s|%s|%s\n' "${GH_CONFIG_DIR-none}" "${GH_TOKEN-unset}" "$*" >> "$HOME/.duet-backup/calls"
 case "$*" in
-  "auth login "*) echo "! First copy your one-time code: ABCD-1234"; [ -f "$HOME/.duet-backup/slow" ] && sleep 20 ;;
+  "auth login "*) echo "! First copy your one-time code: ABCD-1234"; [ -f "$HOME/.duet-backup/slow" ] && exec -a "$0 $*" /bin/sleep 20 ;;   # waits, seen by ps as our gh's login
   "auth git-credential get") cat >/dev/null; echo "username=someone"; echo "password=cfg=$GH_CONFIG_DIR" ;;
   "api user --jq .login") echo someone ;;
   "repo view someone/duet-backup") [ -f "$HOME/.duet-backup/made" ] ;;
@@ -233,6 +233,14 @@ touch "$HOME/.duet-backup/slow"; bash "$HOME/.duet-backup/gh.sh" login >/dev/nul
 OUT="$(bash "$HOME/.duet-backup/gh.sh" login 2>&1)"; P2="$(cat "$HOME/.duet-backup/login.out.pid")"; t "login twice: the second gives a code" has "ABCD-1234"
 i=0; while kill -0 "$P1" 2>/dev/null && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
 t "login twice: the first login, still waiting, is stopped" not kill -0 "$P1"; t "login twice: and the second one waits" kill -0 "$P2"; kill "$P2" 2>/dev/null; rm -f "$HOME/.duet-backup/slow"
+# Romi: a number in the pid file that now belongs to something else is never stopped, even when it names our gh
+FG="$HOME/.duet-backup/gh/bin/gh"
+tail -f "$FG" >/dev/null 2>&1 & R1=$!
+/bin/bash -c 'exec -a "$0 api user --jq .login" /bin/sleep 20' "$FG" & R2=$!
+/bin/bash -c 'exec -a "$0 auth git-credential get" /bin/sleep 20' "$FG" & R3=$!
+sleep 1; for r in "$R1:tail -f of our gh" "$R2:another call of our gh" "$R3:git's login call of our gh"; do echo "${r%%:*}" > "$HOME/.duet-backup/login.out.pid"; bash "$HOME/.duet-backup/gh.sh" login >/dev/null 2>&1; sleep 1; t "login: not stopped: ${r#*:}" kill -0 "${r%%:*}"; done
+for v in 1 0 -5 "12 34" abc; do echo "$v" > "$HOME/.duet-backup/login.out.pid"; OUT="$(bash "$HOME/.duet-backup/gh.sh" login 2>&1)"; t "login: a pid file holding '$v' is passed over, and the code still comes" has "ABCD-1234"; done
+kill "$R1" "$R2" "$R3" 2>/dev/null
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(block 'the skills')"
