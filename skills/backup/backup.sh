@@ -7,6 +7,10 @@
 #                      start a backup in the background if the last try is 3+ hours old
 #   backup.sh stop     Stop hook: same 3-hour throttle, background, never prints
 #   backup.sh status   print the state, for the agent to read to the owner
+#   backup.sh off      disconnect for good, after the owner's yes and after the two
+#                      hooks were removed: the remote, its login lines, the snapshots
+#                      and their space in .git, and .git itself only when the install
+#                      made it and the owner has nothing of their own in it
 #
 # How it stays out of the owner's way: the snapshot is built in its own index
 # file, kept on its own ref (refs/makers/backup) and sent to its own remote
@@ -28,6 +32,7 @@ EVERY=10800                 # 3 hours between automatic tries
 STALE=172800                # 48 hours without a good backup = tell the owner
 REF="refs/makers/backup"
 REMOTE="makers-backup"
+DUETST=".git/makers-duet"   # where the duet engine keeps its state
 EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -70,6 +75,33 @@ report_start() {
     cp "$ST/held" "$ST/held.told" 2>/dev/null
   fi
 }
+
+if [ "$MODE" = "off" ]; then
+  # The hooks go first, or the next session start would set the folder up again.
+  if grep -qs "skills/$(basename "$HERE")/backup.sh" .claude/settings.local.json .claude/settings.json; then
+    echo "PROBLEM: remove the two hooks that run $(basename "$HERE")/backup.sh from .claude/settings.local.json first, then run off again."
+    exit 1
+  fi
+  OWNER=$(cat "$ST/lock/pid" 2>/dev/null)
+  if [ -n "$OWNER" ] && kill -0 "$OWNER" 2>/dev/null; then echo "BUSY: a backup is running right now. Try again in a few minutes."; exit 1; fi
+  U="$(git config --get "remote.$REMOTE.url" 2>/dev/null)"
+  [ -n "$U" ] && { git config --local --unset-all "credential.$U.helper" 2>/dev/null; git config --local --remove-section "credential.$U" 2>/dev/null; }
+  git remote remove "$REMOTE" 2>/dev/null
+  for r in $(git for-each-ref --format='%(refname)' "${REF%/*}/" "refs/remotes/$REMOTE/"); do git update-ref -d "$r"; done
+  MADE=no; [ -f "$ST/made-git" ] && MADE=yes
+  rm -rf "$ST" "$DUETST"
+  echo "OFF: the copy is no longer sent from this computer, and its snapshots are gone from here."
+  MINE="$(git for-each-ref --format='%(refname)' | head -1)$(git remote | head -1)$(git rev-parse -q --verify HEAD 2>/dev/null)"
+  if [ "$MADE" = yes ] && [ -z "$MINE" ]; then
+    cd "$ROOT" && rm -rf .git && echo "REMOVED: the .git folder the install made, with nothing of the owner in it."
+  else
+    git gc -q --prune=now 2>/dev/null
+    if [ "$MADE" = yes ]; then echo "KEPT: the .git folder the install made, because the owner's own work is in it now."
+    else echo "KEPT: the .git folder that was here before; only the copy's part was taken out."; fi
+  fi
+  echo "LEFT FOR THE OWNER: the repository on GitHub, and the login in the home folder (see the skill)."
+  exit 0
+fi
 
 if [ "$MODE" = "status" ]; then
   if [ -f "$ST/ok" ]; then
@@ -128,17 +160,25 @@ EXC="$ST/exclude"
 pat() { printf '/%s\n' "$(printf '%s' "$1" | sed -e 's/[][*?\\!#]/\\&/g' -e 's/ $/\\ /')"; }
 # held-reasons: one line per held file, "<code> <path>", code is one word.
 why_of() { case "$1" in secret) echo "looks like it has a password or token inside" ;; big) echo "bigger than 49 MB" ;; nested) echo "a separate git project, its files are not in the backup" ;; *) echo "$1" ;; esac; }
+# The owner's own global ignore list, the one their git reads when nothing else is
+# set: core.excludesFile, else $XDG_CONFIG_HOME/git/ignore, else ~/.config/git/ignore.
+# Setting core.excludesFile below replaces it, so its lines are copied in first:
+# what the owner's git hides stays hidden from GitHub too. The fixed list comes
+# after it, so a "!" line of the owner's cannot bring a key file back in.
+GLOBAL_IGNORE="$(git config --path --get core.excludesFile 2>/dev/null)"
+[ -n "$GLOBAL_IGNORE" ] || GLOBAL_IGNORE="${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"
+lists() { [ -f "$GLOBAL_IGNORE" ] && { cat "$GLOBAL_IGNORE"; echo; }; cat "$HERE/exclude-base" 2>/dev/null; }
 write_exclude() {
   cut -d' ' -f2- "$ST/held-reasons" > "$ST/held-paths" 2>/dev/null
-  { cat "$HERE/exclude-base" 2>/dev/null; while IFS= read -r p; do [ -n "$p" ] && pat "$p"; done < "$ST/held-paths"; } > "$EXC"
+  { lists; while IFS= read -r p; do [ -n "$p" ] && pat "$p"; done < "$ST/held-paths"; } > "$EXC"
 }           # relative on purpose: the same on Mac and in Git Bash
 G() { GIT_INDEX_FILE="$IDX" git -c core.excludesFile="$EXC" -c core.quotepath=off -c core.longpaths=true "$@"; }
 
 # A run killed halfway (timeout, sleep, shutdown) can leave the index locked.
 rm -f "$IDX.lock"
-# A new version of the fixed list may exclude files the kept index already
-# holds; start the index over when the list changed.
-LISTSUM=$(git hash-object "$HERE/exclude-base" 2>/dev/null)
+# A new version of the fixed list, or a new line in the owner's own list, may
+# exclude files the kept index already holds; start the index over when they changed.
+LISTSUM=$(lists | git hash-object --stdin 2>/dev/null)
 [ "$LISTSUM" = "$(cat "$ST/exclude-base.sum" 2>/dev/null)" ] || { rm -f "$IDX"; echo "$LISTSUM" > "$ST/exclude-base.sum"; }
 
 # What never goes to GitHub: the fixed list beside this script, plus files this
@@ -164,9 +204,10 @@ rebuild_held_list() {
 }
 
 # Passwords and tokens. Each alternative must start a word, so a long note
-# name with "sk-" inside it is not mistaken for a key.
+# name with "sk-" inside it is not mistaken for a key. An address with a
+# password in it (postgres://user:password@host) counts as one.
 B='(^|[^A-Za-z0-9_-])'
-PAT="${B}(sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9_-]{32,}|sk_[a-f0-9]{40,}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{80,}|hf_[A-Za-z0-9]{30,}|(ntn|secret)_[A-Za-z0-9]{40,}|sbp_[A-Za-z0-9]{30,}|sk_live_[A-Za-z0-9]{20,}|rk_live_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|[0-9]{8,10}:[A-Za-z0-9_-]{35})|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+PAT="${B}(sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9_-]{32,}|sk_[a-f0-9]{40,}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|GOCSPX-[A-Za-z0-9_-]{20,}|EAA[A-Za-z0-9]{80,}|hf_[A-Za-z0-9]{30,}|(ntn|secret)_[A-Za-z0-9]{40,}|sbp_[A-Za-z0-9]{30,}|[sr]k_(live|test)_[A-Za-z0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{20,}|[A-Za-z][A-Za-z0-9+.-]*://[^/[:space:]:@]+:[^/[:space:]@]+@|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.|[0-9]{8,10}:[A-Za-z0-9_-]{35})|-----BEGIN [A-Z ]*PRIVATE KEY-----"
 
 # A file held for a secret comes back by itself once the secret is gone from it.
 if [ -s "$ST/held-reasons" ]; then
@@ -184,9 +225,15 @@ if [ -s "$ST/held-reasons" ]; then
 fi
 
 # Big files first: GitHub refuses anything over 100 MB and warns over 50.
+# Folders the fixed list leaves out whole (node_modules/ and the like) are not
+# walked at all: on a code project they hold most of the files.
+PRUNE=(-name .git)
+while IFS= read -r d; do [ -n "$d" ] && PRUNE+=(-o -name "${d%/}"); done <<EOF
+$(tr -d '\r' < "$HERE/exclude-base" 2>/dev/null | LC_ALL=C grep -E '^[A-Za-z0-9._-]+/$')
+EOF
 while IFS= read -r -d '' f; do
   f="${f#./}"; G check-ignore -q --no-index -- "$f" 2>/dev/null || hold big "$f"
-done < <(find . -path ./.git -prune -o -type f -size +49M -print0 2>/dev/null)
+done < <(find . \( "${PRUNE[@]}" \) -prune -o -type f -size +49M -print0 2>/dev/null)
 
 # The index is kept between runs, so only changed files are read again.
 # --ignore-errors: one locked or unreadable file must not stop the whole backup.

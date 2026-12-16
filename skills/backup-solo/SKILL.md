@@ -27,13 +27,18 @@ bash .claude/skills/duet-backup/backup.sh now
 
 • `no internet connection`: say so, nothing is lost, the next session retries.
 
-• `GitHub refused the upload` with `Authentication` or `403` in it: the login expired. Run `~/.duet-backup/gh/bin/gh auth login --web --clipboard --git-protocol https` in the background (on Windows the file is `gh.exe`), give the owner the code from its output and https://github.com/login/device, wait for `Logged in`, and back up again.
+• `GitHub refused the upload` with `Authentication` or `403` in it: the login expired. Run this in the background, give the owner the code from its output and https://github.com/login/device, wait for `Logged in`, and back up again. The login of the copy lives only in `~/.duet-backup/config`, apart from any GitHub tool the owner has of their own, so never run it without `GH_CONFIG_DIR`:
+
+```bash
+G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
+"$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage 2>&1
+```
 
 • `GitHub refused the upload` with `rejected` or `fetch first`: GitHub has something this computer does not. Run `bash .claude/skills/duet/duet.sh bring` first, handle what it says with the `duet` skill, and back up again: work from Duet was probably merged on GitHub. When `bring` prints a `NOTE` about another computer, say that one copy can only come from one computer, and ask which computer is the main one. Never force.
 
 ## Files kept out on purpose
 
-`status` lists them. A file with something that looks like a token or key inside is kept out so the secret never reaches GitHub. The fix is to move the secret out, into `.env`, which is never backed up; the next backup sees the file is clean and brings it back in by itself. A password written in plain words in a note is not recognised and does go up, so passwords belong in a password manager. A separate git project inside the folder is stored as a pointer only. A file over 49 MB stays out. Videos, audio and zip files are never backed up, by the list in `exclude-base`, and neither is anything the folder's own `.gitignore` leaves out.
+`status` lists them. A file with something that looks like a known kind of token or key inside, or an address with a password in it, is kept out so the secret never reaches GitHub. The fix is to move the secret out, into `.env`, which is never backed up; the next backup sees the file is clean and brings it back in by itself. The check knows common kinds only: a password written in plain words in a note, or a key of a kind it does not know in a file of a name it does not know, does go up, so passwords belong in a password manager. A separate git project inside the folder is stored as a pointer only. A file over 49 MB stays out. By the list in `exclude-base`, never backed up: key and password files by their usual names (`.env`, `.envrc`, `.dev.vars`, `credentials*.json`, `*.pem` and more), database files (`*.sqlite`, `*.db`), videos, audio, zip files, and folders that are rebuilt (`node_modules`, `venv`, `dist`, `build` and the like). Neither is anything the folder's own `.gitignore` leaves out, nor anything the owner's own global ignore list of git leaves out.
 
 ## Bring back a file from the backup
 
@@ -57,4 +62,20 @@ The files come back from GitHub into a new, empty folder: `git clone https://git
 
 ## Switch it off
 
-Remove the two hooks that run `duet-backup/backup.sh` from `.claude/settings.local.json`. The copy stays on GitHub until the owner deletes the repository there, under Settings of `duet-backup`. Duet stops working on this project once the copy stops updating.
+When the owner asks to disconnect Duet from this project ("תנתק את דואט", "תכבה את הגיבוי", "turn it off"), say in one sentence what happens: the copy stops updating, Duet stops working on this project, nothing of their own files changes, and the copy on GitHub stays until they delete it there. After a yes, in this order:
+
+1) Remove the two hooks that run `duet-backup/backup.sh` from `.claude/settings.local.json` with your editing tool, keeping everything else in the file.
+
+2) Run the engine's own disconnect. It refuses while the hooks are still there.
+
+```bash
+bash .claude/skills/duet-backup/backup.sh off
+```
+
+`OFF` is the success. It removes the GitHub address of the copy and its login lines from this folder's git settings, deletes the snapshots and lets git free their space. `REMOVED` means the `.git` folder was made by the install and held nothing of the owner, so it is gone. `KEPT` means it stays: it was there before, or the owner's own work is in it now. Say which, in one sentence.
+
+3) Delete the two skill folders, `.claude/skills/duet` and `.claude/skills/duet-backup`. The folder `from-phone` and everything that came back stay: they are the owner's files.
+
+4) Ask whether Duet is connected on another project of theirs. Only if not, delete `~/.duet-backup` in the home folder: it holds the GitHub tool and the login of the copy, and nothing else.
+
+5) Tell the owner what only they can do, on their screen: delete the copy at https://github.com/<username>/duet-backup/settings , at the bottom under Danger Zone, "Delete this repository"; remove the Claude app at https://github.com/settings/installations ; and delete the rule in Duet, under Settings and then Rules. Until they delete it, the copy on GitHub keeps the files as they were.

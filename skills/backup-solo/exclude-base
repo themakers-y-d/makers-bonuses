@@ -9,6 +9,19 @@ id_rsa*
 id_ed25519*
 .claude/settings.local.json
 .mcp.json
+.envrc
+.dev.vars
+*.tfstate
+*.tfstate.*
+*.tfvars
+credentials*.json
+*service-account*.json
+secrets.*
+.git-credentials
+.pypirc
+.pgpass
+*.jks
+*.keystore
 # Things that are rebuilt, not owned
 node_modules/
 .venv/
@@ -39,13 +52,24 @@ desktop.ini
 *.opus
 *.flac
 *.aac
-# A project folder of any kind: more keys, and folders that are rebuilt
+# A project folder of any kind: more keys, databases, and folders that are rebuilt
 *.key
 .npmrc
 .netrc
+*.sqlite
+*.sqlite3
+*.db
 .vercel/
 .netlify/
 .next/
 .nuxt/
 .cache/
 .terraform/
+venv/
+env/
+target/
+dist/
+build/
+Pods/
+.gradle/
+.turbo/

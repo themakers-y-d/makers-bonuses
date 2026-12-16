@@ -23,4 +23,5 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # the pin check reads the history
       - run: CRLF=${{ matrix.crlf }} bash .github/duet/test-solo.sh . "$RUNNER_TEMP/duet public run" 2>&1 | grep -v '^warning'; exit "${PIPESTATUS[0]}"

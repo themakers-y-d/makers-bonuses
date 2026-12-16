@@ -41,16 +41,27 @@ backup() {
 exclude() {
   names -e 's#^\# What the MAKERS backup never sends to GitHub\.#\# What the Duet backup never sends to GitHub.#' skills/backup/exclude-base
   cat <<'LIST'
-# A project folder of any kind: more keys, and folders that are rebuilt
+# A project folder of any kind: more keys, databases, and folders that are rebuilt
 *.key
 .npmrc
 .netrc
+*.sqlite
+*.sqlite3
+*.db
 .vercel/
 .netlify/
 .next/
 .nuxt/
 .cache/
 .terraform/
+venv/
+env/
+target/
+dist/
+build/
+Pods/
+.gradle/
+.turbo/
 LIST
 }
 FAIL=0
@@ -66,7 +77,24 @@ make skills/backup-solo/exclude-base exclude
 # Every change above must have happened, and nothing of MAKERS may be left in what a stranger runs.
 grep -q 'case "$1" in from-phone/\*) ;;' skills/duet-solo/duet.sh || { echo "NOT MADE: the folder that enters alone"; FAIL=1; }
 grep -q '^REMOTE="duet-backup"$' skills/backup-solo/backup.sh || { echo "NOT MADE: the remote of the backup"; FAIL=1; }
-for f in skills/duet-solo/duet.sh skills/backup-solo/backup.sh skills/backup-solo/exclude-base; do
+for f in skills/duet-solo/duet.sh skills/backup-solo/backup.sh skills/backup-solo/exclude-base skills/duet-solo/SKILL.md skills/backup-solo/SKILL.md; do
   if LC_ALL=C grep -n -i -E 'makers|3-work|morty|archivist|gift' "$f"; then echo "LEFT OVER in $f"; FAIL=1; fi
+done
+# The two solo SKILL.md files are written by hand, for a stranger, so they are not
+# made from the graduates' ones. What they tell Claude to run must still exist:
+# every engine command is one the engine knows, every file is one the install
+# writes, and every ref or state folder is the solo one.
+for f in skills/duet-solo/SKILL.md skills/backup-solo/SKILL.md; do
+  for c in $(LC_ALL=C grep -o -E '(duet|backup)\.sh [a-z]+' "$f" | sort -u | tr ' ' ':'); do
+    e=skills/duet-solo/duet.sh; case "$c" in backup*) e=skills/backup-solo/backup.sh ;; esac; w="${c#*:}"
+    LC_ALL=C grep -q -E "(\"\\\$(CMD|MODE)\" = \"$w\"|^  ([a-z]+\|)*$w(\|[a-z]+)*\))" "$e" || { echo "UNKNOWN COMMAND in $f: ${c%%:*} $w"; FAIL=1; }
+  done
+  for p in $(LC_ALL=C grep -o -E '\.claude/skills/[A-Za-z0-9_./-]*[A-Za-z0-9_]' "$f" | sort -u); do
+    case "$p" in .claude/skills/duet|.claude/skills/duet-backup|.claude/skills/duet/SKILL.md|.claude/skills/duet/duet.sh|.claude/skills/duet-backup/SKILL.md|.claude/skills/duet-backup/backup.sh|.claude/skills/duet-backup/exclude-base) ;;
+      *) echo "UNKNOWN FILE in $f: $p"; FAIL=1 ;; esac
+  done
+  for r in $(LC_ALL=C grep -o -E 'refs/[a-z/]*[a-z]|\.git/[a-z-]*[a-z]' "$f" | sort -u); do
+    case "$r" in refs/duet/backup|.git/duet|.git/duet-backup) ;; *) echo "UNKNOWN REF OR FOLDER in $f: $r"; FAIL=1 ;; esac
+  done
 done
 exit $FAIL

@@ -153,6 +153,37 @@ cd "$PC"; if echo z > 'a\tb' 2>/dev/null && [ -e 'a\tb' ] && [ ! -d a ]; then rm
 cloud many; mkdir -p 3-work/now/many; i=0; while [ $i -lt 280 ]; do i=$((i+1)); echo $i > 3-work/now/many/f$i.md; done; send many; pc bring
 t "280 files from one session all arrive" is_n "$(ls "$PC/3-work/now/many" | wc -l | tr -d ' ')" 280; pc bring; t "and nothing waits after" has "NOTHING WAITS"; backup
 
+# Romi, review of the public kit, 16.12.2026: keys by name and inside, the owner's own ignore list, heavy folders, switching off
+PC="$HOME/Desktop/רביעית"; HUB="$RUN/hub6.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
+mkdir -p "$PC/.claude/skills/backup" "$PC/notes" "$PC/config" "$PC/infra" "$PC/node_modules/pkg" "$PC/big" "$PC/scratch"; cp "$REPO/skills/backup/backup.sh" "$REPO/skills/backup/exclude-base" "$PC/.claude/skills/backup/"
+cd "$PC"; git init -q; git remote add makers-backup "$HUB"; git config --local --add credential."$HUB".helper "x-helper"
+not() { ! "$@"; }; in6() { git --git-dir="$HUB" ls-tree -r --name-only main | LC_ALL=C grep -qxF -- "$1"; }
+SG="S""G.abcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"; SKT="sk""_test_4eC39HqLyjWDarjtT1zdp7dc"
+printf 'export DATABASE_URL=postgres://app:hunter2@db.example.com/app\n' > .envrc; printf 'SENDGRID=%s\n' "$SG" > .dev.vars; echo '{"k":1}' > config/credentials.json; echo '{}' > infra/terraform.tfstate; echo '{}' > infra/terraform.tfstate.backup; echo 'a = 1' > infra/prod.tfvars
+echo "the db: postgres://app:hunter2@db.example.com/app" > notes/db.md; echo "mail key $SG" > notes/mail.txt; echo "stripe $SKT" > notes/stripe.md
+printf 'https://github.com/someone/x\nssh://git@github.com/x.git\nhttp://localhost:3000/a@b\nmailto:a@b.c\n' > notes/links.md
+printf 'private-*.md\n' > "$HOME/my global ignore"; git config --global core.excludesFile "$HOME/my global ignore"; echo diary > notes/private-diary.md
+backup; t "public kit review: the backup runs" has "BACKED UP"
+for f in .envrc .dev.vars config/credentials.json infra/terraform.tfstate infra/terraform.tfstate.backup infra/prod.tfvars; do t "a key file by its name stays out: $f" not in6 "$f"; done
+for f in notes/db.md notes/mail.txt notes/stripe.md; do t "a key inside stays out: $f" not in6 "$f"; done
+t "addresses without a password go up" in6 notes/links.md
+t "the owner's own global ignore list holds (core.excludesFile)" not in6 notes/private-diary.md
+git config --global --unset core.excludesFile; unset XDG_CONFIG_HOME; mkdir -p "$HOME/.config/git"; printf 'scratch/\n!.env\n' > "$HOME/.config/git/ignore"; echo s > scratch/a.md; echo 'API=1' > .env; echo n > notes/next.md
+backup; t "and without it, ~/.config/git/ignore holds" not in6 scratch/a.md; t "a ! line of the owner's does not bring a key file in" not in6 .env; t "the rest goes on" in6 notes/next.md
+mkdir -p "$HOME/xdg/git"; printf 'later/\n' > "$HOME/xdg/git/ignore"; mkdir -p later; echo l > later/l.md; XDG_CONFIG_HOME="$HOME/xdg" backup; t "and so does \$XDG_CONFIG_HOME/git/ignore" not in6 later/l.md
+rm -f "$HOME/.config/git/ignore" "$HOME/my global ignore"
+dd if=/dev/zero of=big/clip.bin bs=1 count=0 seek=52428800 2>/dev/null; cp big/clip.bin node_modules/pkg/huge.bin
+mkdir -p "$RUN/bin6"; printf '#!/bin/bash\n"%s" "$@" | tee -a "%s/found.log"\n' "$(command -v find)" "$RUN" > "$RUN/bin6/find"; chmod +x "$RUN/bin6/find"; : > "$RUN/found.log"
+PATH="$RUN/bin6:$PATH" backup; t "a big file is held" has "BACKED UP"; t "and found" grep -aq "big/clip.bin" "$RUN/found.log"; t "a folder that never goes up is not walked" not grep -aq "node_modules" "$RUN/found.log"
+OUT="$(bash .claude/skills/backup/backup.sh status 2>&1)"; t "and the owner hears why" has "big/clip.bin (bigger than 49 MB)"; rm -f big/clip.bin node_modules/pkg/huge.bin
+# switching off, in a folder whose .git was there before
+S6="$(git rev-parse refs/makers/backup)"; echo '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"bash x/.claude/skills/backup/backup.sh stop"}]}]}}' > .claude/settings.local.json
+OUT="$(bash .claude/skills/backup/backup.sh off 2>&1)"; t "off refuses while the hooks are there" has "PROBLEM: remove the two hooks"; t "and changed nothing" [ "$(git remote)" = makers-backup ]
+echo '{}' > .claude/settings.local.json; OUT="$(bash .claude/skills/backup/backup.sh off 2>&1)"; t "off: done" has "OFF:"; t "off: a .git that was there before stays" has "KEPT: the .git folder that was here before"
+t "off: the address of the copy is gone" [ -z "$(git remote)" ]; t "off: and its login lines" [ -z "$(git config --local --get-regexp '^credential\.' 2>/dev/null)" ]
+t "off: and the snapshots" [ -z "$(git for-each-ref refs/makers/backup refs/remotes/)" ]; t "off: and their space" not git cat-file -e "$S6"; t "off: and the state" [ ! -e .git/makers-backup ]
+t "off: the files are all here" is notes/next.md n; t "off: and the copy on GitHub is untouched" [ "$(git --git-dir="$HUB" rev-parse main)" = "$S6" ]
+
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(awk '/^\($/{f=1} f{print} /^\)$/{f=0}' "$REPO/duet/INSTALL-makers.md" | tr -d '\r')"
 for f in duet/SKILL.md duet/duet.sh backup/backup.sh backup/SKILL.md; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done

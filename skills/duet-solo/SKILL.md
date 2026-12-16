@@ -87,4 +87,4 @@ In this order: the repository is written as `<username>/duet-backup` in the rule
 
 ## Switch it off
 
-Delete the rule in Duet, under Settings and then Rules, and remove the Claude app at https://github.com/settings/installations . The backup itself goes on; the `duet-backup` skill says how to switch that off too.
+Delete the rule in Duet, under Settings and then Rules, and remove the Claude app at https://github.com/settings/installations . The backup itself goes on; to disconnect everything, the `duet-backup` skill, section "Switch it off", does it in order.

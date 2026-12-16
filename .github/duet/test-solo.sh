@@ -28,7 +28,7 @@ block() { awk -v m="# duet: $1" '$0==m{f=1} f&&/^```$/{exit} f{print}' "$INST" |
 in_hub() { git --git-dir="$HUB" ls-tree -r --name-only main | LC_ALL=C grep -qxF -- "$1"; }
 
 # A project that already has its own git: commits, a branch, staged and unstaged work, an origin, an ignore list.
-PC="$HOME/Desktop/הפרויקט שלי"; HUB="$RUN/hub3.git"; ORIGIN="$RUN/origin3.git"
+PC="$HOME/Desktop/הפרויקט שלי"; P3="$PC"; HUB="$RUN/hub3.git"; ORIGIN="$RUN/origin3.git"
 git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main; git init -q --bare "$ORIGIN"
 mkdir -p "$PC/src" "$PC/notes"; cd "$PC"; git init -q
 printf 'node_modules/\n*.log\n' > .gitignore; echo "print(1)" > src/app.py; echo plan > notes/plan.md; echo "# project" > CLAUDE.md
@@ -88,7 +88,9 @@ t "install: and the rest stays out" not in_hub .claude/agents/a.md
 mkdir -p "$HOME/.duet-backup/gh/bin"; FAKE="$HOME/.duet-backup/gh/bin/gh"
 cat > "$FAKE" <<'GH'
 #!/bin/bash
+printf '%s|%s|%s\n' "${GH_CONFIG_DIR-none}" "${GH_TOKEN-unset}" "$*" >> "$HOME/.duet-backup/calls"
 case "$*" in
+  "auth git-credential get") cat >/dev/null; echo "username=someone"; echo "password=cfg=$GH_CONFIG_DIR" ;;
   "api user --jq .login") echo someone ;;
   "repo view someone/duet-backup") [ -f "$HOME/.duet-backup/made" ] ;;
   "repo create duet-backup "*) touch "$HOME/.duet-backup/made" ;;
@@ -99,12 +101,63 @@ GH
 chmod +x "$FAKE"; HUB="$RUN/hub5.git"; git init -q --bare "$HUB"
 git config --global url."file://$HUB".insteadOf "https://github.com/someone/duet-backup.git"
 PC="$HOME/Desktop/חדש"; mkdir -p "$PC"; cd "$PC"; git init -q; git config --local credential.helper keep-mine
+export GH_TOKEN=a-token-of-something-else
 OUT="$(bash -c "$(block 'connect the private copy')" 2>&1)"
 t "connect: the copy is created" has "CREATED"; t "connect: and named" has "REPO someone/duet-backup"; t "connect: private" has "PRIVATE"; t "connect: and reached" has "ACCESS OK"
 CH="$(git config --get-urlmatch credential.helper https://github.com/someone/duet-backup.git)"; OUT="$CH"; t "connect: the login is used for the copy" has "auth git-credential"
 OUT="$(git config --get-urlmatch credential.helper https://github.com/someone/my-site.git)"; t "connect: and not for any other address" hasnt "auth git-credential"; t "connect: which keeps what it had" has "keep-mine"
 OUT="$(bash -c "$(block 'connect the private copy')" 2>&1)"; t "connect: a second run finds it" has "EXISTS"; t "connect: and still reaches it" has "ACCESS OK"
 t "connect: without doubling the login lines" is_n "$(git config --get-all credential.https://github.com/someone/duet-backup.git.helper | wc -l | tr -d ' ')" 2
+
+# Romi, review of the public kit: the GitHub tool of the copy keeps its login apart from any gh the owner has
+bash -c "$(block 'the login')" >/dev/null 2>&1; bash -c "$(block 'is the login there')" >/dev/null 2>&1
+WANT="$HOME/.duet-backup/config"; command -v cygpath >/dev/null 2>&1 && WANT="$(cygpath -m "$WANT")"
+OUT="$(cat "$HOME/.duet-backup/calls")"; t "gh: every call of the install gets its own config folder ($WANT)" [ -n "$OUT" ] && [ -z "$(printf '%s\n' "$OUT" | grep -vF "$WANT|")" ]
+t "gh: and never a token from the owner's environment" hasnt "a-token-of-something-else"; t "gh: the login keeps out of the keychain" has "--insecure-storage"
+OUT="$(printf 'url=https://github.com/someone/duet-backup.git\n\n' | GIT_TERMINAL_PROMPT=0 git credential fill 2>&1)"; t "gh: the login line of git hands it the same folder" has "password=cfg=$WANT"
+OUT="$(cat "$HOME/.duet-backup/calls")"; t "gh: and no token from outside there either" has "$WANT||auth git-credential get"; unset GH_TOKEN
+REALGH="$(command -v gh 2>/dev/null)"
+if [ -n "$REALGH" ]; then
+  CFG="$HOME/.duet-backup/real config"; mkdir -p "$CFG"; printf 'version: "1"\n' > "$CFG/config.yml"; printf 'github.com:\n    users:\n        someone:\n            oauth_token: gho_isolated\n    oauth_token: gho_isolated\n    git_protocol: https\n    user: someone\n' > "$CFG/hosts.yml"
+  F="$CFG"; command -v cygpath >/dev/null 2>&1 && F="$(cygpath -m "$CFG")"
+  mkdir -p "$RUN/realgh"; cd "$RUN/realgh"; git init -q; git config --local credential.https://github.com/someone/duet-backup.git.helper ""; git config --local --add credential.https://github.com/someone/duet-backup.git.helper "!GH_CONFIG_DIR=\"$F\" GH_TOKEN= GITHUB_TOKEN= \"$REALGH\" auth git-credential"
+  OUT="$(printf 'url=https://github.com/someone/duet-backup.git\n\n' | GIT_TERMINAL_PROMPT=0 git credential fill 2>&1)"; t "gh: the real gh, through git's login line, reads the folder in this form ($F)" has "password=gho_isolated"
+else echo "SKIP the real gh (not on this computer)"; fi
+
+# a project that is a site: what step 1 sees, the line for Vercel, and the backup still carries from-phone
+PC="$HOME/Desktop/אתר"; HUB="$RUN/hub7.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
+mkdir -p "$PC/.claude/skills/duet" "$PC/.claude/skills/duet-backup" "$PC/from-phone" "$PC/data"; cd "$PC"; git init -q
+cp "$REPO/skills/duet-solo/duet.sh" "$REPO/skills/duet-solo/SKILL.md" .claude/skills/duet/; cp "$REPO/skills/backup-solo/backup.sh" "$REPO/skills/backup-solo/exclude-base" "$REPO/skills/backup-solo/SKILL.md" .claude/skills/duet-backup/
+echo '<h1>hi</h1>' > index.html; echo '{}' > vercel.json; printf 'node_modules' > .vercelignore; echo "from the phone" > from-phone/note.md
+echo db > customers.sqlite; echo db > data/app.db; echo db > data/x.sqlite3
+for d in venv env target dist build Pods .gradle .turbo; do mkdir -p "$d/in"; echo x > "$d/in/f.txt"; done
+OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "site: an index page is seen" has "SITE index.html"; t "site: and Vercel" has "SITE vercel.json"; t "site: and its list" has "VERCELIGNORE"
+bash -c "$(block 'keep from-phone off the site')" >/dev/null 2>&1; OUT="$(bash -c "$(block 'keep from-phone off the site')" 2>&1)"; t "site: Vercel leaves out from-phone" has "SITE LEAVES OUT FROM-PHONE"
+t "site: with one line, added once, after the last line of the owner" is .vercelignore "$(printf 'node_modules\nfrom-phone/')"
+git remote add duet-backup "$HUB"; backup; t "site: the backup runs" has "BACKED UP"; t "site: and still carries from-phone" in_hub from-phone/note.md
+for f in customers.sqlite data/app.db data/x.sqlite3; do t "a database file stays out: $f" not in_hub "$f"; done
+for d in venv env target dist build Pods .gradle .turbo; do t "a rebuilt folder stays out: $d/" not in_hub "$d/in/f.txt"; done
+CL="$HOME/Library/CloudStorage/GoogleDrive-someone/proj"; mkdir -p "$CL"; cd "$CL"; OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "a folder in the cloud is seen" has "IN A CLOUD FOLDER"
+
+# switching off: a .git the install made goes, one the owner uses stays, and an owner's own project keeps all its own
+for k in 1 2; do
+  PC="$HOME/Desktop/off $k"; HUB="$RUN/hub-off$k.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
+  mkdir -p "$PC/.claude/skills/duet" "$PC/.claude/skills/duet-backup" "$PC/from-phone"; cd "$PC"; echo mine > notes.md; echo phone > from-phone/a.md
+  cp "$REPO/skills/duet-solo/duet.sh" .claude/skills/duet/; cp "$REPO/skills/backup-solo/backup.sh" "$REPO/skills/backup-solo/exclude-base" .claude/skills/duet-backup/
+  OUT="$(bash -c "$(block "the folder's own git")" 2>&1)"; t "off $k: the install makes the folder's git, and says so" has "REPO READY"; t "off $k: and records it" [ -f .git/duet-backup/made-git ]
+  git remote add duet-backup "$HUB"; git config remote.duet-backup.push refs/duet/backup:refs/heads/main; backup; t "off $k: backed up" has "BACKED UP"
+  [ "$k" = 2 ] && { git add notes.md; git commit -qm "my own"; }
+  OUT="$(bash .claude/skills/duet-backup/backup.sh off 2>&1)"
+done
+t "off 2: a .git the owner now uses stays" has "KEPT: the .git folder the install made"; t "off 2: with the owner's commit" [ "$(git log -1 --format=%s)" = "my own" ]; t "off 2: and without the copy" [ -z "$(git for-each-ref refs/duet/backup)" ]
+cd "$HOME/Desktop/off 1"; t "off 1: the .git the install made is gone" [ ! -e .git ]; t "off 1: the files stay" is notes.md mine; t "off 1: and what came from the phone" is from-phone/a.md phone
+cd "$P3"; H3="$(git rev-parse HEAD)"; : > .claude/settings.local.json; OUT="$(bash .claude/skills/duet-backup/backup.sh off 2>&1)"; t "off 3: an own project keeps its .git" has "KEPT: the .git folder that was here before"
+t "off 3: its commits" [ "$(git rev-parse HEAD)" = "$H3" ]; t "off 3: its branch" [ "$(git symbolic-ref --short HEAD)" = feature ]; t "off 3: its staged work" [ "$(git diff --cached --name-only)" = "$S0" ]; t "off 3: its origin" [ "$(git remote)" = origin ]; t "off 3: and from-phone" [ -f "from-phone/2026-12-16 סיכום.md" ]
+
+# the pin of the install file is a commit of this history with the skill files as they are now, so a fast-forward merge keeps it valid
+PIN="$(sed -n 's#.*makers-bonuses/\([0-9a-f]\{40\}\)/skills.*#\1#p' "$INST" | head -1)"
+if [ "$(git -C "$REPO" rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then echo "SKIP the pin check (a shallow checkout)"; else
+  t "pin: the pinned commit is in this history" git -C "$REPO" merge-base --is-ancestor "$PIN" HEAD; t "pin: and holds the skill files as they are now" git -C "$REPO" diff --quiet "$PIN" HEAD -- skills/duet-solo skills/backup-solo; fi
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(block 'the skills')"

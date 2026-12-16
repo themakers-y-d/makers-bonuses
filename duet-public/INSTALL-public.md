@@ -28,7 +28,7 @@ Do not spend questions on them.
 
 **What comes back by itself, and why.** Only plain finished files, `.md`, `.txt`, `.csv`, images, `.pdf` and office files, inside the folder `from-phone/` at the top of the project. That folder is new, so the cloud can put work there without touching anything the owner already has. Everything else waits for the owner's yes, after you show what it would change: any change to an existing file of the project outside `from-phone/`, code and scripts even inside it, settings, pages, rule files such as `CLAUDE.md`, hidden files, and every deletion. When the owner changed the same file here, the cloud version is written beside it as `name (מדואט).ext`, and theirs stays.
 
-**What you install.** Two skills, `duet` and `duet-backup`, from one fixed version, each file checked by its fingerprint. The GitHub command line tool `gh` goes into `~/.duet-backup/gh` in the home folder, with no admin rights, only for the login and for creating the repository. Nothing else runs in the background and there is no scheduled job.
+**What you install.** Two skills, `duet` and `duet-backup`, from one fixed version, each file checked by its fingerprint. The GitHub command line tool `gh` goes into `~/.duet-backup/gh` in the home folder, with no admin rights, only for the login and for creating the repository. Its login is kept in `~/.duet-backup/config` and nowhere else: every call to it sets `GH_CONFIG_DIR` to that folder and logs in with `--insecure-storage`, so it never reads or changes a GitHub tool the owner already has, its account or the system keychain. That is why every block below that calls `$G` starts with the same line; never call it without that line. Nothing else runs in the background and there is no scheduled job.
 
 **What you cannot do.** You do not see GitHub's screens or Duet, and cannot open them. The owner does those steps on their own screen, one at a time, and tells you what they see.
 
@@ -83,8 +83,10 @@ if [ ! -e .git ]; then d="$(pwd)"; while [ "$d" != "$(dirname "$d")" ]; do d="$(
 grep -qs "makers-backup" .claude/skills/duet/duet.sh && echo "MAKERS DUET"
 [ -f .claude/skills/duet-backup/backup.sh ] && echo "SKILLS PRESENT"
 grep -qs "duet-backup/backup.sh" .claude/settings.local.json && echo "HOOKS PRESENT"
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; [ -x "$G" ] && { echo "GH PRESENT"; "$G" auth status 2>&1 | grep -E "Logged in to github.com" | sed 's/^ *//'; }
-pwd | grep -qiE "Mobile Documents|OneDrive|Dropbox|Google Drive" && echo "IN A CLOUD FOLDER"
+G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
+[ -x "$G" ] && { echo "GH PRESENT"; "$G" auth status 2>&1 | grep -E "Logged in to github.com" | sed 's/^ *//'; }
+for f in index.html vercel.json netlify.toml CNAME _config.yml .vercel; do [ -e "$f" ] && echo "SITE $f"; done; [ -f .vercelignore ] && echo "VERCELIGNORE"
+pwd | grep -qiE "Mobile Documents|CloudStorage|OneDrive|Dropbox|Google Drive" && echo "IN A CLOUD FOLDER"
 du -sk . 2>/dev/null | cut -f1 | sed 's/^/SIZE KB /'
 ```
 
@@ -110,9 +112,13 @@ Read the result into facts:
 
 • `SKILLS PRESENT` or `HOOKS PRESENT`: an earlier install. Steps 7 and 11 update in place.
 
-• `GH PRESENT` with a `Logged in` line: steps 5 and 6 are already done.
+• `GH PRESENT` with a `Logged in` line: steps 5 and 6 are already done. That line is the login of the copy only, from `~/.duet-backup/config`; a GitHub tool the owner has of their own does not count.
 
-• `IN A CLOUD FOLDER`: say it once in step 2, and do not move anything.
+• `SITE <file>` or `HAS ORIGIN`: the folder may be a site that goes live from here, or be sent somewhere with "save everything". The files from the phone and the two skills sit in this folder too, outside the owner's own git, and would go with it. Step 2 says so and asks. Never add `from-phone` to the project's `.gitignore` or to `.git/info/exclude`: the backup reads both, and the cloud would stop seeing that folder.
+
+• `VERCELIGNORE`: the site has a list of files Vercel leaves out. Step 2 offers to add `from-phone/` to it.
+
+• `IN A CLOUD FOLDER`: the folder is inside iCloud, Dropbox, OneDrive or Google Drive. The history of the copy lives in a hidden `.git` folder that is written every few hours, and these services are known to break such folders while they sync them. Step 2 says so and recommends moving the project out first. Do not move anything yourself.
 
 • `SIZE KB` over 1000000 (1 GB): say in step 2 that the first upload takes longer. Over 2000000 (2 GB): stop after step 2's message and ask before going on, because GitHub takes at most 2 GB in one upload; the owner should first move videos and archives out of the folder.
 
@@ -126,7 +132,7 @@ Send one message, built from the facts of step 1, before anything is installed. 
 לפני שמתחילים:
 1) העותק נכנס לחשבון גיטהאב שלך ורק אתה רואה אותו. דואט יקבל גישה רק אליו.
 2) מה שחוזר מהטלפון נכנס לבד רק לתיקייה חדשה בשם from-phone. כל שינוי בקובץ שכבר קיים, כל מחיקה וכל קוד מחכים שתאשר, ואני מראה לך קודם מה ישתנה. קובץ ששינית בעצמך לא מוחלף.
-3) קבצי סיסמאות ומפתחות, קבצים שנראה שיש בהם טוקן, סרטונים וקבצים מעל 49 מגה לא עולים לגיטהאב. סיסמה שכתבת במילים בתוך פתק כן עולה, אז סיסמאות שומרים במנהל סיסמאות.
+3) קבצי סיסמאות ומפתחות בשמות המוכרים (כמו .env), קבצים שיש בהם מפתח מסוג מוכר, קבצי מסד נתונים, סרטונים וקבצים מעל 49 מגה לא עולים לגיטהאב. הבדיקה מכירה רק סוגים נפוצים: סיסמה שכתבת במילים בתוך פתק, או מפתח מסוג שהיא לא מכירה, כן עולים, אז סיסמאות שומרים במנהל סיסמאות.
 4) סיסמאות וקודים לא כותבים כאן. מקלידים אותם רק באתר של השירות.
 5) גיטהאב חינמי. דואט צריך מנוי Claude בתשלום, והעבודה שלו יורדת מהמכסה של המנוי.
 מה יבקשו ממך: חשבון גיטהאב, אישור בדפדפן עם קוד שאתן לך, וכמה אישורים בתוך Claude Code.
@@ -140,19 +146,25 @@ Add only the lines that apply, in this order, word for word:
 
 • `HAS ORIGIN`: "התיקייה כבר מחוברת למקום אחר, אולי לאתר. את המקום הזה אני לא נוגע בו, והעותק החדש נפרד ממנו."
 
-• `IN A CLOUD FOLDER`: "שמתי לב שהתיקייה מסתנכרנת לענן. זה יעבוד גם ככה, ולא נוגע בזה עכשיו."
+• `SITE` or `HAS ORIGIN`: "חשוב לדעת: מה שיחזור מהטלפון יישב בתיקייה from-phone, וגם שני החלקים שאתקין יישבו כאן. אם תעלה פעם את כל התיקייה לאתר, או תשמור ותשלח 'הכל' למקום האחר, גם הם יעלו איתה. אותם שולחים רק כשאתה מחליט."
+
+• `IN A CLOUD FOLDER`: "התיקייה נמצאת בתוך תיקייה שמסתנכרנת לענן (iCloud, Dropbox, OneDrive או Google Drive). העותק שומר היסטוריה בתיקייה נסתרת שמתעדכנת כל כמה שעות, ושירותי הסנכרון האלה ידועים כמי שמשבשים תיקיות כאלה. ההמלצה שלי: להעביר את הפרויקט לתיקייה רגילה במחשב, מחוץ לענן, ולהתקין שם."
 
 • `SIZE KB` over 1000000: "התיקייה גדולה, אז העותק הראשון ייקח יותר זמן. הבאים מהירים."
 
-Then exactly one question, the first that applies:
+Then the questions that apply, in this order, exactly one per message: the first one ends this message, and each next one is a message of its own after the answer. A no, or anything that is not a yes, to any of the first three: stop without touching anything.
 
-• `INSIDE ANOTHER REPO <path>`: "התיקייה הזו נמצאת בתוך פרויקט גדול יותר, <path>. אם אקים כאן עותק נפרד, הפרויקט הגדול יפסיק לראות את השינויים בתיקייה הזו. להקים בכל זאת כאן? אם עדיף על הפרויקט כולו, פתח את Claude Code בתיקייה <path> והדבק לי שוב את אותה הודעה." A yes goes on; anything else, stop without touching anything.
+• `INSIDE ANOTHER REPO <path>`: "התיקייה הזו נמצאת בתוך פרויקט גדול יותר, <path>. אם אקים כאן עותק נפרד, הפרויקט הגדול יפסיק לראות את השינויים בתיקייה הזו. להקים בכל זאת כאן? אם עדיף על הפרויקט כולו, פתח את Claude Code בתיקייה <path> והדבק לי שוב את אותה הודעה."
+
+• `IN A CLOUD FOLDER`: "להמשיך כאן בכל זאת, כשזה עלול להישבר? אם תעביר את הפרויקט מחוץ לענן, פתח שם את Claude Code והדבק לי שוב את אותה הודעה." Only a clear yes goes on.
+
+• `SITE` or `HAS ORIGIN`, with `VERCELIGNORE`: "להמשיך, ולהוסיף לרשימה של Vercel שורה אחת שמשאירה את from-phone מחוץ לאתר? (כן / לא)". Without `VERCELIGNORE`: "להמשיך, כשזה ידוע לך? (כן / לא)". A yes with `VERCELIGNORE` means step 7 runs its last block.
 
 • Unless `GH PRESENT` with `Logged in`: "יש לך כבר חשבון בגיטהאב? (כן / לא / לא יודע)"
 
-• Otherwise: "מאשר שאתחיל?"
+• When none of these applies: "מאשר שאתחיל?"
 
-End your turn and wait. Nothing is installed before an answer. An answer to the GitHub question counts as the yes to start.
+End your turn and wait each time. Nothing is installed before the answers. The answer to the last question asked counts as the yes to start.
 
 ### שלב 3. A GitHub account, only when there is none
 
@@ -220,10 +232,12 @@ Expected: `gh version 2.102.0`. `DOWNLOAD FAILED`: try once more; again, tell th
 Skip when step 1 showed `Logged in`. The login waits for the owner in the browser, so **run it in the background** (your Bash tool's background option), then read its output after about five seconds:
 
 ```bash
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; "$G" auth login --hostname github.com --git-protocol https --web --clipboard 2>&1
+# duet: the login
+G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
+"$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage 2>&1
 ```
 
-The output has the one time code, eight characters with a dash in the middle. It is already on their clipboard. Do not count on a browser opening by itself; send the address:
+`--insecure-storage` keeps the login in a file inside `~/.duet-backup/config`, readable only by the owner's user, instead of the system keychain that a GitHub tool of their own may share. The output has the one time code, eight characters with a dash in the middle. It is already on their clipboard. Do not count on a browser opening by itself; send the address:
 
 ```
 עכשיו ההתחברות לגיטהאב. הקוד שלך הוא XXXX-XXXX, והוא כבר מועתק.
@@ -236,7 +250,9 @@ The output has the one time code, eight characters with a dash in the middle. It
 When they answer:
 
 ```bash
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; "$G" auth status 2>&1 | grep -E "Logged in to github.com" ; "$G" api user --jq .login
+# duet: is the login there
+G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
+"$G" auth status 2>&1 | grep -E "Logged in to github.com" ; "$G" api user --jq .login
 ```
 
 A `Logged in` line and a username: continue, and keep the username. Nothing yet: the code expires after about fifteen minutes; run the login again in the background and send the new code.
@@ -263,19 +279,31 @@ mkdir -p from-phone
 
 Expected: five lines starting `OK`. `PROBLEM` beside a file: run the block once more; again, the download does not go through now, so stop and say that nothing changed.
 
+Only when step 1 showed `VERCELIGNORE` and the owner said yes in step 2:
+
+```bash
+# duet: keep from-phone off the site
+grep -qxF "from-phone/" .vercelignore || { [ -z "$(tail -c 1 .vercelignore)" ] || echo >> .vercelignore; echo "from-phone/" >> .vercelignore; }; grep -qxF "from-phone/" .vercelignore && echo "SITE LEAVES OUT FROM-PHONE"
+```
+
+This list is read by Vercel only; the backup never reads it, so the cloud still sees the folder.
+
 ### שלב 8. The private repository
 
 Only when there is no `.git` here (step 1 did not print `OWN REPO`), create one; the owner agreed in step 2:
 
 ```bash
-[ -d .git ] || git init -q -b main && echo "REPO READY"
+# duet: the folder's own git
+[ -d .git ] || { git init -q -b main && mkdir -p .git/duet-backup && date > .git/duet-backup/made-git; }; [ -d .git ] && echo "REPO READY"
 ```
+
+The file `made-git` records that the install made this `.git`, so that switching off later may remove it again, and only it.
 
 Then create the private repository on their GitHub and connect it under the remote name `duet-backup`, never `origin`. On a reinstall (step 1 showed a `REMOTE`) the same block only checks what is there:
 
 ```bash
 # duet: connect the private copy
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe
+G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
 U=$("$G" api user --jq .login); N=duet-backup
 if "$G" repo view "$U/$N" >/dev/null 2>&1; then echo "EXISTS"; else "$G" repo create "$N" --private --description "Private copy of a Claude Code project, for Claude Duet" >/dev/null && echo "CREATED"; fi
 git remote get-url duet-backup >/dev/null 2>&1 || git remote add duet-backup "https://github.com/$U/$N.git"
@@ -283,13 +311,13 @@ git config remote.duet-backup.push refs/duet/backup:refs/heads/main
 A="$(git config --get remote.duet-backup.url)"
 git config --local --unset-all credential."$A".helper 2>/dev/null
 git config --local --add credential."$A".helper ""
-git config --local --add credential."$A".helper "!\"$G\" auth git-credential"
+git config --local --add credential."$A".helper "!GH_CONFIG_DIR=\"$GH_CONFIG_DIR\" GH_TOKEN= GITHUB_TOKEN= \"$G\" auth git-credential"
 echo "REPO ${A%.git}" | sed 's#https://github.com/##'
 "$G" repo view "${A%.git}" --json visibility --jq .visibility
 git ls-remote duet-backup >/dev/null && echo "ACCESS OK"
 ```
 
-The GitHub login is used for this one address only, so whatever the folder already sends to its own `origin` keeps working as before.
+The GitHub login is used for this one address only, so whatever the folder already sends to its own `origin` keeps working as before. The login line carries `GH_CONFIG_DIR` itself, because git runs it in a shell of its own, without the variables of this block. On Windows `cygpath -m` writes that folder as `C:/Users/...`, which both Git Bash and `gh.exe` read.
 
 Expected: `CREATED` (on a reinstall `EXISTS`), a `REPO` line, `PRIVATE`, `ACCESS OK`. Keep the `REPO` value, `<username>/duet-backup`, for steps 12 and 14.
 
@@ -471,6 +499,12 @@ Then send this as it is:
 משפט אחד לזכור: כשאתה חוזר למחשב, כתוב לי "תביא מה שנעשה בדואט". קבצים חדשים בתיקייה from-phone נכנסים לבד. כל שינוי אחר אני מראה לך קודם.
 
 כדי שזה יעבוד בכל שיחה, סגור ופתח את Claude Code באותה תיקייה פעם אחת. בטרמינל כותבים /exit ואז claude, ובחלון של התוכנה סוגרים ופותחים אותו מחדש.
+
+ואם פעם תרצה לנתק הכל: כתוב לי "תנתק את דואט". אני מוריד את מה שהתקנתי כאן ומסביר איך מוחקים את העותק בגיטהאב.
 ```
+
+### Switching it off, when the owner asks
+
+This file is gone by then; the `duet-backup` skill, section "Switch it off", holds the order and does it: the hooks first, then `backup.sh off`, which removes the GitHub address of the copy and its login lines, deletes the snapshots and frees their space in `.git`, and removes `.git` itself only when `made-git` shows the install made it and the owner has nothing of their own in it; then the two skill folders, then `~/.duet-backup` with its login only when no other project uses it. Deleting the repository on GitHub, the Claude app and the rule in Duet are the owner's, and the skill tells them where.
 
 If you saved this file inside the project folder to read it, delete it now.

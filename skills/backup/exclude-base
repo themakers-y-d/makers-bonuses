@@ -9,6 +9,19 @@ id_rsa*
 id_ed25519*
 .claude/settings.local.json
 .mcp.json
+.envrc
+.dev.vars
+*.tfstate
+*.tfstate.*
+*.tfvars
+credentials*.json
+*service-account*.json
+secrets.*
+.git-credentials
+.pypirc
+.pgpass
+*.jks
+*.keystore
 # Things that are rebuilt, not owned
 node_modules/
 .venv/
