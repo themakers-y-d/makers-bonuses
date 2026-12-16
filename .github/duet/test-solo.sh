@@ -237,7 +237,7 @@ printf '%s\n' "$ONE" | while IFS= read -r l; do bash -n -c "$l" || echo "ONE LIN
 OUT="$(cat "$HOME/.duet-backup/calls")"; t "and starts the separate login" has "$WANT|unset|auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage"
 # the login run twice (the code expired, or the owner was slow): the first one, still waiting, is stopped, so only one code is open
 touch "$HOME/.duet-backup/slow"; bash "$HOME/.duet-backup/gh.sh" login >/dev/null 2>&1; P1="$(cat "$HOME/.duet-backup/login.out.pid")"; sleep 1   # the stand-in prints its code a moment before it looks like a waiting login
-OUT="$(bash "$HOME/.duet-backup/gh.sh" login 2>&1)"; P2="$(cat "$HOME/.duet-backup/login.out.pid")"; t "login twice: the second gives a code" has "ABCD-1234"
+OUT="$(COLUMNS=40 LC_ALL=C bash "$HOME/.duet-backup/gh.sh" login 2>&1)"; P2="$(cat "$HOME/.duet-backup/login.out.pid")"; t "login twice: the second gives a code" has "ABCD-1234"
 i=0; while kill -0 "$P1" 2>/dev/null && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
 t "login twice: the first login, still waiting, is stopped" not kill -0 "$P1"; t "login twice: and the second one waits" kill -0 "$P2"; kill "$P2" 2>/dev/null; rm -f "$HOME/.duet-backup/slow"
 # Romi: a number in the pid file that now belongs to something else is never stopped, even when it names our gh
