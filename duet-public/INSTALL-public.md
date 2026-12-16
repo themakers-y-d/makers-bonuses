@@ -254,7 +254,9 @@ export GH_CONFIG_DIR="$C"; unset GH_TOKEN GITHUB_TOKEN
 if [ "${1:-}" = login ]; then   # starts the login, prints the code, and keeps waiting for the browser
   L="$HOME/.duet-backup/login.out"
   p="$(cat "$L.pid" 2>/dev/null)"; case "$p" in ''|*[!0-9]*) p=0 ;; esac   # a login started before and still waiting is stopped, so only one code is ever open
-  if [ "$p" -gt 1 ] 2>/dev/null; then case "$(ps -p "$p" -o args= 2>/dev/null)" in "$G auth login "*) kill "$p" 2>/dev/null ;; esac; fi   # only our gh, only its login; unsure, nothing is stopped
+  w="$(ps -p "$p" -o args= 2>/dev/null)"   # only our gh, only its login; unsure, nothing is stopped
+  if [ -z "$w" ] && [ "/proc/$p/exe" -ef "$G" ]; then { read -r -d '' x; read -r -d '' a; read -r -d '' b; } 2>/dev/null < "/proc/$p/cmdline"; w="$G $a $b "; fi   # Git Bash: its ps has no -o
+  if [ "$p" -gt 1 ] 2>/dev/null; then case "$w" in "$G auth login "*) kill "$p" 2>/dev/null ;; esac; fi
   : > "$L"
   nohup "$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage > "$L" 2>&1 < /dev/null &
   echo $! > "$L.pid"

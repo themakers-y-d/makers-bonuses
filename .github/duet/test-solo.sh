@@ -90,7 +90,7 @@ cat > "$FAKE" <<'GH'
 #!/bin/bash
 printf '%s|%s|%s\n' "${GH_CONFIG_DIR-none}" "${GH_TOKEN-unset}" "$*" >> "$HOME/.duet-backup/calls"
 case "$*" in
-  "auth login "*) echo "! First copy your one-time code: ABCD-1234"; [ -f "$HOME/.duet-backup/slow" ] && exec -a "$0 $*" /bin/sleep 20 ;;   # waits, seen by ps as our gh's login
+  "auth login "*) echo "! First copy your one-time code: ABCD-1234"; [ -f "$HOME/.duet-backup/slow" ] && exec "$HOME/.duet-backup/gh/waiting" "$@" ;;
   "auth git-credential get") cat >/dev/null; echo "username=someone"; echo "password=cfg=$GH_CONFIG_DIR" ;;
   "api user --jq .login") echo someone ;;
   "repo view someone/duet-backup") [ -f "$HOME/.duet-backup/made" ] ;;
@@ -99,7 +99,14 @@ case "$*" in
   *) exit 1 ;;
 esac
 GH
-chmod +x "$FAKE"; OUT="$(bash -c "$(block "the GitHub tool's own login")" 2>&1)"; t "gh: the one way to call it is written" has "GH LOGIN FOLDER READY"
+# our gh, waiting: ps sees its path and words; on Windows it is a program of its own, as the real gh.exe is (a copy of bash, which runs the file "auth" or "api" beside it)
+cat > "$HOME/.duet-backup/gh/waiting" <<'W'
+#!/bin/bash
+cd "$HOME/.duet-backup/gh"; G="$PWD/bin/gh"
+case "$(uname -s)" in MINGW*|MSYS*) exec "$G.exe" "$@" ;; *) exec -a "$G $*" /bin/sleep 20 ;; esac
+W
+case "$(uname -s)" in MINGW*|MSYS*) cp /usr/bin/bash.exe "$FAKE.exe"; for w in auth api; do echo '/bin/sleep 20 & wait' > "$HOME/.duet-backup/gh/$w"; done ;; esac
+chmod +x "$FAKE" "$HOME/.duet-backup/gh/waiting"; OUT="$(bash -c "$(block "the GitHub tool's own login")" 2>&1)"; t "gh: the one way to call it is written" has "GH LOGIN FOLDER READY"
 HUB="$RUN/hub5.git"; git init -q --bare "$HUB"
 git config --global url."file://$HUB".insteadOf "https://github.com/someone/duet-backup.git"
 PC="$HOME/Desktop/חדש"; mkdir -p "$PC"; cd "$PC"; git init -q; git config --local credential.helper keep-mine
@@ -229,15 +236,15 @@ printf '%s\n' "$ONE" | while IFS= read -r l; do bash -n -c "$l" || echo "ONE LIN
 : > "$HOME/.duet-backup/calls"; OUT="$(bash -c "$(printf '%s\n' "$ONE" | grep 'gh.sh login')" 2>&1)"; t "the step 6 line, typed by the owner, gives the code" has "ABCD-1234"
 OUT="$(cat "$HOME/.duet-backup/calls")"; t "and starts the separate login" has "$WANT|unset|auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage"
 # the login run twice (the code expired, or the owner was slow): the first one, still waiting, is stopped, so only one code is open
-touch "$HOME/.duet-backup/slow"; bash "$HOME/.duet-backup/gh.sh" login >/dev/null 2>&1; P1="$(cat "$HOME/.duet-backup/login.out.pid")"
+touch "$HOME/.duet-backup/slow"; bash "$HOME/.duet-backup/gh.sh" login >/dev/null 2>&1; P1="$(cat "$HOME/.duet-backup/login.out.pid")"; sleep 1   # the stand-in prints its code a moment before it looks like a waiting login
 OUT="$(bash "$HOME/.duet-backup/gh.sh" login 2>&1)"; P2="$(cat "$HOME/.duet-backup/login.out.pid")"; t "login twice: the second gives a code" has "ABCD-1234"
 i=0; while kill -0 "$P1" 2>/dev/null && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
 t "login twice: the first login, still waiting, is stopped" not kill -0 "$P1"; t "login twice: and the second one waits" kill -0 "$P2"; kill "$P2" 2>/dev/null; rm -f "$HOME/.duet-backup/slow"
 # Romi: a number in the pid file that now belongs to something else is never stopped, even when it names our gh
 FG="$HOME/.duet-backup/gh/bin/gh"
 tail -f "$FG" >/dev/null 2>&1 & R1=$!
-/bin/bash -c 'exec -a "$0 api user --jq .login" /bin/sleep 20' "$FG" & R2=$!
-/bin/bash -c 'exec -a "$0 auth git-credential get" /bin/sleep 20' "$FG" & R3=$!
+"$HOME/.duet-backup/gh/waiting" api user --jq .login & R2=$!
+"$HOME/.duet-backup/gh/waiting" auth git-credential get & R3=$!
 sleep 1; for r in "$R1:tail -f of our gh" "$R2:another call of our gh" "$R3:git's login call of our gh"; do echo "${r%%:*}" > "$HOME/.duet-backup/login.out.pid"; bash "$HOME/.duet-backup/gh.sh" login >/dev/null 2>&1; sleep 1; t "login: not stopped: ${r#*:}" kill -0 "${r%%:*}"; done
 for v in 1 0 -5 "12 34" abc; do echo "$v" > "$HOME/.duet-backup/login.out.pid"; OUT="$(bash "$HOME/.duet-backup/gh.sh" login 2>&1)"; t "login: a pid file holding '$v' is passed over, and the code still comes" has "ABCD-1234"; done
 kill "$R1" "$R2" "$R3" 2>/dev/null
