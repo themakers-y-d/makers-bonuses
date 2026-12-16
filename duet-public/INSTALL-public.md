@@ -265,13 +265,13 @@ The files come from one fixed version, and each is checked by its fingerprint. C
 ```bash
 # duet: the skills
 (
-P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/197480d5c1a7bb12f4d97468ae5bd34d1d8d549d/skills"; S="$(pwd)/.claude/skills"; T="$(mktemp -d)"
+P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/49c698784a43f0a2682d0e022350c0c967a9cb8b/skills"; S="$(pwd)/.claude/skills"; T="$(mktemp -d)"
 sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi | cut -d" " -f1; }
 get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$3" ] && mkdir -p "$(dirname "$S/$2")" && cp "$T/f" "$S/$2.new" && mv -f "$S/$2.new" "$S/$2" && echo "OK $2" || echo "PROBLEM $2"; }
 get duet-solo/SKILL.md duet/SKILL.md aa57647d61cb951a982d99a47f5d220c7aa1b01e389a15e1ba203bab233ff869
 get duet-solo/duet.sh duet/duet.sh 705b68d36cdaed7029dd35d1bb154668286826b8ed12190b5243347a704d4f06
-get backup-solo/SKILL.md duet-backup/SKILL.md ca242ad7a4353a8d0ed367480663027794816f67df19ccaebdfc3d7e0a0f8c01
-get backup-solo/backup.sh duet-backup/backup.sh f8cec3a0357299b3312602b45b8eafca328564c5a50f8aedfaae6dfc0b1ca77c
+get backup-solo/SKILL.md duet-backup/SKILL.md c3907469a2b550ffe6cd02599e763788030dbadb7bd3df640b70ab86a6060936
+get backup-solo/backup.sh duet-backup/backup.sh 1ccfa571afbac6c554ff23c7c9e32d313f26f05cd09d7de3ada1ee718c43ac97
 get backup-solo/exclude-base duet-backup/exclude-base 619c43e68044dc36806b105247b8502e3773f7b6c0f631b5a3af7d9eabfd83d8
 rm -rf "$T"
 )
