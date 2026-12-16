@@ -27,12 +27,7 @@ bash .claude/skills/duet-backup/backup.sh now
 
 • `no internet connection`: say so, nothing is lost, the next session retries.
 
-• `GitHub refused the upload` with `Authentication` or `403` in it: the login expired. Run this in the background, give the owner the code from its output and https://github.com/login/device, wait for `Logged in`, and back up again. The login of the copy lives only in `~/.duet-backup/config`, apart from any GitHub tool the owner has of their own, so never run it without `GH_CONFIG_DIR`:
-
-```bash
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
-"$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage 2>&1
-```
+• `GitHub refused the upload` with `Authentication` or `403` in it: the login expired. Run `bash ~/.duet-backup/gh.sh login`, give the owner the code from its output and https://github.com/login/device, wait until they say it worked, and back up again. It is a separate login only for this backup, kept in `~/.duet-backup`; never call `gh` any other way. If a safety check of Claude Code stops it, the owner can type it themselves with a `!` in front.
 
 • `GitHub refused the upload` with `rejected` or `fetch first`: GitHub has something this computer does not. Run `bash .claude/skills/duet/duet.sh bring` first, handle what it says with the `duet` skill, and back up again: work from Duet was probably merged on GitHub. When `bring` prints a `NOTE` about another computer, say that one copy can only come from one computer, and ask which computer is the main one. Never force.
 

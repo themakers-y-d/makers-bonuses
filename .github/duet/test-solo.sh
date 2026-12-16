@@ -90,6 +90,7 @@ cat > "$FAKE" <<'GH'
 #!/bin/bash
 printf '%s|%s|%s\n' "${GH_CONFIG_DIR-none}" "${GH_TOKEN-unset}" "$*" >> "$HOME/.duet-backup/calls"
 case "$*" in
+  "auth login "*) echo "! First copy your one-time code: ABCD-1234" ;;
   "auth git-credential get") cat >/dev/null; echo "username=someone"; echo "password=cfg=$GH_CONFIG_DIR" ;;
   "api user --jq .login") echo someone ;;
   "repo view someone/duet-backup") [ -f "$HOME/.duet-backup/made" ] ;;
@@ -98,7 +99,8 @@ case "$*" in
   *) exit 1 ;;
 esac
 GH
-chmod +x "$FAKE"; HUB="$RUN/hub5.git"; git init -q --bare "$HUB"
+chmod +x "$FAKE"; OUT="$(bash -c "$(block "the GitHub tool's own login")" 2>&1)"; t "gh: the one way to call it is written" has "GH LOGIN FOLDER READY"
+HUB="$RUN/hub5.git"; git init -q --bare "$HUB"
 git config --global url."file://$HUB".insteadOf "https://github.com/someone/duet-backup.git"
 PC="$HOME/Desktop/חדש"; mkdir -p "$PC"; cd "$PC"; git init -q; git config --local credential.helper keep-mine
 export GH_TOKEN=a-token-of-something-else
@@ -115,7 +117,7 @@ WANT="$HOME/.duet-backup/config"; command -v cygpath >/dev/null 2>&1 && WANT="$(
 OUT="$(cat "$HOME/.duet-backup/calls")"; t "gh: every call of the install gets its own config folder ($WANT)" [ -n "$OUT" ] && [ -z "$(printf '%s\n' "$OUT" | grep -vF "$WANT|")" ]
 t "gh: and never a token from the owner's environment" hasnt "a-token-of-something-else"; t "gh: the login keeps out of the keychain" has "--insecure-storage"
 OUT="$(printf 'url=https://github.com/someone/duet-backup.git\n\n' | GIT_TERMINAL_PROMPT=0 git credential fill 2>&1)"; t "gh: the login line of git hands it the same folder" has "password=cfg=$WANT"
-OUT="$(cat "$HOME/.duet-backup/calls")"; t "gh: and no token from outside there either" has "$WANT||auth git-credential get"; unset GH_TOKEN
+OUT="$(cat "$HOME/.duet-backup/calls")"; t "gh: and no token from outside there either" has "$WANT|unset|auth git-credential get"; unset GH_TOKEN
 REALGH="$(command -v gh 2>/dev/null)"
 if [ -n "$REALGH" ]; then
   CFG="$HOME/.duet-backup/real config"; mkdir -p "$CFG"; printf 'version: "1"\n' > "$CFG/config.yml"; printf 'github.com:\n    users:\n        someone:\n            oauth_token: gho_isolated\n    oauth_token: gho_isolated\n    git_protocol: https\n    user: someone\n' > "$CFG/hosts.yml"
@@ -214,6 +216,15 @@ if [ "$(git -C "$REPO" rev-parse --is-shallow-repository 2>/dev/null)" = true ];
   t "pin: the pinned commit is in this history" git -C "$REPO" merge-base --is-ancestor "$PIN" HEAD; t "pin: and holds the skill files as they are now" git -C "$REPO" diff --quiet "$PIN" HEAD -- skills/duet-solo skills/backup-solo
   MP="$(sed -n 's#.*makers-bonuses/\([0-9a-f]\{40\}\)/duet-public/INSTALL-public\.md.*#\1#p' "$REPO/duet-public/INSTALL-MESSAGE.txt" | head -1)"
   t "pin: the message to paste points at a commit of this history" git -C "$REPO" merge-base --is-ancestor "$MP" HEAD; t "pin: with the install file as it is now" git -C "$REPO" diff --quiet "$MP" HEAD -- duet-public/INSTALL-public.md; fi
+
+# what the owner types when a safety check stops a block: every bash block runs from a file as it is, and every "One line" is a real command
+BL="$RUN/blocks"; mkdir -p "$BL"; tr -d '\r' < "$INST" | awk -v d="$BL" '/^```bash$/{n++; f=sprintf("%s/b%02d.sh", d, n); next} /^```$/{f=""} f{print > f}'
+NB=0; for b in "$BL"/b*.sh; do NB=$((NB+1)); t "refused block ${b##*/} parses as the file the owner would run" bash -n "$b"; t "and holds a command, not only comments (${b##*/})" [ -n "$(grep -v '^[[:space:]]*#' "$b" | tr -d '[:space:]')" ]; done
+t "every bash block of the install file was checked ($NB)" [ "$NB" -ge 15 ]
+ONE="$(tr -d '\r' < "$INST" | sed -n 's/^One line, if a safety check stops it: `!\(.*\)`$/\1/p')"; t "step 6 has its one line" [ "$(printf '%s\n' "$ONE" | grep -c .)" -ge 1 ]
+printf '%s\n' "$ONE" | while IFS= read -r l; do bash -n -c "$l" || echo "ONE LINE DOES NOT PARSE: $l"; done > "$RUN/one.err"; t "every one line parses" [ ! -s "$RUN/one.err" ]
+: > "$HOME/.duet-backup/calls"; OUT="$(bash -c "$(printf '%s\n' "$ONE" | grep 'gh.sh login')" 2>&1)"; t "the step 6 line, typed by the owner, gives the code" has "ABCD-1234"
+OUT="$(cat "$HOME/.duet-backup/calls")"; t "and starts the separate login" has "$WANT|unset|auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage"
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(block 'the skills')"

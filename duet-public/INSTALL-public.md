@@ -28,7 +28,7 @@ Do not spend questions on them.
 
 **What comes back by itself, and why.** Only plain finished files, `.md`, `.txt`, `.csv`, images, `.pdf` and office files, inside the folder `from-phone/` at the top of the project. That folder is new, so the cloud can put work there without touching anything the owner already has. Everything else waits for the owner's yes, after you show what it would change: any change to an existing file of the project outside `from-phone/`, code and scripts even inside it, settings, pages, rule files such as `CLAUDE.md`, hidden files, and every deletion. When the owner changed the same file here, the cloud version is written beside it as `name (מדואט).ext`, and theirs stays.
 
-**What you install.** Two skills, `duet` and `duet-backup`, from one fixed version, each file checked by its fingerprint. The GitHub command line tool `gh` goes into `~/.duet-backup/gh` in the home folder, with no admin rights, only for the login and for creating the repository. Its login is kept in `~/.duet-backup/config` and nowhere else: every call to it sets `GH_CONFIG_DIR` to that folder and logs in with `--insecure-storage`, so it never reads or changes a GitHub tool the owner already has, its account or the system keychain. That is why every block below that calls `$G` starts with the same line; never call it without that line. Nothing else runs in the background and there is no scheduled job.
+**What you install.** Two skills, `duet` and `duet-backup`, from one fixed version, each file checked by its fingerprint. The GitHub command line tool `gh` goes into `~/.duet-backup/gh` in the home folder, with no admin rights, only for the login and for creating the repository. Its login is kept in `~/.duet-backup/config` and nowhere else: every call goes through `~/.duet-backup/gh.sh`, written in step 5, which sets `GH_CONFIG_DIR` to that folder and logs in with `--insecure-storage`, so it never reads or changes a GitHub tool the owner already has, its account or the system keychain. Never call `gh` any other way. Nothing else runs in the background and there is no scheduled job.
 
 **What you cannot do.** You do not see GitHub's screens or Duet, and cannot open them. The owner does those steps on their own screen, one at a time, and tells you what they see.
 
@@ -62,7 +62,7 @@ Say the plain words. When the word itself is on their screen, say both together.
 
 When a step names an expected line, it must come out as written. When a check fails and the step says what to do, do that once. Otherwise stop and tell the owner in one sentence what did not work, in their words, and what happens now. Never paste raw output at them. Every request is one action, with what they will see when it worked. Every message that ends your turn asks exactly one thing.
 
-When a safety check of Claude Code stops a block, do not look for another way to run it. Join the block into one line with `; ` and send, word for word but for the middle sentence: "בדיקת בטיחות של Claude Code עצרה את הפקודה הזו. <what it does, in one plain sentence> אם תרצה, אפשר להריץ אותה בעצמך: מקלידים אותה בשורה של Claude Code עם הסימן ! בהתחלה ושולחים. אם לא, נעצור כאן." then the line, starting with `!`. For the GitHub blocks of steps 6 and 8 the middle sentence is: "היא מחברת לגיטהאב חיבור נפרד, רק בשביל הגיבוי, ולא נוגעת בחיבור שלך לגיטהאב."
+When a safety check of Claude Code stops a block, do not look for another way to run it. The line to give the owner: the block's own "One line" when it has one; otherwise write the block, exactly as it is, to a file `duet-step.sh` in the temporary folder that holds this file, and the line is `!bash "<the full path of that file>"`. Never join a block into one line yourself. Send, word for word but for the middle sentence: "בדיקת בטיחות של Claude Code עצרה את הפקודה הזו. <what it does, in one plain sentence> אם תרצה, אפשר להריץ אותה בעצמך: מקלידים אותה בשורה של Claude Code עם הסימן ! בהתחלה ושולחים. אם לא, נעצור כאן." then the line, starting with `!`. For the GitHub blocks of steps 6 and 8 the middle sentence is: "היא מחברת לגיטהאב חיבור נפרד, רק בשביל הגיבוי, ולא נוגעת בחיבור שלך לגיטהאב."
 
 ## Order of work
 
@@ -85,8 +85,7 @@ if [ ! -e .git ]; then d="$(pwd)"; while [ "$d" != "$(dirname "$d")" ]; do d="$(
 grep -qs "makers-backup" .claude/skills/duet/duet.sh && echo "MAKERS DUET"
 [ -f .claude/skills/duet-backup/backup.sh ] && echo "SKILLS PRESENT"
 grep -qs "duet-backup/backup.sh" .claude/settings.local.json && echo "HOOKS PRESENT"
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
-[ -x "$G" ] && { echo "GH PRESENT"; "$G" auth status 2>&1 | grep -E "Logged in to github.com" | sed 's/^ *//'; }
+G=~/.duet-backup/gh.sh; [ -x "$G" ] && { echo "GH PRESENT"; "$G" auth status 2>&1 | grep -E "Logged in to github.com" | sed 's/^ *//'; }
 for f in index.html vercel.json netlify.toml CNAME _config.yml .vercel; do [ -e "$f" ] && echo "SITE $f"; done; [ -f .vercelignore ] && echo "VERCELIGNORE"
 C=""; pwd | grep -qiE "Mobile Documents|CloudStorage|OneDrive|Dropbox|Google Drive" && C=1
 for d in Desktop Documents; do case "$(pwd)/" in "$HOME/$d/"*) [ -d "$HOME/Library/Mobile Documents/com~apple~CloudDocs/$d" ] && C=1 ;; esac; done; [ -n "$C" ] && echo "IN A CLOUD FOLDER"
@@ -241,20 +240,39 @@ G=gh/bin/gh; [ -x "$G" ] || G=gh/bin/gh.exe; "$G" --version | head -1
 )
 ```
 
-Expected: `gh version 2.102.0`. `DOWNLOAD FAILED`: try once more; again, tell the owner the download from GitHub does not go through right now, and stop; pasting the same message later continues from here. `FINGERPRINT MISMATCH`: stop and tell the owner in one line that the file that arrived is not the expected one, so nothing was installed. Never skip the check.
+Then, also when `GH PRESENT`, the one way this install calls it:
+
+```bash
+# duet: the GitHub tool's own login
+mkdir -p ~/.duet-backup && cat > ~/.duet-backup/gh.sh <<'EOF'
+#!/bin/bash
+# The GitHub tool of the Duet backup, with a login of its own in ~/.duet-backup/config.
+# A GitHub login the owner has of their own is never read or changed.
+G="$HOME/.duet-backup/gh/bin/gh"; [ -x "$G" ] || G="$G.exe"
+C="$HOME/.duet-backup/config"; command -v cygpath >/dev/null 2>&1 && C="$(cygpath -m "$C")"
+export GH_CONFIG_DIR="$C"; unset GH_TOKEN GITHUB_TOKEN
+if [ "${1:-}" = login ]; then   # starts the login, prints the code, and keeps waiting for the browser
+  L="$HOME/.duet-backup/login.out"; : > "$L"
+  nohup "$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage > "$L" 2>&1 < /dev/null &
+  i=0; while [ $i -lt 20 ] && ! grep -qE '[A-Z0-9]{4}-[A-Z0-9]{4}' "$L"; do sleep 1; i=$((i+1)); done; cat "$L"; exit 0
+fi
+exec "$G" "$@"
+EOF
+chmod +x ~/.duet-backup/gh.sh && echo "GH LOGIN FOLDER READY"
+```
+
+Expected: `gh version 2.102.0` from the first block, `GH LOGIN FOLDER READY` from the second. `DOWNLOAD FAILED`: try once more; again, tell the owner the download from GitHub does not go through right now, and stop; pasting the same message later continues from here. `FINGERPRINT MISMATCH`: stop and tell the owner in one line that the file that arrived is not the expected one, so nothing was installed. Never skip the check.
 
 ### שלב 6. The login, with a code
 
-Skip when step 1 showed `Logged in`. The login waits for the owner in the browser, so **run it in the background** (your Bash tool's background option), then read its output after about five seconds:
-
-Why the block looks the way it does: it is a separate GitHub login only for this backup, kept in `~/.duet-backup`, so the owner's own GitHub login is never read or changed.
+Skip when step 1 showed `Logged in`. It is a separate GitHub login only for this backup, kept in `~/.duet-backup`, so the owner's own GitHub login is never read or changed. It prints the code within twenty seconds and keeps waiting for the browser by itself:
 
 ```bash
 # duet: the login
-# a GitHub login of its own for this backup, in ~/.duet-backup; the owner's own login is never touched
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
-"$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage 2>&1
+bash ~/.duet-backup/gh.sh login
 ```
+
+One line, if a safety check stops it: `!bash ~/.duet-backup/gh.sh login`
 
 `--insecure-storage` keeps the login in a file inside `~/.duet-backup/config`, readable only by the owner's user, instead of the system keychain that a GitHub tool of their own may share. The output has the one time code, eight characters with a dash in the middle. It is already on their clipboard. Do not count on a browser opening by itself; send the address:
 
@@ -270,11 +288,11 @@ When they answer:
 
 ```bash
 # duet: is the login there
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
+G=~/.duet-backup/gh.sh
 "$G" auth status 2>&1 | grep -E "Logged in to github.com" ; "$G" api user --jq .login
 ```
 
-A `Logged in` line and a username: continue, and keep the username. Nothing yet: the code expires after about fifteen minutes; run the login again in the background and send the new code.
+A `Logged in` line and a username: continue, and keep the username. Nothing yet: the code expires after about fifteen minutes; run the login again and send the new code.
 
 ### שלב 7. The two skills, into this folder
 
@@ -322,7 +340,7 @@ Then create the private repository on their GitHub and connect it under the remo
 
 ```bash
 # duet: connect the private copy
-G=~/.duet-backup/gh/bin/gh; [ -x "$G" ] || G=~/.duet-backup/gh/bin/gh.exe; GH_CONFIG_DIR=~/.duet-backup/config; command -v cygpath >/dev/null 2>&1 && GH_CONFIG_DIR="$(cygpath -m "$GH_CONFIG_DIR")"; export GH_CONFIG_DIR; unset GH_TOKEN GITHUB_TOKEN
+G=~/.duet-backup/gh.sh
 U=$("$G" api user --jq .login); N=duet-backup
 if "$G" repo view "$U/$N" >/dev/null 2>&1; then echo "EXISTS"; else "$G" repo create "$N" --private --description "Private copy of a Claude Code project, for Claude Duet" >/dev/null && echo "CREATED"; fi
 git remote get-url duet-backup >/dev/null 2>&1 || git remote add duet-backup "https://github.com/$U/$N.git"
@@ -330,13 +348,13 @@ git config remote.duet-backup.push refs/duet/backup:refs/heads/main
 A="$(git config --get remote.duet-backup.url)"
 git config --local --unset-all credential."$A".helper 2>/dev/null
 git config --local --add credential."$A".helper ""
-git config --local --add credential."$A".helper "!GH_CONFIG_DIR=\"$GH_CONFIG_DIR\" GH_TOKEN= GITHUB_TOKEN= \"$G\" auth git-credential"
+git config --local --add credential."$A".helper "!\"$G\" auth git-credential"
 echo "REPO ${A%.git}" | sed 's#https://github.com/##'
 "$G" repo view "${A%.git}" --json visibility --jq .visibility
 git ls-remote duet-backup >/dev/null && echo "ACCESS OK"
 ```
 
-The GitHub login is used for this one address only, so whatever the folder already sends to its own `origin` keeps working as before. The login line carries `GH_CONFIG_DIR` itself, because git runs it in a shell of its own, without the variables of this block. On Windows `cygpath -m` writes that folder as `C:/Users/...`, which both Git Bash and `gh.exe` read.
+The GitHub login is used for this one address only, so whatever the folder already sends to its own `origin` keeps working as before. The login line goes through `gh.sh` too, so git, which runs it in a shell of its own, gets the same separate login. On Windows `gh.sh` writes that folder as `C:/Users/...`, which `gh.exe` reads.
 
 Expected: `CREATED` (on a reinstall `EXISTS`), a `REPO` line, `PRIVATE`, `ACCESS OK`. Keep the `REPO` value, `<username>/duet-backup`, for steps 12 and 14.
 
