@@ -157,7 +157,9 @@ t "off 3: its commits" [ "$(git rev-parse HEAD)" = "$H3" ]; t "off 3: its branch
 # the pin of the install file is a commit of this history with the skill files as they are now, so a fast-forward merge keeps it valid
 PIN="$(sed -n 's#.*makers-bonuses/\([0-9a-f]\{40\}\)/skills.*#\1#p' "$INST" | head -1)"
 if [ "$(git -C "$REPO" rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then echo "SKIP the pin check (a shallow checkout)"; else
-  t "pin: the pinned commit is in this history" git -C "$REPO" merge-base --is-ancestor "$PIN" HEAD; t "pin: and holds the skill files as they are now" git -C "$REPO" diff --quiet "$PIN" HEAD -- skills/duet-solo skills/backup-solo; fi
+  t "pin: the pinned commit is in this history" git -C "$REPO" merge-base --is-ancestor "$PIN" HEAD; t "pin: and holds the skill files as they are now" git -C "$REPO" diff --quiet "$PIN" HEAD -- skills/duet-solo skills/backup-solo
+  MP="$(sed -n 's#.*makers-bonuses/\([0-9a-f]\{40\}\)/duet-public/INSTALL-public\.md.*#\1#p' "$REPO/duet-public/INSTALL-MESSAGE.txt" | head -1)"
+  t "pin: the message to paste points at a commit of this history" git -C "$REPO" merge-base --is-ancestor "$MP" HEAD; t "pin: with the install file as it is now" git -C "$REPO" diff --quiet "$MP" HEAD -- duet-public/INSTALL-public.md; fi
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(block 'the skills')"
