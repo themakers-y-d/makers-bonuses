@@ -147,7 +147,7 @@ dd if=/dev/zero of=episodes/ep1.mp4 bs=1048576 count=60 2>/dev/null; dd if=/dev/
 dd if=/dev/zero of=episodes/notes.txt bs=1024 count=300 2>/dev/null; printf 'cache/\n' > .gitignore
 OUT="$(PATH="$RUN/bin3:$PATH" bash -c "$(block 'what will go up')" 2>&1)"; N="$(printf '%s\n' "$OUT" | sed -n 's/^UPLOAD KB //p')"
 t "size: the folder is big on disk" [ "$(du -sk . | cut -f1)" -gt 100000 ]; t "size: but what goes up is small (a video, a file over 49 MB and an ignored folder do not count)" [ -n "$N" ] && [ "$N" -lt 1000 ]
-t "size: and the notes do count" [ "$N" -ge 290 ]; t "size: measured from the pinned engine, checked by its fingerprint" hasnt "PROBLEM"; t "size: before anything is in the folder, and nothing was put there" [ ! -e .git ] && [ ! -e .claude ]
+t "size: and the notes do count" [ "$N" -ge 290 ]; t "size: measured from the pinned engine, checked by its fingerprint" hasnt "PROBLEM"; echo "!*.mp4" >> "$RUN/kit/backup-solo/exclude-base"; OUT="$(PATH="$RUN/bin3:$PATH" bash -c "$(block 'what will go up')" 2>&1)"; t "size: a list that fails its fingerprint is refused" has "PROBLEM duet-backup/exclude-base"; t "size: and nothing is measured with it" hasnt "UPLOAD KB"; git -C "$REPO" show "HEAD:skills/backup-solo/exclude-base" > "$RUN/kit/backup-solo/exclude-base"; t "size: before anything is in the folder, and nothing was put there" [ ! -e .git ] && [ ! -e .claude ]
 
 # Romi round 2: the owner's own global list hides .claude/ (or *.sh): the two skills still reach the copy, and nothing else of .claude does
 PC="$HOME/Desktop/גלובלי"; HUB="$RUN/hub9.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main

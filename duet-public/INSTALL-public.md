@@ -173,10 +173,10 @@ Right after the yes of step 2, before any work with GitHub. It needs git: on `GI
 (
 P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/2d48993f0abe57a3a5569fea1f43c263d9a0bc48/skills"; S="$(mktemp -d)"; T="$(mktemp -d)"
 sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi | cut -d" " -f1; }
-get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$3" ] && mkdir -p "$(dirname "$S/$2")" && cp "$T/f" "$S/$2" || echo "PROBLEM $2"; }
+get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$3" ] && mkdir -p "$(dirname "$S/$2")" && cp "$T/f" "$S/$2" || { echo "PROBLEM $2"; B=1; }; }
 get backup-solo/backup.sh duet-backup/backup.sh 8da96997cc192c441faab3f9fb3854983a28914f591eacc51db604c8f09ea600
 get backup-solo/exclude-base duet-backup/exclude-base 619c43e68044dc36806b105247b8502e3773f7b6c0f631b5a3af7d9eabfd83d8
-bash "$S/duet-backup/backup.sh" size "$(pwd)"; rm -rf "$S" "$T"
+[ -z "${B:-}" ] && bash "$S/duet-backup/backup.sh" size "$(pwd)"; rm -rf "$S" "$T"
 )
 ```
 
