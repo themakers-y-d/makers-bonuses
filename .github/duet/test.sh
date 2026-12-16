@@ -145,15 +145,19 @@ merge --no-ff -m "Merge one"; B1="$BR"; BR="$A"; merge --no-ff -m "Merge two"; B
 pc bring; t "finished work from a deleted branch is not held by another question" is 3-work/now/q1.md q1; t "which is asked once" is_n "$(printf '%s\n' "$OUT" | grep -c 'WAITS FOR A YES')" 1; t "and nothing is promised for later" hasnt "LATER"; pc approve "$BR" "${TIP:0:10}"; pc bring; t "and then all is settled" has "NOTHING WAITS"; backup; t "with a backup" has "BACKED UP"
 # a file that cannot be read
 cloud lock; echo cloud > 3-work/now/plan.md; send lock; chmod 000 "$PC/3-work/now/plan.md"
-if ! cat "$PC/3-work/now/plan.md" >/dev/null 2>&1; then pc bring; t "an unreadable file is a failure, not a file without a name" has "FAILED 3-work/now/plan.md"; t "nothing strange was written" [ -z "$(find "$PC" -maxdepth 1 -name '*מדואט*')" ]; fi
+if cat "$PC/3-work/now/plan.md" >/dev/null 2>&1; then echo "SKIP an unreadable file (this computer can still read it)"; else pc bring; t "an unreadable file is a failure, not a file without a name" has "FAILED 3-work/now/plan.md"; t "nothing strange was written" [ -z "$(find "$PC" -maxdepth 1 -name '*מדואט*')" ]; fi
 chmod 644 "$PC/3-work/now/plan.md"; pc bring; t "and it arrives once it can be read" is 3-work/now/plan.md cloud; backup
-cd "$PC"; if echo z > 'a\tb' 2>/dev/null && [ -e 'a\tb' ] && [ ! -d a ]; then rm -f 'a\tb'; cloud bs; echo z > '3-work/now/a\tb.md'; send bs; pc bring; t "a name with a backslash is skipped" has "SKIPPED"; pc bring; t "once" has "NOTHING WAITS"; fi
+cd "$PC"; if echo z > 'a\tb' 2>/dev/null && [ -e 'a\tb' ] && [ ! -d a ]; then rm -f 'a\tb'; cloud bs; echo z > '3-work/now/a\tb.md'; send bs; pc bring; t "a name with a backslash is skipped" has "SKIPPED"; pc bring; t "once" has "NOTHING WAITS"; else echo "SKIP a name with a backslash (this computer cannot keep one)"; fi
+
+# many files in one session: the bash of a Mac used to stop after about 250
+cloud many; mkdir -p 3-work/now/many; i=0; while [ $i -lt 280 ]; do i=$((i+1)); echo $i > 3-work/now/many/f$i.md; done; send many; pc bring
+t "280 files from one session all arrive" is_n "$(ls "$PC/3-work/now/many" | wc -l | tr -d ' ')" 280; pc bring; t "and nothing waits after" has "NOTHING WAITS"; backup
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(awk '/^\($/{f=1} f{print} /^\)$/{f=0}' "$REPO/duet/INSTALL-makers.md" | tr -d '\r')"
 for f in duet/SKILL.md duet/duet.sh backup/backup.sh backup/SKILL.md; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done
 mkdir -p "$RUN/bin3"; printf '#!/bin/bash\nfor a; do case "$a" in https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/*/skills/*) exec cat "%s/kit/${a##*/skills/}" ;; esac; done\nexit 22\n' "$RUN" > "$RUN/bin3/curl"; chmod +x "$RUN/bin3/curl"
-for s in bash zsh; do command -v "$s" >/dev/null 2>&1 || continue; I="$RUN/install $s"; mkdir -p "$I"; cd "$I"; OUT="$(PATH="$RUN/bin3:$PATH" "$s" -c "$BLOCK" 2>&1)"; N="$(printf '%s\n' "$OUT" | grep -c '^OK ')"
+for s in bash zsh; do command -v "$s" >/dev/null 2>&1 || { echo "SKIP the install block in $s (not on this computer)"; continue; }; I="$RUN/install $s"; mkdir -p "$I"; cd "$I"; OUT="$(PATH="$RUN/bin3:$PATH" "$s" -c "$BLOCK" 2>&1)"; N="$(printf '%s\n' "$OUT" | grep -c '^OK ')"
   t "the install block works in $s" is_n "$N" 4; t "and leaves no half file ($s)" is_n "$(find .claude -type f | wc -l | tr -d ' ')" 4
 done
 echo "RESULT $pass passed, $fail failed on $(uname -s)"; [ "$fail" = 0 ]

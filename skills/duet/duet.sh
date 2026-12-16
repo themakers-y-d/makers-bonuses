@@ -37,9 +37,10 @@ lower() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
 is_content() {
   case "$1" in 3-work/*) ;; *) return 1 ;; esac
   # hidden names, names Claude Code reads as rules, and Windows short names (CLAUDE~1)
-  case "/$(lower "$1")" in */.*|*/claude*|*/agents*|*~[0-9]*) return 1 ;; esac
-  case "$(lower "${1##*/}")" in *.md|*.txt|*.csv|*.png|*.jpg|*.jpeg|*.webp|*.gif|*.pdf|*.docx|*.xlsx|*.pptx) return 0 ;; esac
-  return 1
+  local r=1; shopt -s nocasematch   # no program per file: the bash of a Mac is slow to start one
+  case "/$1" in */.*|*/claude*|*/agents*|*~[0-9]*) ;; *)
+    case "${1##*/}" in *.md|*.txt|*.csv|*.png|*.jpg|*.jpeg|*.webp|*.gif|*.pdf|*.docx|*.xlsx|*.pptx) r=0 ;; esac ;; esac
+  shopt -u nocasematch; return $r
 }
 # Names that mean one thing in git and another on a Mac or on Windows, or that
 # could pass for a line of this script's own output.
@@ -147,7 +148,8 @@ fi
 
 # The last snapshot of this computer that a branch started from. Only this
 # computer's own line counts, so a branch that was merged on GitHub keeps its start.
-base_of() { awk 'NR==FNR{a[$0];next} $0 in a{print;exit}' <(git rev-list "$1") <(git rev-list --first-parent "$SNAP"); }
+# No "< <(...)" on this side: the bash of a Mac (3.2) runs out of them after a few hundred files.
+base_of() { git rev-list "$1" > "$ST/rl1"; git rev-list --first-parent "$SNAP" > "$ST/rl2"; awk 'NR==FNR{a[$0];next} $0 in a{print;exit}' "$ST/rl1" "$ST/rl2"; }
 
 # done: "<snapshot> <old blob> <new blob> <branch> <path>". A change was decided on
 # here when that snapshot was the latest. A branch that started from that snapshot
@@ -157,11 +159,12 @@ base_of() { awk 'NR==FNR{a[$0];next} $0 in a{print;exit}' <(git rev-list "$1") <
 # earlier step of the same branch, so the work went on, or back, after that step.
 marks() { P="$1" awk '{i=length($1 $2 $3 $4)+5} substr($0,i)==ENVIRON["P"] {print $1,$2,$3,$4}' "$DONE"; }
 is_done() { # <base> <old> <new> <path> <tip>
-  local at o n b own=1 any=1
+  local at o n b own=1 any=1 L
+  L="$(marks "$4")"; [ -n "$L" ] || return 1
   while read -r at o n b; do
     git merge-base --is-ancestor "$1" "$at" 2>/dev/null || continue
     if [ "$b" = "$B" ]; then own=2; [ "$o $n" = "$2 $3" ] && own=0; elif [ "$o $n" = "$2 $3" ]; then any=0; fi
-  done < <(marks "$4")
+  done <<< "$L"
   case "$own" in 0) return 0 ;; 2) return 1 ;; esac
   [ "$any" = 0 ] || return 1
   at="$(local_blob "$4")"; [ "$at" != "$3" ] && own_step "$1" "$5" "$4" "$at" && return 1
@@ -194,7 +197,10 @@ write_file() { # <blob> <path in the branch> <target> <expected local blob>
 raw_changes() { # <base> <tip>: what git sees, and what the branch wrote and then took back, when this computer holds it
   g diff --raw -z --no-renames --no-abbrev "$1" "$2"
   local p ob nb lb
-  g log --format= --name-only -z --no-renames -m "$1..$2" | tr '\0' '\n' | sort -u | while IFS= read -r p; do
+  { g diff --name-only -z --no-renames "$1" "$2" | tr '\0' '\n'; echo; } > "$ST/net"
+  # only paths that the branch touched and that came out as they were at its start
+  g log --format= --name-only -z --no-renames -m "$1..$2" | tr '\0' '\n' | LC_ALL=C sort -u \
+    | LC_ALL=C grep -vxFf "$ST/net" | while IFS= read -r p; do
     [ -n "$p" ] && ! odd_name "$p" && ! through_link "$p" || continue
     ob="$(git rev-parse -q --verify "$1:$p" || echo $ZERO)"; nb="$(git rev-parse -q --verify "$2:$p" || echo $ZERO)"
     [ "$ob" = "$nb" ] || continue
@@ -206,6 +212,7 @@ raw_changes() { # <base> <tip>: what git sees, and what the branch wrote and the
 changes() {
   local tip="$1" base meta st p nb ob lb k
   base="$(base_of "$tip")"; [ -n "$base" ] || { echo "UNRELATED"; return; }
+  raw_changes "$base" "$tip" > "$ST/raw"
   while IFS= read -r -d '' meta && IFS= read -r -d '' p; do
     set -- $meta; ob="$3"; nb="$4"; st="$5"; lb=none
     if odd_name "$p" || [ "$2" = "120000" ] || [ "$2" = "160000" ] || through_link "$p"; then
@@ -226,7 +233,7 @@ changes() {
       fi
     fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$k" "$ob" "$nb" "$lb" "$p"
-  done < <(raw_changes "$base" "$tip")
+  done < "$ST/raw"
 }
 branches() { git for-each-ref --sort=refname --format='%(refname)' "refs/remotes/$R/duet/" "refs/remotes/$R/claude/"; git for-each-ref --format='%(refname)' "refs/remotes/$R/merged/"; }
 settled() { grep -q "^$1" "$BROUGHT" 2>/dev/null; }
@@ -251,7 +258,8 @@ take() { # <kind> <old> <new> <here> <path>: bring one change in; prints what ha
 # A delete that is half of a rename by letter case only: on a Mac and on Windows
 # both names are the same file.
 same_file_stays() { # <tip> <path>
-  local q; while IFS= read -r -d '' q; do [ "$q" != "$2" ] && [ "$q" -ef "$2" ] && [ "$(lower "$q")" = "$(lower "$2")" ] && return 0; done < <(g ls-tree -r -z --name-only "$1"); return 1
+  g ls-tree -r -z --name-only "$1" > "$ST/tree"
+  local q; while IFS= read -r -d '' q; do [ "$q" != "$2" ] && [ "$q" -ef "$2" ] && [ "$(lower "$q")" = "$(lower "$2")" ] && return 0; done < "$ST/tree"; return 1
 }
 
 find_branch() { # <branch> <sha>: the owner's yes is for what was shown, nothing newer

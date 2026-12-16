@@ -43,6 +43,8 @@ Then answer with the result itself, the text or the answer and not a description
 bash .claude/skills/duet/duet.sh bring
 ```
 
+Give it a long time limit, ten minutes: a session that made many files takes a while, especially on Windows. If it was cut off anyway, run it again; it goes on from where it stopped.
+
 Finished work enters without a question. Read the lines and tell the owner in Hebrew, in a sentence or two, what arrived and where it is, by the name of the work and not of the branch.
 
 • `IN`: the file is in place.
