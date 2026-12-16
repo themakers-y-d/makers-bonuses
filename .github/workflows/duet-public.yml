@@ -1,0 +1,26 @@
+# The public Duet kit on real Windows (Git Bash, the way Claude Code runs commands there), Mac and Linux (the cloud).
+# Every graduate test again on the solo engines, then what a project of anyone has.
+name: duet-public
+on:
+  workflow_dispatch:
+  push:
+    paths: ['skills/duet/**', 'skills/backup/**', 'skills/duet-solo/**', 'skills/backup-solo/**', 'duet-public/**', '.github/duet/**', '.github/workflows/duet-public.yml']
+permissions:
+  contents: read
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        crlf: ['true', 'false']
+        exclude:
+          - { os: macos-latest, crlf: 'true' }
+          - { os: ubuntu-latest, crlf: 'true' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - run: CRLF=${{ matrix.crlf }} bash .github/duet/test-solo.sh . "$RUNNER_TEMP/duet public run" 2>&1 | grep -v '^warning'; exit "${PIPESTATUS[0]}"
