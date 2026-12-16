@@ -171,10 +171,10 @@ Right after the yes of step 2, before any work with GitHub. It needs git: on `GI
 ```bash
 # duet: what will go up
 (
-P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/e2dc7d7d3c75a7aa05f4a91e10258f6f943d87c2/skills"; S="$(mktemp -d)"; T="$(mktemp -d)"
+P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/2d48993f0abe57a3a5569fea1f43c263d9a0bc48/skills"; S="$(mktemp -d)"; T="$(mktemp -d)"
 sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi | cut -d" " -f1; }
 get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$3" ] && mkdir -p "$(dirname "$S/$2")" && cp "$T/f" "$S/$2" || echo "PROBLEM $2"; }
-get backup-solo/backup.sh duet-backup/backup.sh 6d54d5c4cddc90c20e853543d19f68c3f833a07e6b23f5df60a35d9bcc68cbc4
+get backup-solo/backup.sh duet-backup/backup.sh 8da96997cc192c441faab3f9fb3854983a28914f591eacc51db604c8f09ea600
 get backup-solo/exclude-base duet-backup/exclude-base 619c43e68044dc36806b105247b8502e3773f7b6c0f631b5a3af7d9eabfd83d8
 bash "$S/duet-backup/backup.sh" size "$(pwd)"; rm -rf "$S" "$T"
 )
@@ -283,13 +283,13 @@ The files come from one fixed version, and each is checked by its fingerprint. C
 ```bash
 # duet: the skills
 (
-P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/e2dc7d7d3c75a7aa05f4a91e10258f6f943d87c2/skills"; S="$(pwd)/.claude/skills"; T="$(mktemp -d)"
+P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/2d48993f0abe57a3a5569fea1f43c263d9a0bc48/skills"; S="$(pwd)/.claude/skills"; T="$(mktemp -d)"
 sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi | cut -d" " -f1; }
 get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$3" ] && mkdir -p "$(dirname "$S/$2")" && cp "$T/f" "$S/$2.new" && mv -f "$S/$2.new" "$S/$2" && echo "OK $2" || echo "PROBLEM $2"; }
 get duet-solo/SKILL.md duet/SKILL.md aa57647d61cb951a982d99a47f5d220c7aa1b01e389a15e1ba203bab233ff869
 get duet-solo/duet.sh duet/duet.sh 705b68d36cdaed7029dd35d1bb154668286826b8ed12190b5243347a704d4f06
 get backup-solo/SKILL.md duet-backup/SKILL.md ae0a0b4696545909a28df4d3ac51bf40fefc7c5f635755e9f4fb7501729d6ebd
-get backup-solo/backup.sh duet-backup/backup.sh 6d54d5c4cddc90c20e853543d19f68c3f833a07e6b23f5df60a35d9bcc68cbc4
+get backup-solo/backup.sh duet-backup/backup.sh 8da96997cc192c441faab3f9fb3854983a28914f591eacc51db604c8f09ea600
 get backup-solo/exclude-base duet-backup/exclude-base 619c43e68044dc36806b105247b8502e3773f7b6c0f631b5a3af7d9eabfd83d8
 rm -rf "$T"
 )
