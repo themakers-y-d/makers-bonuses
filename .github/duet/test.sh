@@ -103,6 +103,38 @@ t "a look alike letter is skipped" has "SKIPPED 2-ma"
 t "a link is not written" [ ! -e 3-work/link.md ]
 t "nothing was left behind" [ -z "$(find . -name '.duet-*' -not -path './.git/*')" ]
 t "main still belongs to the backup alone" [ "$(git --git-dir="$HUB" rev-parse main)" = "$(git rev-parse refs/makers/backup)" ]
+# Romi, second review, 16.12.2026: with the real backup engine, on a system of its own
+PC="$HOME/Desktop/שנייה"; HUB="$RUN/hub2.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
+mkdir -p "$PC/.claude/skills/duet" "$PC/.claude/skills/backup" "$PC/1-me" "$PC/3-work/now"; cp "$REPO/skills/duet/duet.sh" "$PC/.claude/skills/duet/"; cp "$REPO/skills/backup/backup.sh" "$REPO/skills/backup/exclude-base" "$PC/.claude/skills/backup/"
+mkdir -p "$RUN/bin2"; printf '#!/bin/bash\nexit 0\n' > "$RUN/bin2/curl"; chmod +x "$RUN/bin2/curl"
+cd "$PC"; echo voice > 1-me/voice.md; echo plan > 3-work/now/plan.md; git init -q; git remote add makers-backup "$HUB"
+backup() { cd "$PC"; OUT="$(PATH="$RUN/bin2:$PATH" bash .claude/skills/backup/backup.sh now 2>&1)"; }
+merge() { rm -rf "$RUN/gm"; git clone -q "file://$HUB" "$RUN/gm"; ( cd "$RUN/gm"; git merge -q "$@" "origin/$BR" && git push -q origin HEAD:main ); }
+backup; t "the real backup engine works here" has "BACKED UP"
+cloud m1; echo phone > 3-work/now/phone.md; send m1; merge --no-ff -m "Merge pull request"; git --git-dir="$HUB" branch -q -D "$BR"; echo mine > "$PC/3-work/now/mine.md"; backup
+t "a backup before bring is refused, as GitHub does" has "PROBLEM"
+pc bring; t "merged, branch deleted, backup ran first: the work arrives" is 3-work/now/phone.md phone; backup; t "and the backup goes on" has "BACKED UP"
+cloud m2; echo p2 > 3-work/now/p2.md; echo "new voice" > 1-me/voice.md; send m2; merge --no-ff -m "Merge pull request"; pc bring
+t "merged with a change that waits: asked once" [ "$(printf '%s\n' "$OUT" | grep -c 'WAITS FOR A YES')" = 1 ]
+backup; t "the backup goes on while a yes is pending" has "BACKED UP"; pc bring; t "and the question is still there" has "WAITS FOR A YES (update) 1-me/voice.md"
+pc approve "$BR" "${TIP:0:10}"; t "a yes after the merge works" is 1-me/voice.md "new voice"; pc bring; t "nothing left" has "NOTHING WAITS"; backup; t "and the backup goes on after it" has "BACKED UP"
+cloud ff; echo ff > 3-work/now/ff.md; send ff; pc bring; merge --ff-only; pc bring; t "a fast forward of a settled branch: no raw error" hasnt "fatal"; backup; t "and the backup goes on there too" has "BACKED UP"
+cloud ow; echo "bad voice" > 1-me/voice.md; send ow; merge --no-ff -m "Merge pull request"; git --git-dir="$HUB" branch -q -D "$BR"; pc bring; M="$(printf '%s\n' "$OUT" | sed -n 's/^BRANCH \(merged[^ ]*\) .*/\1/p')"; pc show "$M"; t "a merged change can be shown" has "+bad voice"; pc decline "$M" "${M#merged/}"; pc bring; t "and declined for good" has "NOTHING WAITS"; t "the text here did not change" is 1-me/voice.md "new voice"; backup
+# three sessions in a row while the computer is closed
+cloud s1; echo "plan 1" > 3-work/now/plan.md; send s1; cloud s2; echo "plan 2" > 3-work/now/plan.md; send s2; cloud s3; t "the third session sees the second one's text" is 3-work/now/plan.md "plan 2"; echo "plan 3" > 3-work/now/plan.md; send s3
+pc bring; t "and the last text arrives" is 3-work/now/plan.md "plan 3"; t "with nothing beside it" hasnt "BESIDE"; backup
+# one session that keeps going
+again() { cd "$RUN/cloud"; eval "$1"; send again; pc bring; }
+cloud d1; again 'echo v2 > 3-work/now/plan.md'; again 'echo v3 > 3-work/now/plan.md'; backup; again 'echo v2 > 3-work/now/plan.md'; t "back to v2 in the same session" is 3-work/now/plan.md v2
+again 'echo "plan 3" > 3-work/now/plan.md'; t "and back to where it started" is 3-work/now/plan.md "plan 3"
+again 'echo d > 3-work/now/draft.md'; again 'git mv 3-work/now/draft.md 3-work/now/final.md'; t "a rename after it was brought brings the new name" is 3-work/now/final.md d; t "and asks about the old one" has "WAITS FOR A YES (delete) 3-work/now/draft.md"
+backup; pc approve "$BR" "${TIP:0:10}"; t "which goes after a yes" [ ! -e 3-work/now/draft.md ]; backup
+# a file that cannot be read
+cloud lock; echo cloud > 3-work/now/plan.md; send lock; chmod 000 "$PC/3-work/now/plan.md"
+if ! cat "$PC/3-work/now/plan.md" >/dev/null 2>&1; then pc bring; t "an unreadable file is a failure, not a file without a name" has "FAILED 3-work/now/plan.md"; t "nothing strange was written" [ -z "$(find "$PC" -maxdepth 1 -name '*מדואט*')" ]; fi
+chmod 644 "$PC/3-work/now/plan.md"; pc bring; t "and it arrives once it can be read" is 3-work/now/plan.md cloud; backup
+cd "$PC"; if echo z > 'a\tb' 2>/dev/null && [ -e 'a\tb' ] && [ ! -d a ]; then rm -f 'a\tb'; cloud bs; echo z > '3-work/now/a\tb.md'; send bs; pc bring; t "a name with a backslash is skipped" has "SKIPPED"; pc bring; t "once" has "NOTHING WAITS"; fi
+
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(awk '/^\($/{f=1} f{print} /^\)$/{f=0}' "$REPO/duet/INSTALL-makers.md" | tr -d '\r' | sed "s#^P=\"[^\"]*\"#P=\"file://$RUN/kit\"#")"
 for f in duet/SKILL.md duet/duet.sh backup/backup.sh; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done

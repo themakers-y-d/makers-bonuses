@@ -60,8 +60,8 @@ fi
 # what would enter by itself. A change that still waits for the owner's yes is
 # never put in front of a new session.
 carry() { # <tip>
-  local base meta p n=0
-  base="$(git merge-base "$1" origin/main)" || return 1
+  local tip="$1" base meta p cur n=0
+  base="$(git merge-base "$tip" origin/main)" || return 1
   while IFS= read -r -d '' meta && IFS= read -r -d '' p; do
     set -- $meta
     [ "$5" = D ] && continue
@@ -70,8 +70,8 @@ carry() { # <tip>
     cur="$(git rev-parse -q --verify "HEAD:$p" || echo 0000000000000000000000000000000000000000)"
     [ "$cur" = "$3" ] || continue                    # the latest backup already has something newer
     mkdir -p "$(dirname "$p")" && git cat-file blob "$4" > "$p" && git add -- "$p" && n=$((n+1))
-  done < <(g diff --raw -z --no-renames --no-abbrev "$base" "$1")
-  [ "$n" -gt 0 ] && me commit -q -m "carried from an earlier session"
+  done < <(g diff --raw -z --no-renames --no-abbrev "$base" "$tip")
+  [ "$n" -gt 0 ] && me commit -q -m "carried from an earlier session" -m "carried $tip"
 }
 
 if [ "$CMD" = "open" ]; then
@@ -81,8 +81,13 @@ if [ "$CMD" = "open" ]; then
   git fetch -q --no-tags $DEEP origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/duet/*:refs/remotes/origin/duet/*" || stop "GitHub does not answer"
   BR="duet/$(TZ=Asia/Jerusalem date +%Y-%m-%d-%H%M%S)-$TOPIC"
   git checkout -q --no-track -b "$BR" origin/main || stop "could not open a branch"
-  for r in $(git for-each-ref --sort=refname --format='%(refname)' refs/remotes/origin/duet/); do
+  # Newest first: the latest text wins. A session that a newer one already
+  # carried is inside the newer one, as it was or as it was changed there.
+  SEEN=" "
+  for r in $(git for-each-ref --sort=-refname --format='%(refname)' refs/remotes/origin/duet/); do
     t="$(git rev-parse "$r")"
+    case "$SEEN" in *" $t "*) continue ;; esac
+    SEEN="$SEEN$(git log --format=%b "origin/main..$t" | sed -n 's/^carried \([0-9a-f]\{40\}\)$/\1/p' | tr '\n' ' ')"
     grep -q "^$t" "$BROUGHT" 2>/dev/null && continue
     carry "$t" && echo "CARRIED ${r#refs/remotes/origin/}"
   done
@@ -123,29 +128,45 @@ git fetch -q --no-tags --prune "$R" "+refs/heads/main:refs/remotes/$R/main" "+re
 # from main on GitHub, which somebody may have moved.
 SNAP="$(git rev-parse -q --verify "refs/makers/backup^{commit}" || git rev-parse -q --verify "refs/remotes/$R/main^{commit}")" || stop "there is no backup to compare with yet"
 MAIN="$(git rev-parse "refs/remotes/$R/main")"
-MOVED=""
-if [ "$MAIN" != "$SNAP" ] && git merge-base --is-ancestor "$SNAP" "$MAIN"; then
-  # Cloud work was merged into main on GitHub: bring it like any branch, and
-  # then let the next snapshot continue from there, so the backup goes on.
-  if [ -z "$(git log --format=%H --author=backup@makers.local "$SNAP..$MAIN")" ]; then MOVED=1
-  else echo "NOTE: another computer is backing up to the same place. One backup comes from one computer."; fi
+if ! git merge-base --is-ancestor "$MAIN" "$SNAP"; then
+  # Somebody merged cloud work into main, or wrote there. It is kept under its own
+  # name and brought like any branch. The backup could not be sent on top of it,
+  # so a joint is added: the files are this computer's, the history holds both.
+  if ! git merge-base "$MAIN" "$SNAP" >/dev/null; then echo "NOTE: main on GitHub has another history, not this computer's backup."
+  elif [ -n "$(git log --format=%H --author=backup@makers.local "$SNAP..$MAIN")" ]; then echo "NOTE: another computer is backing up to the same place. One backup comes from one computer."
+  else
+    for ref in $(git for-each-ref --format='%(refname)' "refs/remotes/$R/merged/"); do git merge-base --is-ancestor "$ref" "$MAIN" && git update-ref -d "$ref"; done
+    git update-ref "refs/remotes/$R/merged/${MAIN:0:10}" "$MAIN"
+    case "$CMD" in bring|approve|decline)
+      J="$(git -c user.name="MAKERS duet" -c user.email="duet@makers.local" commit-tree "$SNAP^{tree}" -p "$SNAP" -p "$MAIN" -m "joined with work merged on GitHub")" \
+        && git update-ref refs/makers/backup "$J" "$SNAP" 2>/dev/null && SNAP="$J" && echo "NOTE: work was merged on GitHub. It is read here, and the backup goes on." ;;
+    esac
+  fi
 fi
 
-# done: "<snapshot> <old blob> <new blob> <path>". A change was decided on here
-# when that snapshot was the latest. A branch that started from that snapshot or
-# before it may carry the same change again, and it is skipped. One that started
-# later made the change on purpose, and it counts as new.
-is_done() { # <base> <old> <new> <path>
-  local at
-  while IFS= read -r at; do git merge-base --is-ancestor "$1" "$at" 2>/dev/null && return 0; done \
-    < <(awk -v k="$2 $3 " -v p="$4" 'BEGIN{n=length(k)} substr($0,42,n)==k && substr($0,42+n)==p {print substr($0,1,40)}' "$DONE")
-  return 1
+# The last snapshot of this computer that a branch started from. Only this
+# computer's own line counts, so a branch that was merged on GitHub keeps its start.
+base_of() { awk 'NR==FNR{a[$0];next} $0 in a{print;exit}' <(git rev-list "$1") <(git rev-list --first-parent "$SNAP"); }
+
+# done: "<snapshot> <old blob> <new blob> <branch> <path>". A change was decided on
+# here when that snapshot was the latest. A branch that started from that snapshot
+# or before it may carry the same change again, and it is skipped. One that started
+# later made the change on purpose, and it counts as new. The branch that was marked
+# is measured only by its own last mark: it may go back to an earlier version.
+marks() { P="$1" awk '{i=length($1 $2 $3 $4)+5} substr($0,i)==ENVIRON["P"] {print $1,$2,$3,$4}' "$DONE"; }
+is_done() { # <base> <old> <new> <path> <branch>
+  local at o n b own=1 any=1
+  while read -r at o n b; do
+    git merge-base --is-ancestor "$1" "$at" 2>/dev/null || continue
+    if [ "$b" = "$5" ]; then own=2; [ "$o $n" = "$2 $3" ] && own=0; elif [ "$o $n" = "$2 $3" ]; then any=0; fi
+  done < <(marks "$4")
+  case "$own" in 0) return 0 ;; 2) return 1 ;; *) return "$any" ;; esac
 }
-mark() { printf '%s %s %s %s\n' "$SNAP" "$1" "$2" "$3" >> "$DONE"; }
+mark() { printf '%s %s %s %s %s\n' "$SNAP" "$1" "$2" "$B" "$3" >> "$DONE"; }
 
 # A folder on the way that is a link could lead outside the system.
 through_link() { local d="$1"; while [ "$d" != "${d%/*}" ]; do d="${d%/*}"; [ -L "$d" ] && return 0; done; [ -L "$1" ]; }
-local_blob() { if [ -f "$1" ]; then git hash-object --path="$1" -- "$1" 2>/dev/null; elif [ -e "$1" ]; then echo folder; else echo none; fi; }
+local_blob() { if [ -f "$1" ]; then git hash-object --path="$1" -- "$1" 2>/dev/null || echo unreadable; elif [ -e "$1" ]; then echo folder; else echo none; fi; }
 # The version on this computer is an earlier step of this same branch.
 own_step() { g log --format= --raw --no-abbrev --no-renames -m "$1..$2" -- ":(literal)$3" | grep -q " $4 "; }
 beside() { # a free name next to the file
@@ -164,18 +185,31 @@ write_file() { # <blob> <path in the branch> <target> <expected local blob>
 
 # One line for every change in a branch that is not settled yet:
 #   <kind> TAB <old blob> TAB <new blob> TAB <blob here> TAB <path>
-# kind: new | update | same | conflict | wait-new | wait-update | wait-conflict | wait-delete | odd
+# kind: new | update | same | conflict | wait-new | wait-update | wait-conflict | wait-delete | odd | locked
+raw_changes() { # <base> <tip>: what git sees, and what this branch brought here before and then took back
+  g diff --raw -z --no-renames --no-abbrev "$1" "$2"
+  local at o n b p ob nb
+  B="$B" awk '$4==ENVIRON["B"] {p=substr($0,length($1 $2 $3 $4)+5); if(!(p in s)){s[p];print p}}' "$DONE" | while IFS= read -r p; do
+    odd_name "$p" && continue
+    read -r at o n b < <(marks "$p" | awk -v b="$B" '$4==b' | tail -1)
+    git merge-base --is-ancestor "$1" "$at" 2>/dev/null || continue
+    ob="$(git rev-parse -q --verify "$1:$p" || echo $ZERO)"; nb="$(git rev-parse -q --verify "$2:$p" || echo $ZERO)"
+    [ "$ob" = "$nb" ] && [ "$n" != "$nb" ] || continue
+    if [ "$nb" = "$ZERO" ]; then printf ':100644 000000 %s %s D\0%s\0' "$ZERO" "$ZERO" "$p"; else printf ':100644 100644 %s %s M\0%s\0' "$ob" "$nb" "$p"; fi
+  done
+}
 changes() {
   local tip="$1" base meta st p nb ob lb k
-  base="$(git merge-base "$tip" "$SNAP")" || { echo "UNRELATED"; return; }
+  base="$(base_of "$tip")"; [ -n "$base" ] || { echo "UNRELATED"; return; }
   while IFS= read -r -d '' meta && IFS= read -r -d '' p; do
     set -- $meta; ob="$3"; nb="$4"; st="$5"; lb=none
     if odd_name "$p" || [ "$2" = "120000" ] || [ "$2" = "160000" ] || through_link "$p"; then
-      p="$(printf '%s' "$p" | tr '[:cntrl:]' '?')"; k=odd; is_done "$base" "$ob" "$nb" "$p" && continue
+      p="$(printf '%s' "$p" | tr '[:cntrl:]' '?')"; k=odd; is_done "$base" "$ob" "$nb" "$p" "$B" && continue
     else
-      is_done "$base" "$ob" "$nb" "$p" && continue
+      is_done "$base" "$ob" "$nb" "$p" "$B" && continue
       lb="$(local_blob "$p")"
-      if [ "$st" = "D" ]; then [ "$lb" = none ] && continue; k=wait-delete
+      if [ "$lb" = unreadable ]; then k=locked
+      elif [ "$st" = "D" ]; then [ "$lb" = none ] && continue; k=wait-delete
       elif [ "$lb" = "$nb" ]; then k=same
       else
         if [ "$lb" = none ] && [ "$st" != A ]; then k=conflict       # the owner removed it here
@@ -187,14 +221,14 @@ changes() {
       fi
     fi
     printf '%s\t%s\t%s\t%s\t%s\n' "$k" "$ob" "$nb" "$lb" "$p"
-  done < <(g diff --raw -z --no-renames --no-abbrev "$base" "$tip")
+  done < <(raw_changes "$base" "$tip")
 }
-branches() { git for-each-ref --sort=refname --format='%(refname)' "refs/remotes/$R/duet/" "refs/remotes/$R/claude/"; [ -n "$MOVED" ] && echo "refs/remotes/$R/main"; }
+branches() { git for-each-ref --sort=refname --format='%(refname)' "refs/remotes/$R/duet/" "refs/remotes/$R/claude/"; git for-each-ref --format='%(refname)' "refs/remotes/$R/merged/"; }
 settled() { grep -q "^$1" "$BROUGHT" 2>/dev/null; }
-settle() { # <tip>
-  if [ -n "$MOVED" ] && [ "$1" = "$MAIN" ]; then
-    git update-ref refs/makers/backup "$MAIN" "$SNAP" && echo "NOTE: work that was merged on GitHub is here, and the backup goes on from it"
-  else settled "$1" || printf '%s\n' "$1" >> "$BROUGHT"; fi
+settle() { settled "$1" || printf '%s\n' "$1" >> "$BROUGHT"; git update-ref -d "refs/remotes/$R/merged/${1:0:10}"; }
+# A branch that still waits and is also inside what was merged is asked about once.
+asked_already() { # <merged tip>
+  local o; for o in $(git for-each-ref --format='%(objectname)' "refs/remotes/$R/duet/" "refs/remotes/$R/claude/"); do settled "$o" || { git merge-base --is-ancestor "$o" "$1" && return 0; }; done; return 1
 }
 note_of() { git log -1 --format='%ad | %s' --date=format:'%d.%m.%Y %H:%M' "$1"; }
 
@@ -205,16 +239,18 @@ take() { # <kind> <old> <new> <here> <path>: bring one change in; prints what ha
     new|update) write_file "$3" "$5" "$5" "$4"
       case $? in 0) mark "$2" "$3" "$5"; echo "IN $5" ;; 2) put_beside "$2" "$3" "$5" ;; *) echo "FAILED $5" ;; esac ;;
     conflict) put_beside "$2" "$3" "$5" ;;
+    locked) echo "FAILED $5 (it could not be read; is it open in another program?)" ;;
     odd) mark "$2" "$3" "$5"; echo "SKIPPED $5 (a link, or a name this computer cannot keep)" ;;
   esac
 }
 # A delete that is half of a rename by letter case only: on a Mac and on Windows
 # both names are the same file.
 same_file_stays() { # <tip> <path>
-  local q; while IFS= read -r -d '' q; do [ "$q" != "$2" ] && [ "$(lower "$q")" = "$(lower "$2")" ] && [ "$q" -ef "$2" ] && return 0; done < <(g ls-tree -r -z --name-only "$1"); return 1
+  local q; while IFS= read -r -d '' q; do [ "$q" != "$2" ] && [ "$q" -ef "$2" ] && [ "$(lower "$q")" = "$(lower "$2")" ] && return 0; done < <(g ls-tree -r -z --name-only "$1"); return 1
 }
 
 find_branch() { # <branch> <sha>: the owner's yes is for what was shown, nothing newer
+  B="$1"
   TIP="$(git rev-parse -q --verify "refs/remotes/$R/$1^{commit}")" || stop "there is no branch $1"
   [ "${#2}" -ge 7 ] || stop "give the code of the version that was shown"
   case "$TIP" in "$2"*) ;; *) stop "this branch changed since it was shown; run bring and show it again" ;; esac
@@ -224,11 +260,13 @@ case "$CMD" in
   list|bring)
     N=0; WAIT=0
     for ref in $(branches); do
-      tip="$(git rev-parse "$ref")"; b="${ref#refs/remotes/$R/}"
+      tip="$(git rev-parse "$ref")"; B="${ref#refs/remotes/$R/}"
       settled "$tip" && continue
+      case "$B" in merged/*) asked_already "$tip" && continue ;; esac
       changes "$tip" > "$ST/changes"
-      if [ "$(cat "$ST/changes")" = "UNRELATED" ]; then echo "BRANCH $b does not come from this backup, left alone"; continue; fi
-      N=$((N+1)); echo "BRANCH $b ${tip:0:10} | $(note_of "$tip")"
+      [ -s "$ST/changes" ] || { [ "$CMD" = bring ] && settle "$tip"; continue; }
+      if [ "$(cat "$ST/changes")" = "UNRELATED" ]; then echo "BRANCH $B does not come from this backup, left alone"; continue; fi
+      N=$((N+1)); echo "BRANCH $B ${tip:0:10} | $(note_of "$tip")"
       w=0
       while IFS="$TAB" read -r k ob nb lb p; do
         case "$k" in
@@ -243,7 +281,7 @@ case "$CMD" in
     ;;
   show)
     TIP="$(git rev-parse -q --verify "refs/remotes/$R/${2:-}^{commit}")" || stop "there is no branch ${2:-}"
-    BASE="$(git merge-base "$TIP" "$SNAP")" || stop "the branch does not come from this backup"
+    B="$2"; BASE="$(base_of "$TIP")"; [ -n "$BASE" ] || stop "the branch does not come from this backup"
     echo "BRANCH $2 ${TIP:0:10}"
     changes "$TIP" | while IFS="$TAB" read -r k ob nb lb p; do
       case "$k" in wait-*) echo "----- ${k#wait-} $p"
@@ -261,7 +299,7 @@ case "$CMD" in
           elif same_file_stays "$TIP" "$p"; then mark "$ob" "$nb" "$p"; echo "KEPT $p (only the letter case of its name changed)"
           # Only a file that the last snapshot still holds exactly as it is here.
           elif [ "$(local_blob "$p")" = "$(git rev-parse -q --verify "$SNAP:$p")" ]; then rm -f -- "$p"; mark "$ob" "$nb" "$p"; echo "REMOVED $p (it stays in the backup's history)"
-          else mark "$ob" "$nb" "$p"; echo "KEPT $p (it changed here since)"; fi ;;
+          else mark "$ob" "$nb" "$p"; echo "KEPT $p (this version of it is not in the backup)"; fi ;;
         wait-*) if [ "$CMD" = decline ]; then mark "$ob" "$nb" "$p"; echo "DECLINED $p"; else take "${k#wait-}" "$ob" "$nb" "$lb" "$p"; fi ;;
         *) take "$k" "$ob" "$nb" "$lb" "$p" ;;
       esac
