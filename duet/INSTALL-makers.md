@@ -100,8 +100,8 @@ The files come from one fixed version, and each is checked by its fingerprint. C
 ```bash
 (
 P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/5591c6113dbc22b7569b4d60ea755f447955f65c/skills"; S="$(pwd)/.claude/skills"; T="$(mktemp -d)"
-if command -v shasum >/dev/null 2>&1; then H="shasum -a 256"; else H="sha256sum"; fi
-get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$($H < "$T/f" | cut -d' ' -f1)" = "$2" ] && mkdir -p "$(dirname "$S/$1")" && cp "$T/f" "$S/$1.new" && mv -f "$S/$1.new" "$S/$1" && echo "OK $1" || echo "PROBLEM $1"; }
+sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi | cut -d" " -f1; }
+get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$2" ] && mkdir -p "$(dirname "$S/$1")" && cp "$T/f" "$S/$1.new" && mv -f "$S/$1.new" "$S/$1" && echo "OK $1" || echo "PROBLEM $1"; }
 get duet/SKILL.md 400441817489d522c32f35bb55db53622ee93133eb92d78913600e228e2d01c5
 get duet/duet.sh 7825a1819845a43a428b540b14e9037a4808c65463595b50a438a077500f8999
 get backup/backup.sh 6bdff33f5c3a228b394d9c0dbe84aef6539ede6a02c9cb674f8d1cdb4b925935
@@ -166,7 +166,7 @@ Duet says it saved it: continue. "That didn't go through": ask them to send it i
 
 תבקש מהכותב במערכת שלי רעיון אחד לפוסט, לפי מה שכתוב שם על העסק שלי, ותשמור אותו.
 
-אם הוא מבקש אישור לפתוח סשן, אשר. זה לוקח בין דקה לחמש. כשהתשובה מגיעה, כתוב לי "הגיע".
+אם הוא מבקש אישור לפתוח סשן, אשר. סשן זה פשוט דואט שפותח את המערכת שלך במחשב של Claude. זה לוקח בין דקה לחמש. כשהתשובה מגיעה, כתוב לי "הגיע".
 ```
 
 When they write that it arrived:

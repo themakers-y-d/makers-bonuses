@@ -103,4 +103,10 @@ t "a look alike letter is skipped" has "SKIPPED 2-ma"
 t "a link is not written" [ ! -e 3-work/link.md ]
 t "nothing was left behind" [ -z "$(find . -name '.duet-*' -not -path './.git/*')" ]
 t "main still belongs to the backup alone" [ "$(git --git-dir="$HUB" rev-parse main)" = "$(git rev-parse refs/makers/backup)" ]
+# the download block of the install file, as it is written, in every shell Claude Code may use
+BLOCK="$(awk '/^\($/{f=1} f{print} /^\)$/{f=0}' "$REPO/duet/INSTALL-makers.md" | tr -d '\r' | sed "s#^P=\"[^\"]*\"#P=\"file://$RUN/kit\"#")"
+for f in duet/SKILL.md duet/duet.sh backup/backup.sh; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done
+for s in bash zsh; do command -v "$s" >/dev/null 2>&1 || continue; I="$RUN/install $s"; mkdir -p "$I"; cd "$I"; OUT="$("$s" -c "$BLOCK" 2>&1)"
+  t "the install block works in $s" [ "$(printf '%s\n' "$OUT" | grep -c '^OK ')" = 3 ]; t "and leaves no half file ($s)" [ "$(find .claude -type f | wc -l | tr -d ' ')" = 3 ]
+done
 echo "RESULT $pass passed, $fail failed on $(uname -s)"; [ "$fail" = 0 ]
