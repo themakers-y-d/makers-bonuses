@@ -186,7 +186,9 @@ t "off: the files are all here" is notes/next.md n; t "off: and the copy on GitH
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(awk '/^\($/{f=1} f{print} /^\)$/{f=0}' "$REPO/duet/INSTALL-makers.md" | tr -d '\r')"
-for f in duet/SKILL.md duet/duet.sh backup/backup.sh backup/SKILL.md; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done
+# the files come from the commit the install file is pinned to, as the real download does (the source may have moved on since)
+GPIN="$(sed -n 's#.*makers-bonuses/\([0-9a-f]\{40\}\)/skills.*#\1#p' "$REPO/duet/INSTALL-makers.md" | head -1)"
+for f in duet/SKILL.md duet/duet.sh backup/backup.sh backup/SKILL.md; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "$GPIN:skills/$f" > "$RUN/kit/$f"; done
 mkdir -p "$RUN/bin3"; printf '#!/bin/bash\nfor a; do case "$a" in https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/*/skills/*) exec cat "%s/kit/${a##*/skills/}" ;; esac; done\nexit 22\n' "$RUN" > "$RUN/bin3/curl"; chmod +x "$RUN/bin3/curl"
 for s in bash zsh; do command -v "$s" >/dev/null 2>&1 || { echo "SKIP the install block in $s (not on this computer)"; continue; }; I="$RUN/install $s"; mkdir -p "$I"; cd "$I"; OUT="$(PATH="$RUN/bin3:$PATH" "$s" -c "$BLOCK" 2>&1)"; N="$(printf '%s\n' "$OUT" | grep -c '^OK ')"
   t "the install block works in $s" is_n "$N" 4; t "and leaves no half file ($s)" is_n "$(find .claude -type f | wc -l | tr -d ' ')" 4

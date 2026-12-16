@@ -22,4 +22,5 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # the install block test reads the pinned commit
       - run: CRLF=${{ matrix.crlf }} bash .github/duet/test.sh . "$RUNNER_TEMP/duet run" 2>&1 | grep -v '^warning'; exit "${PIPESTATUS[0]}"
