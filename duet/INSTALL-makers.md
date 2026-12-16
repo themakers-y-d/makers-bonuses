@@ -18,7 +18,7 @@ Duet, Claude's personal assistant that also works from the phone, gets to know t
 
 **Skills:** `duet` (installed in step 3), and `/final-pass` at the end. No `/connect-a-tool`.
 
-**The row in `tools.md`** is yours, written once in step 8, only after step 7 proved the road works.
+**The row in `tools.md`** is written by you this time, although the Vibecoder usually keeps that file: once, in step 8, only after step 7 proved the road works.
 
 ## Rules not to work around
 
@@ -200,7 +200,7 @@ Send this as it is:
 משפט אחד לזכור: כשאתה חוזר למחשב, כתוב לי "תביא מה שנעשה בדואט". עבודה גמורה נכנסת לבד. שינוי בפרטים עליך, בצוות או בהגדרות אני מראה לך קודם.
 ```
 
-Then add one row to the table in `tools.md`, never rewriting the file:
+Then add one row to the table in `tools.md`, never rewriting the file. If a line under the table says that no tools are connected, remove that line, because it is no longer true:
 
 ```
 | Claude Duet, through the Claude app on GitHub | read the private copy makers-backup, write only to its own branches | <today's date> | Delete the rule in Duet under Settings, Rules, and remove Claude at https://github.com/settings/installations |
@@ -208,4 +208,4 @@ Then add one row to the table in `tools.md`, never rewriting the file:
 
 Offer the Archivist one proposed line for `4-learned/log.md`: the date, "דואט חובר למערכת, עובד על העותק הפרטי, והעבודה חוזרת עם 'תביא מה שנעשה בדואט'".
 
-Run `/final-pass` on what you are about to hand back. If you saved this file inside the system folder, delete it now. The new skill loads when Claude Code opens next, so end with: "בפעם הבאה שתפתח את Claude Code, המשפט הזה יעבוד בכל שיחה."
+Run `/final-pass` on what you are about to hand back. Its own line is not part of the message to the owner: if you say anything about it, one plain sentence, without the word Morty and without the name of the check. If you saved this file inside the system folder, delete it now. The new skill loads when Claude Code opens next, so end with: "בפעם הבאה שתפתח את Claude Code, המשפט הזה יעבוד בכל שיחה."
