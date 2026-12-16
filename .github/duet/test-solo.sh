@@ -171,12 +171,15 @@ for k in 1 2 3 4 5 6; do
     4) git add notes.md; git commit -qm "my own"; C4="$(git rev-parse HEAD)"; echo garbage > .git/refs/heads/main ;;
     5) git add notes.md; git commit -qm "my own"; git update-ref -d refs/heads/main ;;
     6) mv "$HOME/.duet-backup/off" "$HOME/.duet-backup/off-kept"; : > "$HOME/.duet-backup/off" ;;
+    1) for i in 0 1 2 3 4 5 6 7 8 9 10 11; do E="$HOME/.duet-backup/off/off 1-$(date -d "+$i sec" '+%Y%m%d-%H%M%S' 2>/dev/null || date -v+${i}S '+%Y%m%d-%H%M%S')"; mkdir -p "$E"; echo earlier > "$E/keep.txt"; done ;;
   esac
   OUT="$(bash .claude/skills/duet-backup/backup.sh off 2>&1)"; eval "OUT$k=\"\$OUT\""
   [ "$k" = 6 ] && { rm -f "$HOME/.duet-backup/off"; mv "$HOME/.duet-backup/off-kept" "$HOME/.duet-backup/off"; }
 done
 cd "$HOME/Desktop/off 1"; OUT="$OUT1"; t "off 1: a .git the install made is moved out of the project" has "SET ASIDE: the .git folder the install made was moved out of the project to $HOME/.duet-backup/off/off 1-"
-t "off 1: whole, where it says" [ -f "$(ls -d "$HOME/.duet-backup/off/off 1-"* | head -1)/HEAD" ]; t "off 1: and nothing of it is left in the project" [ -z "$(ls -a | grep '^\.git')" ]
+A1="$(printf '%s\n' "$OUT" | sed -n 's#.* moved out of the project to \(.*\)\. The owner.*#\1#p')"; t "off 1: whole, where it says" [ -f "$A1/HEAD" ]
+t "off 1: a folder of the same name from before is untouched" [ "$(cat "$HOME/.duet-backup/off/off 1-"*/keep.txt | grep -c earlier)" = 12 ]; t "off 1: and got a name of its own" [ ! -e "$A1/keep.txt" ]
+t "off 6: a failed move leaves the earlier copies alone" [ "$(cat "$HOME/.duet-backup/off/off 1-"*/keep.txt | grep -c earlier)" = 12 ]; t "off 1: and nothing of it is left in the project" [ -z "$(ls -a | grep '^\.git')" ]
 t "off 1: the files stay" is notes.md mine; t "off 1: and what came from the phone" is from-phone/a.md phone
 cd "$HOME/Desktop/off 2"; OUT="$OUT2"; t "off 2: a .git with the owner's commit stays" has "KEPT: the .git folder the install made"; t "off 2: with the commit" [ "$(git log -1 --format=%s)" = "my own" ]; t "off 2: and without the copy" [ -z "$(git for-each-ref refs/duet/backup)" ]
 cd "$HOME/Desktop/off 3"; OUT="$OUT3"; t "off 3: staged work keeps the .git" has "staged files"; t "off 3: and stays staged" [ "$(git ls-files)" = notes.md ]

@@ -114,15 +114,18 @@ if [ "$MODE" = "off" ]; then
     # Out of the project, so a later git add, a site deploy or a reinstall never picks it
     # up. Copy, compare, and only then remove: a move across drives (Windows) must not
     # leave half of it in either place.
-    A="$HOME/.duet-backup/off/$(basename "$ROOT")-$(date '+%Y%m%d-%H%M%S')"
-    if mkdir -p "$(dirname "$A")" && [ ! -e "$A" ] && cp -Rp .git "$A" 2>/dev/null && diff -r .git "$A" >/dev/null 2>&1; then
+    # A name of its own, made by this run (mkdir without -p), so nothing it did not make is ever touched.
+    A0="$HOME/.duet-backup/off/$(basename "$ROOT")-$(date '+%Y%m%d-%H%M%S')"; A="$A0"; n=1
+    while [ -e "$A" ]; do n=$((n+1)); A="$A0-$n"; done
+    MADEA=no; mkdir -p "$(dirname "$A")" 2>/dev/null && mkdir "$A" 2>/dev/null && MADEA=yes
+    if [ "$MADEA" = yes ] && cp -Rp .git/. "$A/" 2>/dev/null && diff -r .git "$A" >/dev/null 2>&1; then
       if rm -rf .git 2>/dev/null && [ ! -e .git ]; then
         echo "SET ASIDE: the .git folder the install made was moved out of the project to $A. The owner can delete that folder once they are sure they do not need it."
       else
         echo "PROBLEM: the .git folder the install made was copied to $A but could not be fully removed from the project (a file may be open in another program). Close other programs and remove .git by hand; the copy is complete."
       fi
     else
-      rm -rf "$A" 2>/dev/null
+      [ "$MADEA" = yes ] && rm -rf "$A" 2>/dev/null
       echo "KEPT: the .git folder the install made could not be moved out to $A, so it stays exactly where it is. Nothing of it is sent anywhere any more."
     fi
   elif [ "$MADE" = yes ]; then

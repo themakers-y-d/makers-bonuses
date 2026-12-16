@@ -76,6 +76,6 @@ bash .claude/skills/duet-backup/backup.sh off
 
 3) Delete the two skill folders, `.claude/skills/duet` and `.claude/skills/duet-backup`. The folder `from-phone` and everything that came back stay: they are the owner's files.
 
-4) Ask whether Duet is connected on another project of theirs. Only if not, delete `~/.duet-backup` in the home folder: it holds the GitHub tool and the login of the copy, and nothing else.
+4) Ask whether Duet is connected on another project of theirs. Only if not, delete `~/.duet-backup` in the home folder: it holds the GitHub tool, the login of the copy, and under `off/` any `.git` folder set aside when switching off, and nothing else.
 
 5) Tell the owner what only they can do, on their screen: if they no longer want the copy, delete it at https://github.com/<username>/duet-backup/settings , at the bottom under Danger Zone, "Delete this repository"; remove the Claude app at https://github.com/settings/installations ; take back the GitHub login at https://github.com/settings/applications , under Authorized OAuth Apps, "GitHub CLI", Revoke (this also signs out any other GitHub CLI of theirs, so only if they do not use one elsewhere); and delete the rule in Duet, under Settings and then Rules. Until they delete it, the copy on GitHub keeps the files as they were.
