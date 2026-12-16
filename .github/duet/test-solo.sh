@@ -90,7 +90,7 @@ cat > "$FAKE" <<'GH'
 #!/bin/bash
 printf '%s|%s|%s\n' "${GH_CONFIG_DIR-none}" "${GH_TOKEN-unset}" "$*" >> "$HOME/.duet-backup/calls"
 case "$*" in
-  "auth login "*) echo "! First copy your one-time code: ABCD-1234" ;;
+  "auth login "*) echo "! First copy your one-time code: ABCD-1234"; [ -f "$HOME/.duet-backup/slow" ] && sleep 20 ;;
   "auth git-credential get") cat >/dev/null; echo "username=someone"; echo "password=cfg=$GH_CONFIG_DIR" ;;
   "api user --jq .login") echo someone ;;
   "repo view someone/duet-backup") [ -f "$HOME/.duet-backup/made" ] ;;
@@ -120,10 +120,13 @@ OUT="$(printf 'url=https://github.com/someone/duet-backup.git\n\n' | GIT_TERMINA
 OUT="$(cat "$HOME/.duet-backup/calls")"; t "gh: and no token from outside there either" has "$WANT|unset|auth git-credential get"; unset GH_TOKEN
 REALGH="$(command -v gh 2>/dev/null)"
 if [ -n "$REALGH" ]; then
-  CFG="$HOME/.duet-backup/real config"; mkdir -p "$CFG"; printf 'version: "1"\n' > "$CFG/config.yml"; printf 'github.com:\n    users:\n        someone:\n            oauth_token: gho_isolated\n    oauth_token: gho_isolated\n    git_protocol: https\n    user: someone\n' > "$CFG/hosts.yml"
+  # a home of its own where gh.sh, written by the install block, calls the real gh, and git's login line is the one step 8 writes
+  RH="$RUN/real home"; mkdir -p "$RH/.duet-backup/gh/bin"; printf '#!/bin/bash\nexec "%s" "$@"\n' "$REALGH" > "$RH/.duet-backup/gh/bin/gh"; chmod +x "$RH/.duet-backup/gh/bin/gh"
+  HOME="$RH" bash -c "$(block "the GitHub tool's own login")" >/dev/null 2>&1
+  CFG="$RH/.duet-backup/config"; mkdir -p "$CFG"; printf 'version: "1"\n' > "$CFG/config.yml"; printf 'github.com:\n    users:\n        someone:\n            oauth_token: gho_isolated\n    oauth_token: gho_isolated\n    git_protocol: https\n    user: someone\n' > "$CFG/hosts.yml"
   F="$CFG"; command -v cygpath >/dev/null 2>&1 && F="$(cygpath -m "$CFG")"
-  mkdir -p "$RUN/realgh"; cd "$RUN/realgh"; git init -q; git config --local credential.https://github.com/someone/duet-backup.git.helper ""; git config --local --add credential.https://github.com/someone/duet-backup.git.helper "!GH_CONFIG_DIR=\"$F\" GH_TOKEN= GITHUB_TOKEN= \"$REALGH\" auth git-credential"
-  OUT="$(printf 'url=https://github.com/someone/duet-backup.git\n\n' | GIT_TERMINAL_PROMPT=0 git credential fill 2>&1)"; t "gh: the real gh, through git's login line, reads the folder in this form ($F)" has "password=gho_isolated"
+  mkdir -p "$RUN/realgh"; cd "$RUN/realgh"; git init -q; G="$RH/.duet-backup/gh.sh"; git config --local credential.https://github.com/someone/duet-backup.git.helper ""; git config --local --add credential.https://github.com/someone/duet-backup.git.helper "!\"$G\" auth git-credential"
+  OUT="$(printf 'url=https://github.com/someone/duet-backup.git\n\n' | HOME="$RH" GH_TOKEN=a-token-of-something-else GIT_TERMINAL_PROMPT=0 git credential fill 2>&1)"; t "gh: the real gh, through gh.sh on git's login line, reads the folder in this form ($F)" has "password=gho_isolated"
 else echo "SKIP the real gh (not on this computer)"; fi
 
 # a project that is a site: what step 1 sees, the line for Vercel, and the backup still carries from-phone
@@ -225,6 +228,11 @@ ONE="$(tr -d '\r' < "$INST" | sed -n 's/^One line, if a safety check stops it: `
 printf '%s\n' "$ONE" | while IFS= read -r l; do bash -n -c "$l" || echo "ONE LINE DOES NOT PARSE: $l"; done > "$RUN/one.err"; t "every one line parses" [ ! -s "$RUN/one.err" ]
 : > "$HOME/.duet-backup/calls"; OUT="$(bash -c "$(printf '%s\n' "$ONE" | grep 'gh.sh login')" 2>&1)"; t "the step 6 line, typed by the owner, gives the code" has "ABCD-1234"
 OUT="$(cat "$HOME/.duet-backup/calls")"; t "and starts the separate login" has "$WANT|unset|auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage"
+# the login run twice (the code expired, or the owner was slow): the first one, still waiting, is stopped, so only one code is open
+touch "$HOME/.duet-backup/slow"; bash "$HOME/.duet-backup/gh.sh" login >/dev/null 2>&1; P1="$(cat "$HOME/.duet-backup/login.out.pid")"
+OUT="$(bash "$HOME/.duet-backup/gh.sh" login 2>&1)"; P2="$(cat "$HOME/.duet-backup/login.out.pid")"; t "login twice: the second gives a code" has "ABCD-1234"
+i=0; while kill -0 "$P1" 2>/dev/null && [ $i -lt 10 ]; do sleep 1; i=$((i+1)); done
+t "login twice: the first login, still waiting, is stopped" not kill -0 "$P1"; t "login twice: and the second one waits" kill -0 "$P2"; kill "$P2" 2>/dev/null; rm -f "$HOME/.duet-backup/slow"
 
 # the download block of the install file, as it is written, in every shell Claude Code may use
 BLOCK="$(block 'the skills')"

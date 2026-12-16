@@ -62,7 +62,7 @@ Say the plain words. When the word itself is on their screen, say both together.
 
 When a step names an expected line, it must come out as written. When a check fails and the step says what to do, do that once. Otherwise stop and tell the owner in one sentence what did not work, in their words, and what happens now. Never paste raw output at them. Every request is one action, with what they will see when it worked. Every message that ends your turn asks exactly one thing.
 
-When a safety check of Claude Code stops a block, do not look for another way to run it. The line to give the owner: the block's own "One line" when it has one; otherwise write the block, exactly as it is, to a file `duet-step.sh` in the temporary folder that holds this file, and the line is `!bash "<the full path of that file>"`. Never join a block into one line yourself. Send, word for word but for the middle sentence: "בדיקת בטיחות של Claude Code עצרה את הפקודה הזו. <what it does, in one plain sentence> אם תרצה, אפשר להריץ אותה בעצמך: מקלידים אותה בשורה של Claude Code עם הסימן ! בהתחלה ושולחים. אם לא, נעצור כאן." then the line, starting with `!`. For the GitHub blocks of steps 6 and 8 the middle sentence is: "היא מחברת לגיטהאב חיבור נפרד, רק בשביל הגיבוי, ולא נוגעת בחיבור שלך לגיטהאב."
+When a safety check of Claude Code stops a block, do not look for another way to run it. The line to give the owner: the block's own "One line" when it has one; otherwise write the block, exactly as it is, to a file `duet-step.sh` in the temporary folder that holds this file, and the line is `!bash "<the full path of that file>"`. Never join a block into one line yourself. Send, word for word but for the middle sentence: "בדיקת בטיחות של Claude Code עצרה את הפקודה הזו. <what it does, in one plain sentence> אם תרצה, אפשר להריץ אותה בעצמך: מקלידים אותה בשורה של Claude Code עם הסימן ! בהתחלה ושולחים. אם לא, נעצור כאן." then the line, starting with `!`. When the line runs `duet-step.sh`, put this sentence just before it: "אם תרצה לראות קודם מה כתוב בקובץ, כתוב לי "תראה לי" ואציג לך אותו." and on that answer show the file as it is, in a code block. For the GitHub blocks of steps 6 and 8 the middle sentence is: "היא מחברת לגיטהאב חיבור נפרד, רק בשביל הגיבוי, ולא נוגעת בחיבור שלך לגיטהאב."
 
 ## Order of work
 
@@ -252,8 +252,12 @@ G="$HOME/.duet-backup/gh/bin/gh"; [ -x "$G" ] || G="$G.exe"
 C="$HOME/.duet-backup/config"; command -v cygpath >/dev/null 2>&1 && C="$(cygpath -m "$C")"
 export GH_CONFIG_DIR="$C"; unset GH_TOKEN GITHUB_TOKEN
 if [ "${1:-}" = login ]; then   # starts the login, prints the code, and keeps waiting for the browser
-  L="$HOME/.duet-backup/login.out"; : > "$L"
+  L="$HOME/.duet-backup/login.out"
+  p="$(cat "$L.pid" 2>/dev/null)"   # a login started before and still waiting is stopped, so only one code is ever open
+  [ -n "$p" ] && { ps -p "$p" -o args= 2>/dev/null || ps -p "$p" 2>/dev/null; } | grep -q "duet-backup/gh/bin/gh" && kill "$p" 2>/dev/null
+  : > "$L"
   nohup "$G" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage > "$L" 2>&1 < /dev/null &
+  echo $! > "$L.pid"
   i=0; while [ $i -lt 20 ] && ! grep -qE '[A-Z0-9]{4}-[A-Z0-9]{4}' "$L"; do sleep 1; i=$((i+1)); done; cat "$L"; exit 0
 fi
 exec "$G" "$@"
@@ -262,6 +266,8 @@ chmod +x ~/.duet-backup/gh.sh && echo "GH LOGIN FOLDER READY"
 ```
 
 Expected: `gh version 2.102.0` from the first block, `GH LOGIN FOLDER READY` from the second. `DOWNLOAD FAILED`: try once more; again, tell the owner the download from GitHub does not go through right now, and stop; pasting the same message later continues from here. `FINGERPRINT MISMATCH`: stop and tell the owner in one line that the file that arrived is not the expected one, so nothing was installed. Never skip the check.
+
+When the first block ran here, the owner has not been told yet that something went into their home folder: open the message of step 6 with this line, word for word: "שמתי בתיקייה ‎.duet-backup בתיקיית הבית שלך את הכלי הרשמי של גיטהאב, שדרכו מתחברים ומקימים את העותק, ובתיקיית הפרויקט עוד לא שיניתי כלום."
 
 ### שלב 6. The login, with a code
 
@@ -292,7 +298,7 @@ G=~/.duet-backup/gh.sh
 "$G" auth status 2>&1 | grep -E "Logged in to github.com" ; "$G" api user --jq .login
 ```
 
-A `Logged in` line and a username: continue, and keep the username. Nothing yet: the code expires after about fifteen minutes; run the login again and send the new code.
+A `Logged in` line and a username: continue, and keep the username. Nothing yet: the code expires after about fifteen minutes; run the login again and send the new code. Running it again stops the login still waiting from before, so only the new code works.
 
 ### שלב 7. The two skills, into this folder
 
@@ -450,6 +456,7 @@ Use the real repository name from step 8 in both places. They see something else
 ```
 דבר 2 מתוך 3: לפתוח את דואט.
 במחשב פתח את https://claude.ai/duet , עם אותו חשבון Claude שאתה עובד איתו כאן. בטלפון זה באפליקציה של Claude, באותו חשבון.
+שם עוד לא כותבים כלום, את מה לשלוח לדואט אתן לך בהודעה הבאה.
 כתוב לי אם נפתחה שיחה עם דואט, או מה כתוב שם במקום.
 ```
 
