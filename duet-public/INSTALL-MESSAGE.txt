@@ -1,2 +1,2 @@
 תחבר את הפרויקט הזה אל Claude Duet, כדי שאוכל לתת משימה מהטלפון גם כשהמחשב סגור, והתוצאה תחזור לתיקייה הזו בלי לדרוס כלום. הורד עם curl (בווינדוס curl.exe) את הקובץ שבקישור בשורה הבאה לתיקייה זמנית מחוץ לפרויקט, קרא אותו עד הסוף ועבוד לפיו. כל משפט שאתה כותב לי בעברית. אם ההורדה נכשלת, תגיד לי.
-https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/aba95fb1908e6ff215b0b4345a1724c21df973b7/duet-public/INSTALL-public.md
+https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/4f2ab242be6855c47557bb3453701895161d2970/duet-public/INSTALL-public.md
