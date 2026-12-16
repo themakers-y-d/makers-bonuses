@@ -111,8 +111,20 @@ if [ "$MODE" = "off" ]; then
   # No gc here: it could destroy what the owner can still recover, and races other git
   # commands. Git frees the space by itself over time.
   if [ "$MADE" = yes ] && [ -z "$OWN" ]; then
-    A=".git-duet-off-$(date '+%Y%m%d-%H%M%S')"
-    mv .git "$A" && echo "SET ASIDE: the .git folder the install made is now $A. The owner can delete that folder once they are sure they do not need it."
+    # Out of the project, so a later git add, a site deploy or a reinstall never picks it
+    # up. Copy, compare, and only then remove: a move across drives (Windows) must not
+    # leave half of it in either place.
+    A="$HOME/.duet-backup/off/$(basename "$ROOT")-$(date '+%Y%m%d-%H%M%S')"
+    if mkdir -p "$(dirname "$A")" && [ ! -e "$A" ] && cp -Rp .git "$A" 2>/dev/null && diff -r .git "$A" >/dev/null 2>&1; then
+      if rm -rf .git 2>/dev/null && [ ! -e .git ]; then
+        echo "SET ASIDE: the .git folder the install made was moved out of the project to $A. The owner can delete that folder once they are sure they do not need it."
+      else
+        echo "PROBLEM: the .git folder the install made was copied to $A but could not be fully removed from the project (a file may be open in another program). Close other programs and remove .git by hand; the copy is complete."
+      fi
+    else
+      rm -rf "$A" 2>/dev/null
+      echo "KEPT: the .git folder the install made could not be moved out to $A, so it stays exactly where it is. Nothing of it is sent anywhere any more."
+    fi
   elif [ "$MADE" = yes ]; then
     echo "KEPT: the .git folder the install made, because something of the owner's is in it now ($OWN)."
   else
@@ -187,21 +199,27 @@ why_of() { case "$1" in secret) echo "looks like it has a password or token insi
 GLOBAL_IGNORE="$(git config --path --get core.excludesFile 2>/dev/null)"
 [ -n "$GLOBAL_IGNORE" ] || GLOBAL_IGNORE="${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"
 # When the owner's own list hides the two skill folders (a line such as .claude/),
-# the cloud would never get them. Lines after the owner's bring back exactly those
-# two folders, and hide again the rest of each folder the owner hid, so nothing
-# else of the owner's comes back. The fixed list still comes after them.
+# the cloud would never get them. Lines after the owner's bring back exactly the
+# files the kit ships in those two folders, and hide again the rest of each folder
+# the owner hid, so nothing else of the owner's comes back, not even a file they
+# put into one of these folders. The fixed list still comes after them.
 SKA=".claude/skills/duet"; SKB=".claude/skills/$(basename "$HERE")"
+SHIPA="SKILL.md duet.sh"; SHIPB="SKILL.md backup.sh exclude-base"
 reinclude() {
   [ -f "$GLOBAL_IGNORE" ] || return 0
   hid() { [ -e "$1" ] && git -c core.excludesFile="$GLOBAL_IGNORE" check-ignore -q --no-index -- "$1" 2>/dev/null; }
-  local l1=0 l2=0 any=0 f
+  local l1=0 l2=0 d ship f dirhid filehid
   hid .claude && l1=1
   { [ "$l1" = 1 ] || hid .claude/skills; } && l2=1
-  [ "$l2" = 1 ] && any=1
-  for f in "$SKA" "$SKB" "$SKA"/* "$SKB"/*; do [ "$any" = 1 ] && break; hid "$f" && any=1; done
   [ "$l1" = 1 ] && printf '!/.claude/\n/.claude/*\n'
   [ "$l2" = 1 ] && printf '!/.claude/skills/\n/.claude/skills/*\n'
-  [ "$any" = 1 ] && printf '!/%s/\n!/%s/**\n!/%s/\n!/%s/**\n' "$SKA" "$SKA" "$SKB" "$SKB"
+  for d in "$SKA" "$SKB"; do
+    ship="$SHIPA"; [ "$d" = "$SKB" ] && ship="$SHIPB"
+    dirhid=0; { [ "$l2" = 1 ] || hid "$d"; } && dirhid=1
+    filehid=0; for f in $ship; do hid "$d/$f" && filehid=1; done
+    [ "$dirhid" = 1 ] && printf '!/%s/\n/%s/*\n' "$d" "$d"
+    if [ "$dirhid" = 1 ] || [ "$filehid" = 1 ]; then for f in $ship; do printf '!/%s/%s\n' "$d" "$f"; done; fi
+  done
   return 0
 }
 lists() { [ -f "$GLOBAL_IGNORE" ] && { cat "$GLOBAL_IGNORE"; echo; reinclude; }; cat "$HERE/exclude-base" 2>/dev/null; }

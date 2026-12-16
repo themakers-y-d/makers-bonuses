@@ -143,13 +143,13 @@ CL="$HOME/Library/CloudStorage/GoogleDrive-someone/proj"; mkdir -p "$CL"; cd "$C
 PC="$HOME/Desktop/גלובלי"; HUB="$RUN/hub9.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
 mkdir -p "$PC/.claude/skills/duet" "$PC/.claude/skills/duet-backup" "$PC/.claude/skills/other" "$PC/.claude/agents" "$PC/from-phone"; cd "$PC"; git init -q
 cp "$REPO/skills/duet-solo/duet.sh" "$REPO/skills/duet-solo/SKILL.md" .claude/skills/duet/; cp "$REPO/skills/backup-solo/backup.sh" "$REPO/skills/backup-solo/exclude-base" "$REPO/skills/backup-solo/SKILL.md" .claude/skills/duet-backup/
-echo a > .claude/agents/a.md; echo o > .claude/skills/other/SKILL.md; echo '{}' > .claude/settings.local.json; echo p > from-phone/p.md; echo 'API=1' > .env
-git remote add duet-backup "$HUB"; printf '.claude/\n!.env\n' > "$HOME/owner ignore"; git config --global core.excludesFile "$HOME/owner ignore"; backup
+echo a > .claude/agents/a.md; echo o > .claude/skills/other/SKILL.md; echo mine > .claude/skills/duet/private-notes.md; echo '{}' > .claude/settings.local.json; echo p > from-phone/p.md; echo 'API=1' > .env
+git remote add duet-backup "$HUB"; printf '.claude/\n!.env\nprivate-*.md\n' > "$HOME/owner ignore"; git config --global core.excludesFile "$HOME/owner ignore"; backup
 t "global .claude/: the backup runs" has "BACKED UP"
 for f in .claude/skills/duet/duet.sh .claude/skills/duet/SKILL.md .claude/skills/duet-backup/backup.sh .claude/skills/duet-backup/SKILL.md; do t "global .claude/: the skill still reaches the copy: $f" in_hub "$f"; done
 t "global .claude/: the owner's other .claude files stay out" not in_hub .claude/agents/a.md; t "global .claude/: and other skills" not in_hub .claude/skills/other/SKILL.md; t "global .claude/: and the local settings" not in_hub .claude/settings.local.json; t "global .claude/: keys still out" not in_hub .env
-OUT="$(bash -c "$(block 'what the cloud will see')" 2>&1)"; t "global .claude/: the install check agrees" has "SKILL IN BACKUP"
-printf '*.sh\n*.md\n' > "$HOME/owner ignore"; backup; t "global *.sh: the engine still reaches the copy" in_hub .claude/skills/duet/duet.sh; t "global *.md: and the skill text" in_hub .claude/skills/duet-backup/SKILL.md; t "global *.md: the owner's own notes stay out" not in_hub from-phone/p.md
+OUT="$(bash -c "$(block 'what the cloud will see')" 2>&1)"; t "global .claude/: the install check agrees" has "SKILL IN BACKUP"; t "global .claude/: a file the owner hid by name inside our skill folder stays out" not in_hub .claude/skills/duet/private-notes.md
+printf '*.sh\n*.md\n' > "$HOME/owner ignore"; backup; t "global *.sh: the engine still reaches the copy" in_hub .claude/skills/duet/duet.sh; t "global *.md: and the skill text" in_hub .claude/skills/duet-backup/SKILL.md; t "global *.md: the owner's own notes stay out" not in_hub from-phone/p.md; t "global *.md: also inside our skill folder" not in_hub .claude/skills/duet/private-notes.md
 git config --global --unset core.excludesFile; rm -f "$HOME/owner ignore"; backup; t "no global list: the owner's .claude goes up as before" in_hub .claude/agents/a.md
 # the shipped skill texts hold nothing the content check takes for a key
 eval "$(grep -E '^(B|PAT)=' "$REPO/skills/backup-solo/backup.sh")"
@@ -159,7 +159,7 @@ for d in Desktop Documents; do mkdir -p "$HOME/Library/Mobile Documents/com~appl
 cd "$HOME/Desktop/icloud project"; OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "and a Desktop not in iCloud is not" hasnt "IN A CLOUD FOLDER"
 
 # switching off: a .git the install made is only set aside, never deleted, and only when nothing of the owner's is in it
-for k in 1 2 3 4 5; do
+for k in 1 2 3 4 5 6; do
   PC="$HOME/Desktop/off $k"; HUB="$RUN/hub-off$k.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
   mkdir -p "$PC/.claude/skills/duet" "$PC/.claude/skills/duet-backup" "$PC/from-phone"; cd "$PC"; echo mine > notes.md; echo phone > from-phone/a.md
   cp "$REPO/skills/duet-solo/duet.sh" .claude/skills/duet/; cp "$REPO/skills/backup-solo/backup.sh" "$REPO/skills/backup-solo/exclude-base" .claude/skills/duet-backup/
@@ -170,14 +170,27 @@ for k in 1 2 3 4 5; do
     3) git add notes.md ;;
     4) git add notes.md; git commit -qm "my own"; C4="$(git rev-parse HEAD)"; echo garbage > .git/refs/heads/main ;;
     5) git add notes.md; git commit -qm "my own"; git update-ref -d refs/heads/main ;;
+    6) mv "$HOME/.duet-backup/off" "$HOME/.duet-backup/off-kept"; : > "$HOME/.duet-backup/off" ;;
   esac
   OUT="$(bash .claude/skills/duet-backup/backup.sh off 2>&1)"; eval "OUT$k=\"\$OUT\""
+  [ "$k" = 6 ] && { rm -f "$HOME/.duet-backup/off"; mv "$HOME/.duet-backup/off-kept" "$HOME/.duet-backup/off"; }
 done
-cd "$HOME/Desktop/off 1"; OUT="$OUT1"; t "off 1: a .git the install made is only set aside" has "SET ASIDE: the .git folder the install made is now .git-duet-off-"; t "off 1: renamed, not deleted" [ -n "$(ls -d .git-duet-off-* 2>/dev/null)" ]; t "off 1: and .git is no longer here" [ ! -e .git ]
+cd "$HOME/Desktop/off 1"; OUT="$OUT1"; t "off 1: a .git the install made is moved out of the project" has "SET ASIDE: the .git folder the install made was moved out of the project to $HOME/.duet-backup/off/off 1-"
+t "off 1: whole, where it says" [ -f "$(ls -d "$HOME/.duet-backup/off/off 1-"* | head -1)/HEAD" ]; t "off 1: and nothing of it is left in the project" [ -z "$(ls -a | grep '^\.git')" ]
 t "off 1: the files stay" is notes.md mine; t "off 1: and what came from the phone" is from-phone/a.md phone
 cd "$HOME/Desktop/off 2"; OUT="$OUT2"; t "off 2: a .git with the owner's commit stays" has "KEPT: the .git folder the install made"; t "off 2: with the commit" [ "$(git log -1 --format=%s)" = "my own" ]; t "off 2: and without the copy" [ -z "$(git for-each-ref refs/duet/backup)" ]
 cd "$HOME/Desktop/off 3"; OUT="$OUT3"; t "off 3: staged work keeps the .git" has "staged files"; t "off 3: and stays staged" [ "$(git ls-files)" = notes.md ]
 cd "$HOME/Desktop/off 4"; OUT="$OUT4"; t "off 4: a damaged ref: nothing is done" has "PROBLEM: git reports something damaged"; t "off 4: .git is whole" git cat-file -e "$C4"; t "off 4: and still connected" [ "$(git remote)" = duet-backup ]
+cd "$HOME/Desktop/off 6"; OUT="$OUT6"; t "off 6: when it cannot be moved out, it is kept" has "KEPT: the .git folder the install made could not be moved"; t "off 6: exactly where it is" [ -f .git/HEAD ]; t "off 6: and no half copy" [ -z "$(ls -d "$HOME/.duet-backup/off/off 6"* 2>/dev/null)" ]
+# Windows: the home folder on another drive than the project (C: and D: on the runners), so the move crosses drives
+CROSS=""; [ -n "${USERPROFILE:-}" ] && command -v cygpath >/dev/null 2>&1 && CROSS="$(cygpath -u "$USERPROFILE")/duet-cross-test-$$"
+if [ -n "$CROSS" ] && [ "$(printf '%s' "$CROSS" | cut -d/ -f2)" != "$(printf '%s' "$RUN" | cut -d/ -f2)" ]; then
+  PC="$HOME/Desktop/off cross"; HUB="$RUN/hub-cross.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
+  mkdir -p "$PC/.claude/skills/duet-backup"; cd "$PC"; echo x > x.md; cp "$REPO/skills/backup-solo/backup.sh" "$REPO/skills/backup-solo/exclude-base" .claude/skills/duet-backup/
+  bash -c "$(block "the folder's own git")" >/dev/null 2>&1; git remote add duet-backup "$HUB"; backup
+  OUT="$(HOME="$CROSS" bash .claude/skills/duet-backup/backup.sh off 2>&1)"; t "off across drives: moved out" has "SET ASIDE"; t "off across drives: whole" [ -f "$(ls -d "$CROSS/.duet-backup/off/off cross-"* | head -1)/HEAD" ]; t "off across drives: and gone from the project" [ ! -e .git ]
+  rm -rf "$CROSS"
+else echo "SKIP the move across drives (one drive here)"; fi
 cd "$HOME/Desktop/off 5"; OUT="$OUT5"; t "off 5: a history the owner made keeps the .git" has "log of HEAD"; t "off 5: and it is there" [ -d .git ]
 cd "$P3"; H3="$(git rev-parse HEAD)"; D3="$(git commit-tree "HEAD^{tree}" -p HEAD -m "like a dropped stash")"; : > .claude/settings.local.json; OUT="$(bash .claude/skills/duet-backup/backup.sh off 2>&1)"; t "own project: keeps its .git" has "KEPT: the .git folder that was here before"
 t "own project: its commits" [ "$(git rev-parse HEAD)" = "$H3" ]; t "own project: its branch" [ "$(git symbolic-ref --short HEAD)" = feature ]; t "own project: its staged work" [ "$(git diff --cached --name-only)" = "$S0" ]; t "own project: its origin" [ "$(git remote)" = origin ]; t "own project: and from-phone" [ -f "from-phone/2026-12-16 סיכום.md" ]; t "own project: no gc, the dropped stash can be found" git cat-file -e "$D3"
