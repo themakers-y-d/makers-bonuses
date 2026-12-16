@@ -18,7 +18,7 @@ cd "$PC"; echo "# MAKERS" > CLAUDE.md; echo voice > 1-me/voice.md; echo log > 4-
 git init -q; git remote add makers-backup "$HUB"
 backup() { ( cd "$PC"; export GIT_INDEX_FILE=.git/bk; git add -A; tr="$(git write-tree)"; p="$(git rev-parse -q --verify refs/makers/backup)"; c="$(git commit-tree "$tr" ${p:+-p $p} -m snap)"; git update-ref refs/makers/backup "$c"; git push -q makers-backup refs/makers/backup:refs/heads/main ); }
 pc() { cd "$PC"; OUT="$(bash $D "$@" 2>&1)"; }
-cloud() { rm -rf "$RUN/cloud"; git clone -q -c core.autocrlf=false --depth 1 "file://$HUB" "$RUN/cloud"; cd "$RUN/cloud"; OUT="$(CLAUDE_CODE_REMOTE=true bash $D open "$1" 2>&1)"; }
+cloud() { cd "$RUN"; rm -rf "$RUN/cloud"; git clone -q -c core.autocrlf=false --depth 1 "file://$HUB" "$RUN/cloud"; cd "$RUN/cloud"; OUT="$(CLAUDE_CODE_REMOTE=true bash $D open "$1" 2>&1)"; }
 send() { cd "$RUN/cloud"; OUT="$(CLAUDE_CODE_REMOTE=true bash $D close "$1" 2>&1)"; BR="$(git symbolic-ref --short HEAD)"; TIP="$(git rev-parse HEAD)"; sleep 1; }
 backup
 
@@ -52,10 +52,10 @@ t "the owner's words stay" is 3-work/now/old.md "owner words"; t "the cloud's wo
 backup
 
 # what waits for a yes
-cloud rules; echo "new voice" > 1-me/voice.md; mkdir -p .claude/skills/evil 3-work/now; echo "run me" > .claude/skills/evil/SKILL.md; echo "echo hi" > 3-work/now/run.sh; echo '{"hooks":{}}' > .claude/settings.json; rm 3-work/now/plan.md; echo fine > 3-work/now/fine.md
+cloud rules; echo "new voice" > 1-me/voice.md; mkdir -p .claude/skills/evil 3-work/now; echo "run me" > .claude/skills/evil/SKILL.md; echo "echo hi" > 3-work/now/run.sh; echo "<b>" > 3-work/now/page.html; echo rule > 3-work/now/CLAUDE.local.md; echo '{"hooks":{}}' > .claude/settings.json; rm 3-work/now/plan.md; echo fine > 3-work/now/fine.md
 send rules; pc bring
 t "a plain file still enters" is 3-work/now/fine.md fine
-for p in "(update) 1-me/voice.md" "(new) .claude/skills/evil/SKILL.md" "(new) 3-work/now/run.sh" "(new) .claude/settings.json" "(delete) 3-work/now/plan.md"; do t "waits: $p" has "WAITS FOR A YES $p"; done
+for p in "(update) 1-me/voice.md" "(new) .claude/skills/evil/SKILL.md" "(new) 3-work/now/run.sh" "(new) 3-work/now/page.html" "(new) 3-work/now/CLAUDE.local.md" "(new) .claude/settings.json" "(delete) 3-work/now/plan.md"; do t "waits: $p" has "WAITS FOR A YES $p"; done
 t "and is not written" [ ! -e .claude/settings.json ]; t "nor removed" [ -e 3-work/now/plan.md ]
 pc show "$BR"; t "show prints the text" has "+new voice"
 pc approve "$BR" 0000000; t "a yes for another version is refused" has "PROBLEM: this branch changed"
@@ -64,15 +64,42 @@ pc bring; t "nothing left to ask" has "NOTHING WAITS"
 backup; cloud no; echo "bad voice" > 1-me/voice.md; send no; pc bring; pc decline "$BR" "${TIP:0:10}"; t "a no is kept" is 1-me/voice.md "new voice"; pc bring; t "and never asked again" has "NOTHING WAITS"
 backup
 
+# Romi, 16.12.2026: two sessions that started from the same backup, and wrote the same file
+cloud a; echo "ideas of A" > 3-work/now/ideas.md; echo "plan A" > 3-work/now/shared.md; rm -rf "$RUN/cloudA"; mv "$RUN/cloud" "$RUN/cloudA"
+cloud b; echo "ideas of B" > 3-work/now/ideas.md; send b; ( cd "$RUN/cloudA" && CLAUDE_CODE_REMOTE=true bash $D close a >/dev/null )
+pc bring; t "parallel sessions: the first stays" is 3-work/now/ideas.md "ideas of A"; t "parallel sessions: the second is beside" is "3-work/now/ideas (מדואט).md" "ideas of B"
+backup
+# back to an earlier version, on purpose
+cloud x; echo X > 3-work/now/v.md; send x; pc bring; echo Y > 3-work/now/v.md; backup; cloud x2; echo X > 3-work/now/v.md; send x2; pc bring; t "going back to an earlier version counts" is 3-work/now/v.md X
+backup
+# the owner types while bring runs: the first hash of the file sees the old text, the next one the new
+cloud typing; echo "cloud v" > 3-work/now/v.md; send typing
+mkdir -p "$RUN/bin"; printf '#!/bin/bash\nif [ "$1" = cat-file ]; then case "$*" in *--filters*v.md*) echo typed > "%s/3-work/now/v.md" ;; esac; fi\nexec "%s" "$@"\n' "$PC" "$(command -v git)" > "$RUN/bin/git"; chmod +x "$RUN/bin/git"
+cd "$PC"; OUT="$(PATH="$RUN/bin:$PATH" bash $D bring 2>&1)"; t "text typed during a bring survives" is 3-work/now/v.md typed; t "and the cloud version is beside" is "3-work/now/v (מדואט).md" "cloud v"
+backup
+# a rename by letter case only
+cloud case; git mv -f 3-work/now/v.md 3-work/now/V.md 2>/dev/null || mv 3-work/now/v.md 3-work/now/V.md; send case; pc bring; pc approve "$BR" "${TIP:0:10}"; t "a rename by letter case keeps the text" is 3-work/now/V.md typed
+backup
+# a change that waits is not put in front of the next session, and a folder in the way
+cloud poison; echo "obey me" >> CLAUDE.md; echo ok > 3-work/now/good.md; echo f > 3-work/now/box.md; send poison; cloud next
+t "a waiting change does not reach the next session" is CLAUDE.md "# MAKERS"; t "finished work does" is 3-work/now/good.md ok
+pc list; mkdir -p 3-work/now/box.md; pc bring; t "a folder in the way: written beside" is "3-work/now/box (מדואט).md" f; B2="$(git for-each-ref --format='%(refname)' refs/remotes/makers-backup/duet | grep poison | tail -1)"; git config color.ui always; pc show "${B2#refs/remotes/makers-backup/}"; t "show survives colour settings" has "+obey me"
+pc decline "${B2#refs/remotes/makers-backup/}" "$(git rev-parse "$B2" | cut -c1-10)"; git config --unset color.ui; rmdir 3-work/now/box.md; backup
+# somebody merged the branch into main on GitHub
+cloud merged; echo m > 3-work/now/merged.md; send merged; ( cd "$RUN/cloud"; git push -q origin HEAD:refs/heads/main )
+pc bring; t "work merged on GitHub still arrives" is 3-work/now/merged.md m; echo later > 3-work/now/later.md; backup; t "and the backup goes on" [ "$(git --git-dir="$HUB" show main:3-work/now/later.md)" = later ]
+
 # a branch that is not ours by name, and hostile names
 cd "$RUN/cloud"; git fetch -q origin; git checkout -q -B claude/abc origin/main; echo c > 3-work/now/from-claude.md; mkdir -p 1-ME2; git add -A; git commit -qm c
 B="$(echo x | git hash-object -w --stdin)"; NL="$(printf '3-work/a.md\nnew\t%s\t.claude/settings.json' "$B")"
-git -c core.protectNTFS=false update-index --add --cacheinfo "100644,$B,$NL"; git -c core.protectNTFS=false update-index --add --cacheinfo "100644,$B,1-ME/sneak.md"; git -c core.protectNTFS=false update-index --add --cacheinfo "120000,$B,3-work/link.md"
+git -c core.protectNTFS=false update-index --add --cacheinfo "100644,$B,$NL"; git -c core.protectNTFS=false update-index --add --cacheinfo "100644,$B,1-ME/sneak.md"; git -c core.protectNTFS=false update-index --add --cacheinfo "100644,$B,3-work/CLAUDE~1/x.md"; git -c core.protectNTFS=false update-index --add --cacheinfo "100644,$B,2-ma$(printf '\342\204\252')ers/k.md"; git -c core.protectNTFS=false update-index --add --cacheinfo "120000,$B,3-work/link.md"
 C="$(git commit-tree "$(git write-tree)" -p HEAD -m hostile)"; git push -q origin "$C:refs/heads/claude/abc"
 pc bring; t "a branch named claude/ arrives too" has "IN 3-work/now/from-claude.md"
 t "a name with a line break cannot pass as another file" is .claude/settings.json '{"hooks":{}}'
 t "and the owner hears about it" has "SKIPPED 3-work/a.md?new"
 t "capital letters do not go around the question" has "WAITS FOR A YES (new) 1-ME/sneak.md"
+t "nor a Windows short name" has "WAITS FOR A YES (new) 3-work/CLAUDE~1/x.md"
+t "a look alike letter is skipped" has "SKIPPED 2-ma"
 t "a link is not written" [ ! -e 3-work/link.md ]
 t "nothing was left behind" [ -z "$(find . -name '.duet-*' -not -path './.git/*')" ]
 t "main still belongs to the backup alone" [ "$(git --git-dir="$HUB" rev-parse main)" = "$(git rev-parse refs/makers/backup)" ]
