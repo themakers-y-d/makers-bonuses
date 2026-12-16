@@ -1,0 +1,2 @@
+מורטי, תתקין לי את המתנה "Duet למערכת". הורד עם curl (בווינדוס curl.exe) את הקובץ שבקישור בשורה הבאה, קרא אותו עד הסוף ועבוד לפיו. אם ההורדה נכשלת, תגיד לי.
+https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/main/duet/INSTALL-makers.md
