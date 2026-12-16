@@ -156,7 +156,7 @@ t "280 files from one session all arrive" is_n "$(ls "$PC/3-work/now/many" | wc 
 # Romi, review of the public kit, 16.12.2026: keys by name and inside, the owner's own ignore list, heavy folders, switching off
 PC="$HOME/Desktop/רביעית"; HUB="$RUN/hub6.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
 mkdir -p "$PC/.claude/skills/backup" "$PC/notes" "$PC/config" "$PC/infra" "$PC/node_modules/pkg" "$PC/big" "$PC/scratch"; cp "$REPO/skills/backup/backup.sh" "$REPO/skills/backup/exclude-base" "$PC/.claude/skills/backup/"
-cd "$PC"; git init -q; git remote add makers-backup "$HUB"; git config --local --add credential."$HUB".helper "x-helper"
+cd "$PC"; git init -q; git remote add makers-backup "$HUB"; git config --local --add "credential.$(git config --get remote.makers-backup.url).helper" "x-helper"   # the address as git keeps it (Git Bash writes D:/...)
 not() { ! "$@"; }; in6() { git --git-dir="$HUB" ls-tree -r --name-only main | LC_ALL=C grep -qxF -- "$1"; }
 SG="S""G.abcdefghijklmnopqrstuv.abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"; SKT="sk""_test_4eC39HqLyjWDarjtT1zdp7dc"
 printf 'export DATABASE_URL=postgres://app:hunter2@db.example.com/app\n' > .envrc; printf 'SENDGRID=%s\n' "$SG" > .dev.vars; echo '{"k":1}' > config/credentials.json; echo '{}' > infra/terraform.tfstate; echo '{}' > infra/terraform.tfstate.backup; echo 'a = 1' > infra/prod.tfvars
