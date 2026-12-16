@@ -7,7 +7,7 @@
 #                      start a backup in the background if the last try is 3+ hours old
 #   backup.sh stop     Stop hook: same 3-hour throttle, background, never prints
 #   backup.sh status   print the state, for the agent to read to the owner
-#   backup.sh size     print what the first upload would send, in KB, before setup
+#   backup.sh size [folder]  print what the first upload would send, in KB, before setup
 #   backup.sh off      disconnect for good, after the owner's yes and after the two
 #                      hooks were removed: the remote, its login lines and the snapshots;
 #                      a .git the install made is set aside (renamed, never deleted)
@@ -38,6 +38,8 @@ EMPTY_TREE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
+# "size <folder>" measures a folder from a copy of the engine kept elsewhere, before anything is installed.
+[ "$MODE" = "size" ] && [ -n "${2:-}" ] && ROOT="$(cd "$2" && pwd)"
 cd "$ROOT" 2>/dev/null || exit 0
 
 # The owner's own global ignore list, the one their git reads when nothing else is

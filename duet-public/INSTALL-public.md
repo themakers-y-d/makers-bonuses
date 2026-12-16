@@ -62,7 +62,7 @@ Say the plain words. When the word itself is on their screen, say both together.
 
 When a step names an expected line, it must come out as written. When a check fails and the step says what to do, do that once. Otherwise stop and tell the owner in one sentence what did not work, in their words, and what happens now. Never paste raw output at them. Every request is one action, with what they will see when it worked. Every message that ends your turn asks exactly one thing.
 
-When Claude Code itself refuses to run a block (a safety check), do not look for another way to run it. Join the block into one line with `; `, and say: "Claude Code ביקש שאת הפקודה הזו תריץ אתה. הקלד אותה בשורה של Claude Code, כולל הסימן ! בהתחלה, ושלח:" followed by the line, starting with `!`.
+When a safety check of Claude Code stops a block, do not look for another way to run it. Join the block into one line with `; ` and send, word for word but for the middle sentence: "בדיקת בטיחות של Claude Code עצרה את הפקודה הזו. <what it does, in one plain sentence> אם תרצה, אפשר להריץ אותה בעצמך: מקלידים אותה בשורה של Claude Code עם הסימן ! בהתחלה ושולחים. אם לא, נעצור כאן." then the line, starting with `!`. For the GitHub blocks of steps 6 and 8 the middle sentence is: "היא מחברת לגיטהאב חיבור נפרד, רק בשביל הגיבוי, ולא נוגעת בחיבור שלך לגיטהאב."
 
 ## Order of work
 
@@ -163,6 +163,24 @@ Then the questions that apply, in this order, exactly one per message: the first
 • When none of these applies: "מאשר שאתחיל?"
 
 End your turn and wait each time. Nothing is installed before the answers. The answer to the last question asked counts as the yes to start.
+
+### שלב 2ב. What the first upload will send
+
+Right after the yes of step 2, before any work with GitHub. It needs git: on `GIT MISSING MAC` do step 4 first and come back here. It measures as the engine counts, from a pinned copy of the engine in a temporary folder outside the project: no videos, audio, archives, rebuilt folders, files over 49 MB or anything an ignore list leaves out.
+
+```bash
+# duet: what will go up
+(
+P="https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/e2dc7d7d3c75a7aa05f4a91e10258f6f943d87c2/skills"; S="$(mktemp -d)"; T="$(mktemp -d)"
+sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi | cut -d" " -f1; }
+get() { curl -fsSL --retry 3 "$P/$1" > "$T/f" && [ "$(sha < "$T/f")" = "$3" ] && mkdir -p "$(dirname "$S/$2")" && cp "$T/f" "$S/$2" || echo "PROBLEM $2"; }
+get backup-solo/backup.sh duet-backup/backup.sh 6d54d5c4cddc90c20e853543d19f68c3f833a07e6b23f5df60a35d9bcc68cbc4
+get backup-solo/exclude-base duet-backup/exclude-base 619c43e68044dc36806b105247b8502e3773f7b6c0f631b5a3af7d9eabfd83d8
+bash "$S/duet-backup/backup.sh" size "$(pwd)"; rm -rf "$S" "$T"
+)
+```
+
+`UPLOAD KB` over 2000000 (2 GB): stop; GitHub takes at most 2 GB in one upload. Nothing was installed in the folder. Say: "מה שיעלה מהתיקייה הזו לגיטהאב גדול מ-2 ג'יגה, גם בלי סרטונים, הקלטות וארכיונים שממילא לא עולים, וגיטהאב לא מקבל כל כך הרבה בבת אחת. אפשר להעביר חלק מהקבצים הגדולים לתיקייה אחרת ולהדביק לי שוב את אותה הודעה. בתיקייה עצמה לא שיניתי כלום." Over 1000000: the first upload takes longer; step 9's "still uploading" line covers it. `PROBLEM`: run it once more; again, go on, and step 9 tells.
 
 ### שלב 3. A GitHub account, only when there is none
 
@@ -279,15 +297,6 @@ mkdir -p from-phone
 ```
 
 Expected: five lines starting `OK`. `PROBLEM` beside a file: run the block once more; again, the download does not go through now, so stop and say that nothing changed.
-
-Then measure what the first upload will send, as the engine itself counts it: no videos, audio, archives, rebuilt folders, files over 49 MB or anything an ignore list leaves out.
-
-```bash
-# duet: what will go up
-bash .claude/skills/duet-backup/backup.sh size
-```
-
-`UPLOAD KB` over 2000000 (2 GB): stop here, before anything is on GitHub; GitHub takes at most 2 GB in one upload. Say: "מה שיעלה מהתיקייה הזו לגיטהאב גדול מ-2 ג'יגה, גם בלי סרטונים, הקלטות וארכיונים שממילא לא עולים, וגיטהאב לא מקבל כל כך הרבה בבת אחת. אפשר להעביר חלק מהקבצים הגדולים לתיקייה אחרת ולהדביק לי שוב את אותה הודעה." Over 1000000: the first upload takes longer; step 9's "still uploading" line covers it.
 
 Only when step 1 showed `VERCELIGNORE` and the owner said yes in step 2:
 

@@ -140,12 +140,14 @@ for d in venv env target dist build Pods .gradle .turbo; do t "a rebuilt folder 
 CL="$HOME/Library/CloudStorage/GoogleDrive-someone/proj"; mkdir -p "$CL"; cd "$CL"; OUT="$(bash -c "$(block 'what is here')" 2>&1)"; t "a folder in the cloud is seen" has "IN A CLOUD FOLDER"
 
 # the size check counts only what goes up: a podcast folder with a big video passes it
-PC="$HOME/Desktop/פודקאסט"; mkdir -p "$PC/.claude/skills/duet-backup" "$PC/episodes" "$PC/cache"; cd "$PC"; cp "$REPO/skills/backup-solo/backup.sh" "$REPO/skills/backup-solo/exclude-base" .claude/skills/duet-backup/
+PC="$HOME/Desktop/פודקאסט"; mkdir -p "$PC/episodes" "$PC/cache"; cd "$PC"
+for f in duet-solo/SKILL.md duet-solo/duet.sh backup-solo/SKILL.md backup-solo/backup.sh backup-solo/exclude-base; do mkdir -p "$RUN/kit/${f%/*}"; git -C "$REPO" show "HEAD:skills/$f" > "$RUN/kit/$f"; done
+mkdir -p "$RUN/bin3"; printf '#!/bin/bash\nfor a; do case "$a" in https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/*/skills/*) exec cat "%s/kit/${a##*/skills/}" ;; esac; done\nexit 22\n' "$RUN" > "$RUN/bin3/curl"; chmod +x "$RUN/bin3/curl"
 dd if=/dev/zero of=episodes/ep1.mp4 bs=1048576 count=60 2>/dev/null; dd if=/dev/zero of=episodes/raw.bin bs=1048576 count=55 2>/dev/null; dd if=/dev/zero of=cache/c.bin bs=1024 count=900 2>/dev/null
 dd if=/dev/zero of=episodes/notes.txt bs=1024 count=300 2>/dev/null; printf 'cache/\n' > .gitignore
-OUT="$(bash -c "$(block 'what will go up')" 2>&1)"; N="$(printf '%s\n' "$OUT" | sed -n 's/^UPLOAD KB //p')"
+OUT="$(PATH="$RUN/bin3:$PATH" bash -c "$(block 'what will go up')" 2>&1)"; N="$(printf '%s\n' "$OUT" | sed -n 's/^UPLOAD KB //p')"
 t "size: the folder is big on disk" [ "$(du -sk . | cut -f1)" -gt 100000 ]; t "size: but what goes up is small (a video, a file over 49 MB and an ignored folder do not count)" [ -n "$N" ] && [ "$N" -lt 1000 ]
-t "size: and the notes do count" [ "$N" -ge 290 ]; t "size: nothing was set up to measure it" [ ! -e .git ]
+t "size: and the notes do count" [ "$N" -ge 290 ]; t "size: measured from the pinned engine, checked by its fingerprint" hasnt "PROBLEM"; t "size: before anything is in the folder, and nothing was put there" [ ! -e .git ] && [ ! -e .claude ]
 
 # Romi round 2: the owner's own global list hides .claude/ (or *.sh): the two skills still reach the copy, and nothing else of .claude does
 PC="$HOME/Desktop/גלובלי"; HUB="$RUN/hub9.git"; git init -q --bare "$HUB"; git --git-dir="$HUB" symbolic-ref HEAD refs/heads/main
