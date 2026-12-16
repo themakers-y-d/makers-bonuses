@@ -39,7 +39,7 @@ bye() { loud && exit "${1:-0}"; exit 0; }
 
 # A cloud session (Claude on the web, the phone, Duet) opens a copy of the backup
 # itself. There is nothing to back up there, and nothing to warn about.
-if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] && ! git remote get-url makers-backup >/dev/null 2>&1; then
   loud && echo "CLOUD SESSION: the backup runs on the owner's computer, not here."
   bye 0
 fi
