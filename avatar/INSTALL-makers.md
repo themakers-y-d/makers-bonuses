@@ -79,10 +79,10 @@ End your turn and wait. Nothing is downloaded before a yes. Pasting the install 
 This step is yours, Morty: `.claude/skills/` is a surface you create. The files come from one fixed version, and each is checked against its fingerprint before it goes in, so a download that fails never harms what is already there:
 
 ```bash
-C=a56d12e46277e74f398d42340459f5b39f9acc7f
+C=e758a30eaead6c61ebccce7064e099fcf7871c70
 T="$(pwd)/.claude/skills/avatar-video"; D="$(mktemp -d)"
 for f in SKILL.md setup.md avatar.sh; do curl -fsSL "https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/$C/skills/avatar-video/$f" > "$D/$f" || echo "PROBLEM $f did not download"; done
-( cd "$D" && printf '%s  %s\n' c5d4a446cde1d5d59de447f4a663e65ac5b7c739e4ba35f2caff57465dc624fb SKILL.md c7b5cdcc55b0912baf6d849d7eba1ac6f94462b23f25f68bd6e6a501b6281337 setup.md 0189e15727cadfd52d3899375cc8738bbf2be09e849a654db3a6a39f57244135 avatar.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi ) && mkdir -p "$T" && cp "$D/SKILL.md" "$D/setup.md" "$D/avatar.sh" "$T/" && echo "SKILL IN PLACE"
+( cd "$D" && printf '%s  %s\n' 43e2600cc30bc2d0f9f0d8683b668b02795ae64ad841fe9c9b20eef87949453f SKILL.md c229b24b1bd022f00d3bbb6eeb7773d0a33631efcd2adc36af018fe74e8c69e9 setup.md 196c60b05502ed1ed2018109ea0bc41f154593746d1c561d28b9d3c5ee4fdd14 avatar.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi ) && mkdir -p "$T" && cp "$D/SKILL.md" "$D/setup.md" "$D/avatar.sh" "$T/" && echo "SKILL IN PLACE"
 ```
 
 Expected: `SKILL.md: OK`, `setup.md: OK`, `avatar.sh: OK`, and `SKILL IN PLACE`. Anything else: run the block once more. If it fails again, tell the owner in one line that the download does not go through, and stop. Pasting the message again later finishes the job.
