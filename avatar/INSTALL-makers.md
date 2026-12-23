@@ -82,8 +82,7 @@ This step is yours, Morty: `.claude/skills/` is a surface you create. The files 
 C=cfd420c4cbaa9a3c6ac775a7c3c5288b6738893b
 D="$(pwd)/.claude/skills/avatar-video"; mkdir -p "$D"
 for f in SKILL.md setup.md avatar.sh; do curl -fsSL "https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/$C/skills/avatar-video/$f" > "$D/$f" || echo "PROBLEM $f did not download"; done
-if command -v shasum >/dev/null 2>&1; then H="shasum -a 256"; else H="sha256sum"; fi
-( cd "$D" && printf '%s  %s\n' 169a0e756ece93e2f89342986a69abfba89abce159e5e8a9b227ef871913cb0e SKILL.md 8fe495db4524e6e4e8e59a4e9a46c0771a75a3dbaa945828b5cab599f09e6123 setup.md 63d314ad17c8e500c4b974da02f5f1437606ee26d4de5d665ea0b12d30f606a4 avatar.sh | $H -c - )
+( cd "$D" && printf '%s  %s\n' 169a0e756ece93e2f89342986a69abfba89abce159e5e8a9b227ef871913cb0e SKILL.md 8fe495db4524e6e4e8e59a4e9a46c0771a75a3dbaa945828b5cab599f09e6123 setup.md 63d314ad17c8e500c4b974da02f5f1437606ee26d4de5d665ea0b12d30f606a4 avatar.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi )
 ```
 
 Expected: `SKILL.md: OK`, `setup.md: OK`, `avatar.sh: OK`. Anything else: run the block once more. If it fails again, tell the owner in one line that the download does not go through, and stop. Pasting the message again later finishes the job.

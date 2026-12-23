@@ -17,13 +17,17 @@ Two parts. **The build**, once: `setup.md` in this folder takes the owner from n
 
 **One form of address.** The messages are in the masculine. When the owner writes about themself in the feminine, or `1-me/summary.md` shows they are a woman, every line to them is in the feminine from then on, these messages included: כתבי, בחרי, צלמי, גררי, פתחי, לחצי, אשרי. Never mix, never both (את/ה).
 
-**No bold, and no dash between two parts of a sentence.** A comma, a colon or a new sentence. One thing to do or answer in each message.
+**No bold, and no dash between two parts of a sentence.** A comma, a colon or a new sentence. Each message waits for one reply.
+
+**The system's own closing lines** (the files opened, the check of `/final-pass`) go after a message, as a separate short line, and never inside it.
+
+**When `1-me/` is still a template,** with brackets where the answers go, use only what is really written there and what the owner said in this chat. If that is not enough for a script, ask one question. Never fill a bracket yourself.
 
 ## Two rules that do not bend
 
 **Only the owner's own face and voice.** Asked to build an avatar or a voice of anyone else, a client, a partner, a famous person, also with "הם הסכימו", say: "אני בונה כאן רק אווטאר של מי שמפעיל את המערכת. מי שרוצה אווטאר משלו צריך לבנות אותו בעצמו, מהחשבון שלו." and stop.
 
-**Credits are money.** Every video spends the balance in the owner's HeyGen account. Make one only after they picked a take in answer to the message that says so. A video that failed is not made again without a new yes.
+**Credits are money.** Every video spends the balance in the owner's HeyGen account. Make one only after they picked a take in answer to the message that says so, and never while an earlier one is still being made. A video that failed is not made again without a new yes.
 
 ## How every command runs
 
@@ -41,11 +45,13 @@ On Windows, if `echo $BASH_VERSION` prints an empty line, say: "כדי לעבו�
 
 ## Step 1. Where things stand
 
-Open `2-makers/writer/writer.md` and work as that agent. Then run `status`.
+Say "זו עבודה של הכותב שלך, והוא ממשיך איתך מכאן." once, when Morty was the one speaking. Open `2-makers/writer/writer.md` and work as that agent. Then run `status`.
 
 • `tools: no`: the install is not complete. Say "חסר כלי אחד במחשב, אני משלים אותו." and run `avatar.sh setup`.
 • `CONSENT` is not `accepted`: the avatar is not ready. Open `setup.md` and continue at the first part that is missing. Nothing already built is built again.
-• `CONSENT: accepted`: continue here. Check that the HeyGen tools exist in this session. They do not: send the connection message from part 3 of `setup.md`, and come back.
+• `VIDEO_ID` is not empty: a video was already ordered and maybe paid for. Do not order another. Go to "While it is being made" in step 4.
+• `CONSENT: accepted` and `finished video: no`: open part 5 of `setup.md`.
+• `CONSENT: accepted` and `finished video: yes`: continue here. Check that the HeyGen tools exist in this session. They do not: send the connection message from part 3 of `setup.md`, and come back.
 
 ## Step 2. What the video says
 
@@ -79,7 +85,7 @@ After the yes:
 bash .claude/skills/avatar-video/avatar.sh say "$HOME/avatar-studio/<name>.txt" <name>
 ```
 
-Then `avatar.sh play takes/<name>-1.wav` and, after a few seconds, `takes/<name>-2.wav`. Call `get_current_user` and read the remaining balance. Send:
+`TAKES READY 2`: `avatar.sh play takes/<name>-1.wav` and, after a few seconds, `takes/<name>-2.wav`. `TAKES READY 1`: run the same line once more. If again only one came out, offer that one and ask for "כן" instead of a number. Call `get_current_user` and read the remaining balance. Send:
 
 ```
 פתחתי לך שתי הקלטות של התסריט, <name>-1 ו <name>-2. הן נשמעות קצת אחרת אחת מהשנייה.
@@ -93,18 +99,28 @@ A word that came out wrong: change only how it is written in the `.txt` file, vo
 
 Only after they picked. First the chosen take goes up to HeyGen, the way "Uploading a file" in `setup.md` says, with `audio/wav`.
 
-Then `create_video_from_avatar`, once, with:
+Then look in `list_videos` that no video with this title is there already, and call `create_video_from_avatar`, once, with:
 
 • `avatar_id`: `LOOK_ID` from `status`.
 • the uploaded take as the audio (`audio_asset_id`, or the `audio_url` that `complete_asset_upload` returned). No script and no voice: they do not go together with audio.
-• `engine`: `ENGINE` from `status`, with calm motion (`motion_expressiveness` as `less`) when that field exists.
+• `engine`: `{"type": "<ENGINE from status>", "motion_expressiveness": "less"}`. The second field only for the `heygen-avatar-6` engines.
 • `aspect_ratio`: `ORIENTATION` from `status`.
 • `resolution`: `1080p`, or `720p` on the free plan.
 • `title`: the date and the name.
 
+The moment it answers, before anything else:
+
+```bash
+bash .claude/skills/avatar-video/avatar.sh set VIDEO_ID <the video id>
+```
+
+No answer, or an error that does not say the video was refused: look for the title in `list_videos` before you think of another try. If it is there, it was made: save its id and go on.
+
 **When that tool has no audio field at all,** do not let HeyGen speak the script in another voice, and do not look for a way around it. Say so and hand over the last click: run `avatar.sh play takes/<name>-<n>.wav` so the file is at hand, and send "החיבור ל HeyGen לא מקבל כרגע הקלטה מבחוץ, אז את הצעד האחרון עושים באתר. היכנס ל app.heygen.com, בחר את האווטאר שלך, פתח סרטון חדש, עבור ללשונית Audio, העלה את הקובץ takes/<name>-<n>.wav מהתיקייה avatar-studio ולחץ Generate. כשהסרטון מוכן כתוב לי, ואני מוריד ובודק אותו." Then find it with `list_videos` and continue at the check.
 
-Say "הסרטון בהכנה אצל HeyGen. זה לוקח בדרך כלל כמה דקות, ואני בודק כל דקה." Check `get_video` about once a minute. Still not ready after twenty minutes: say so, write the video id in the record, and offer to check when they come back. `failed`: tell them what HeyGen said, in Hebrew, and ask before another try.
+### While it is being made
+
+Say "הסרטון בהכנה אצל HeyGen. זה לוקח בדרך כלל כמה דקות, ואני בודק כל דקה." Check `get_video` about once a minute. Still not ready after twenty minutes: say so, and that "בוא נמשיך עם האווטאר" picks it up later. `failed`: tell them what HeyGen said, in Hebrew, clear it with `avatar.sh set VIDEO_ID ""`, and ask before another try.
 
 Ready:
 

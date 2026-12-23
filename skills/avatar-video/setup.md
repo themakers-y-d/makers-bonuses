@@ -1,6 +1,6 @@
 # The build: from nothing to an approved avatar
 
-Once. Five parts, in this order. `avatar.sh status` says which are done, and you start at the first that is not. Every rule in `SKILL.md` holds here, and connecting an account follows `/connect-a-tool`.
+Once. Five parts, in this order. `avatar.sh status` says which are done, and you start at the first that is not. Every rule in `SKILL.md` holds here. Connecting an account follows `/connect-a-tool`, with one difference: building an avatar means writing to these two accounts on the first day, so the yes for that is asked in part 3, in its own message.
 
 | Part | Done when `status` shows |
 |---|---|
@@ -8,13 +8,13 @@ Once. Five parts, in this order. `avatar.sh status` says which are done, and you
 | 2. The voice | `key: yes` and a `VOICE_ID` |
 | 3. The avatar | a `LOOK_ID` |
 | 4. The consent | `CONSENT: accepted` |
-| 5. The first video | a record in `3-work/now/avatar/` |
+| 5. The first video | `finished video: yes` |
 
-The first time, or after a break, open with one line: "האווטאר נבנה בחמישה חלקים, ואנחנו בחלק <N>: <שם החלק>." The names: הצילום, הקול, הדמות, האישור, הסרטון הראשון.
+The first time, open with one line: "האווטאר נבנה בחמישה חלקים, פעם אחת. אחר כך רק כותבים נושא." After a break: "ממשיכים מאיפה שעצרנו." The message of each part names the part itself.
 
 ## Part 1. The clip
 
-Open `1-me/summary.md` and prepare three things for them to talk about, each from their own business: what they do and for whom, a client story they already told, a thing in their field that annoys them. Send:
+Open `1-me/summary.md` and prepare three things for them to talk about, each from their own business: what they do and for whom, a client story they already told, with no name and with the words "בלי שם הלקוח" beside it, a thing in their field that annoys them. Send:
 
 ```
 חלק 1 מתוך 5: הצילום. סרטון אחד של שתי דקות מהטלפון, וממנו אני בונה גם את הקול וגם את הדמות.
@@ -76,7 +76,7 @@ bash .claude/skills/avatar-video/avatar.sh check
 bash .claude/skills/avatar-video/avatar.sh clone "<their first name>"
 ```
 
-`NO KEY`: the file was not saved. Run `key` again and ask them to paste and save. `KEY REFUSED`: a new key from the same page. `PLAN OR CREDITS`, or a refusal that mentions the plan: the Pro plan is not active yet.
+`NO KEY`: the file was not saved. Run `key` again and ask them to paste and save. `KEY REFUSED`: the script already took the refused key out of the file. Run `key` again, and ask for a new key from the same page. `PLAN OR CREDITS`, or a refusal that mentions the plan: the Pro plan is not active yet.
 
 `VOICE READY`: write a test of about 25 words in their own words, from `1-me/voice.md`, into `<home>/avatar-studio/voice-test.txt`, run `say` with the name `voice-test`, and play take 1. This is the visible proof that the connection works. Add the Cartesia row to the table in `tools.md`: read + write, the date, the key is in `MAKERS-private/cartesia-key.txt`, switched off by deleting the key at play.cartesia.ai/keys. Send:
 
@@ -91,7 +91,7 @@ Not them at all: usually an echo or a distant microphone. Ask for one minute rec
 
 HeyGen makes the figure. The free plan is enough to build one and see it: 3 videos a month, up to a minute each, with a watermark. Without the watermark it is the Creator plan, 29 dollars a month (checked on their price page, 23.12.2026). They pay nothing before they have seen themselves.
 
-If the HeyGen tools are already in the session, go straight to `get_current_user`. Otherwise send:
+If the HeyGen tools are already in the session, go straight to the next step, and open the message after it with "חלק 3 מתוך 5: הדמות." Otherwise send:
 
 ```
 חלק 3 מתוך 5: הדמות. אותה בונה שירות בשם HeyGen. מתחילים בחינם, ומשלמים רק אם אהבת את התוצאה.
@@ -105,11 +105,19 @@ If the HeyGen tools are already in the session, go straight to `get_current_user
 
 `/mcp` does not open a list where they work, or `heygen` is not in it: send instead "היכנס ל claude.ai, פתח Settings ואז Connectors, לחץ Add custom connector, כתוב בשם HeyGen ובכתובת https://mcp.heygen.com/mcp/v1 ולחץ Connect. אחר כך סגור ופתח את Claude Code, וכתוב לי: בוא נמשיך עם האווטאר."
 
-Then `get_current_user`, and show them one true thing from it: "אני רואה את החשבון שלך ב HeyGen, <the name or email on it>, עם <the balance>." Add the HeyGen row to `tools.md`: read + write, the date, no key, switched off in Claude Code under `/mcp`.
+Then `get_current_user` and `list_avatar_looks` for their own avatars. If one of them is already there, ask in one line whether to use it instead of building. A yes: save its ids and go to part 4.
 
-An avatar of theirs may already be there: check `list_avatar_looks` for their own. If there is one, ask in one line whether to use it instead of building. A yes: save its ids and go to part 4.
+Otherwise ask, with the true details from it. Nothing is uploaded before a yes to this message, also when HeyGen was connected long ago:
 
-Say "מעלה את הצילום ובונה ממנו את הדמות. זה לוקח כמה דקות." Upload `footage.mp4` (below), save the id with `set FOOTAGE_ASSET <id>`, and call `create_digital_twin` once, with the asset and their name. Save both ids at once, before anything else, because building again uses up the one avatar the free plan has:
+```
+אני רואה את החשבון שלך ב HeyGen: <השם או המייל שרשום בו>, <התוכנית והיתרה במילים שלהם>.
+מכאן אני מעלה אליו את הצילום ובונה ממנו את הדמות. בחשבון החינמי אפשר לבנות דמות אחת כזאת.
+זה החשבון הנכון, ולהעלות?
+```
+
+Another account: they sign out of it and into the right one, through `/mcp`. Then add the HeyGen row to `tools.md`: read + write, the date, no key, switched off in Claude Code under `/mcp`.
+
+Say "מעלה את הצילום ובונה ממנו את הדמות. זה לוקח כמה דקות." Upload `footage.mp4` (below), save the id with `set FOOTAGE_ASSET <id>`, and call `create_digital_twin` once, with the asset and their name. Save both ids at once, before anything else, because building again uses up the one avatar the free plan has. No answer, or an unclear error: look in `list_avatar_looks` before you call it again:
 
 ```bash
 bash .claude/skills/avatar-video/avatar.sh set GROUP_ID <group id>
@@ -153,11 +161,11 @@ After it, check `get_avatar_group` about once a minute for `consent_status`, and
 • `accepted` and the look is `completed`: save `set CONSENT accepted`. From the engines the look supports, save the first of these that is there with `set ENGINE <name>`: `heygen-avatar-6-turbo`, `heygen-avatar-6`, `avatar_v`, `avatar_iv`. Go to part 5.
 • `rejected`: say what HeyGen wrote, in Hebrew, and send a new link.
 • Still waiting after fifteen minutes: say it is with HeyGen, and that "בוא נמשיך עם האווטאר" picks it up later.
-• The look `failed`: say what HeyGen wrote. When it is about the clip, back to part 1.
+• The look `failed`: say what HeyGen wrote. Run `avatar.sh forget-avatar`, so the next one starts clean. When it is about the clip, back to part 1.
 
 ## Part 5. The first video
 
-Say "חלק 5 מתוך 5: הסרטון הראשון." and go to step 2 of `SKILL.md`, with a topic you propose yourself, one that would really help them this week. Keep it under 80 words.
+A script from before the break may be waiting in `3-work/now/avatar/`: offer it first. Say "חלק 5 מתוך 5: הסרטון הראשון." and go to step 2 of `SKILL.md`, with a topic you propose yourself, one that would really help them this week. Keep it under 80 words.
 
 After they watched it, add once, on the free plan only: "בסרטון יש סימן מים של HeyGen, כי זה החשבון החינמי. אם אהבת את התוצאה, תוכנית Creator מורידה אותו, 29 דולר לחודש. אם לא, לא שילמת עליה כלום."
 
