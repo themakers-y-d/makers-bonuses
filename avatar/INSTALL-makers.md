@@ -79,10 +79,10 @@ End your turn and wait. Nothing is downloaded before a yes. Pasting the install 
 This step is yours, Morty: `.claude/skills/` is a surface you create. The files come from one fixed version, and each is checked against its fingerprint:
 
 ```bash
-C=5d1639765e96315af7ffc297d91d9d1ef84045d8
+C=52046b2d59a71ad4e9086fab592d152578202b6f
 D="$(pwd)/.claude/skills/avatar-video"; mkdir -p "$D"
 for f in SKILL.md setup.md avatar.sh; do curl -fsSL "https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/$C/skills/avatar-video/$f" > "$D/$f" || echo "PROBLEM $f did not download"; done
-( cd "$D" && printf '%s  %s\n' 85fba95678c2c9f89df3c75c27ebe1b2ec5bf9fd0798207ad2a361d73e568f21 SKILL.md ffbbe8817ef8c63a65fe2988026678b144f71081f7a9923499274326ed1f87f5 setup.md de1194db89cea3b0f4f61bc099c3044d8d076e38963e0eda7c4162fe735e3ce5 avatar.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi )
+( cd "$D" && printf '%s  %s\n' 3beb0de4a35c2a60c6714408e6b755b1285cf32fdd42aed297122b806382a352 SKILL.md 000732d4ffdcdf6ff48602c2a6c4027ab03b13ebb0fa5cdcef56f012cb3e53ea setup.md d107649c00072fe76a86aeb7e942a604fc143e3c2654e598d0981d3467140d7c avatar.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi )
 ```
 
 Expected: `SKILL.md: OK`, `setup.md: OK`, `avatar.sh: OK`. Anything else: run the block once more. If it fails again, tell the owner in one line that the download does not go through, and stop. Pasting the message again later finishes the job.
