@@ -59,7 +59,7 @@ The owner gave a topic, a text or a finished script: use it, and ask nothing tha
 
 Open `1-me/voice.md` and `1-me/audience.md`. Write a script for speaking, not for reading:
 
-• 60 to 110 words, which comes out at 30 to 50 seconds. HeyGen's free plan stops at one minute.
+• 90 to 150 words. In our test 66 Hebrew words came out at 20 seconds, so this is about 27 to 45. HeyGen's free plan stops at one minute, and `say` prints the real length.
 • One idea. The first sentence is the thing itself, with no greeting and no "בסרטון הזה".
 • Sentences they have really said, as they say them. Short ones, and one breath in each.
 • No comma before a short ending: the voice stops there and it sounds like a machine. No "וזהו" or "זה הכל" at the end. The last sentence is a full sentence.
@@ -79,7 +79,7 @@ Save it as `3-work/now/avatar/<YYYY-MM-DD>-<short-english-name>.md` with the scr
 
 ## Step 3. The voice
 
-After the yes:
+After the yes. "תוריד את המשפט הזה, ואחרי זה מאשר" is a yes to exactly that change. Any sentence you wrote anew is shown again first.
 
 ```bash
 bash .claude/skills/avatar-video/avatar.sh say "$HOME/avatar-studio/<name>.txt" <name>
@@ -89,24 +89,26 @@ bash .claude/skills/avatar-video/avatar.sh say "$HOME/avatar-studio/<name>.txt" 
 
 ```
 פתחתי לך שתי הקלטות של התסריט, <name>-1 ו <name>-2. הן נשמעות קצת אחרת אחת מהשנייה.
-כתוב 1 או 2, ואני מכין מהבחירה שלך את הסרטון. ההכנה משתמשת ביתרה שלך ב HeyGen, ונשארו בה <היתרה במילים שלהם>.
+כתוב 1 או 2, ואני מכין מהבחירה שלך את הסרטון. ההכנה משתמשת ביתרה שלך ב HeyGen, ונשארו בה <מה שנשאר>.
 אם מילה נשמעת לא נכון, כתוב לי איזו.
 ```
+
+<מה שנשאר>: on the free plan how many videos are left this month, on a paid plan how many credits. From the second video on, add what the last one used, from its record: "הסרטון הקודם השתמש ב <כמה>."
 
 A word that came out wrong: change only how it is written in the `.txt` file, vowel points first, then a spelling closer to the sound, and run `say` again with `-b` added to the name. The script in the record stays in normal spelling. Too fast or too slow: put `SPEED=0.95` or `SPEED=1.05` before `bash`.
 
 ## Step 4. The video
 
-Only after they picked. First the chosen take goes up to HeyGen, the way "Uploading a file" in `setup.md` says, with `audio/wav`.
+Only after they picked. Write the picked take and the title of the video into the record at once: after a break that is how you know which take belongs to it. Then the chosen take goes up to HeyGen, the way "Uploading a file" in `setup.md` says, with `audio/wav`.
 
-Then look in `list_videos` that no video with this title is there already, and call `create_video_from_avatar`, once, with:
+Look in `list_videos` that no video with this title is there already, and call `create_video_from_avatar`, once, with:
 
 • `avatar_id`: `LOOK_ID` from `status`.
 • the uploaded take as the audio (`audio_asset_id`, or the `audio_url` that `complete_asset_upload` returned). No script and no voice: they do not go together with audio.
 • `engine`: `{"type": "<ENGINE from status>", "motion_expressiveness": "less"}`. The second field only for the `heygen-avatar-6` engines.
 • `aspect_ratio`: `ORIENTATION` from `status`.
 • `resolution`: `1080p`, or `720p` on the free plan.
-• `title`: the date and the name.
+• `title`: `<YYYY-MM-DD>-<name>-v1`. Every changed script and every new try gets the next number, `-v2`, `-v3`, in the title and in the file name, so an old video is never taken for the new one.
 
 The moment it answers, before anything else:
 
@@ -125,14 +127,14 @@ Say "הסרטון בהכנה אצל HeyGen. זה לוקח בדרך כלל כמה
 Ready:
 
 ```bash
-bash .claude/skills/avatar-video/avatar.sh fetch '<video_url>' <YYYY-MM-DD>-<name> takes/<name>-<n>.wav
+bash .claude/skills/avatar-video/avatar.sh fetch '<video_url>' <the title> takes/<name>-<n>.wav
 ```
 
-Look at `result-sheet.jpg` in the studio yourself: one face, no stretched mouth or teeth, nothing strange in the hands, nothing cut off. What you see wrong, you say. Then `avatar.sh play videos/<YYYY-MM-DD>-<name>.mp4`.
+Look at `result-sheet.jpg` in the studio yourself: one face, no stretched mouth or teeth, no extra or melted fingers, nothing cut off. A hand blurred by movement is normal. What you see wrong, you say. Then `avatar.sh play videos/<the title>.mp4`.
 
 ## Step 5. Handing over
 
-Add to the record: which take, the video's path, the balance before and after. Run `/final-pass`. Send:
+Add to the record: the video's path, the balance before and after. Run `/final-pass`. Send:
 
 ```
 הסרטון מוכן ופתוח אצלך. הוא שמור בתיקייה avatar-studio, בתוך videos, בשם <שם הקובץ>.

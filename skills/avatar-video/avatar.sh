@@ -6,6 +6,7 @@
 #   key                      creates the private key file and opens it for the owner to paste into
 #   check                    does the key work
 #   footage FILE             checks the clip, makes footage.mp4, voice-sample.wav and sheet.jpg
+#   reject                   the clip did not look right: forgets it, so it is not used later
 #   sample FILE              a separate voice recording becomes voice-sample.wav
 #   clone NAME [LANG]        builds the voice from voice-sample.wav (LANG is he unless given)
 #   say SCRIPT NAME [LANG]   two spoken takes of a script file
@@ -38,6 +39,7 @@ find_ffmpeg() {
   done
   return 1
 }
+keep() { mv "$1" "$2" && [ -f "$2" ] || stop "$2 could not be replaced, close it if it is open and run again"; }
 good_name() { case "$1" in *[!A-Za-z0-9_-]*) stop "the name takes English letters, digits and hyphens only" ;; esac; }
 need_ffmpeg() { find_ffmpeg || stop "ffmpeg is missing, run setup first"; }
 info() { "$FF" -hide_banner -i "$1" 2>&1 < /dev/null; }
@@ -100,7 +102,7 @@ check)
   load_key; code="$(call -m 30 -o reply.txt -w '%{http_code}' "$API/voices?limit=1")"
   [ "$code" = 200 ] && { echo "KEY WORKS"; exit 0; }
   # a refused key is taken out, so the next one is pasted into a clean file
-  [ "$code" != 401 ] || printf '%s\n\n' "$KEYTEXT" > "$KEYFILE"
+  case "$code" in 401|403) true ;; *) false ;; esac && printf '%s\n\n' "$KEYTEXT" > "$KEYFILE"
   why "$code" reply.txt; exit 1 ;;
 footage)
   need_ffmpeg; IN="$(real "${1:?file}")"; [ -f "$IN" ] || stop "NO FILE at $IN"
@@ -123,10 +125,10 @@ footage)
   START=3; [ "$D" -lt 30 ] && START=0
   make_sample "$IN" $START
   sheet footage.part.mp4 "$D" sheet.jpg || stop "the picture sheet was not made"
-  mv sample.part.wav voice-sample.wav && mv footage.part.mp4 footage.mp4 && put_state FOOTAGE_ASSET ""
+  keep sample.part.wav voice-sample.wav; keep footage.part.mp4 footage.mp4; put_state FOOTAGE_ASSET ""
   echo "FOOTAGE READY $D seconds, $(shape footage.mp4), $(bytes footage.mp4) bytes, look at $STUDIO/sheet.jpg" ;;
 sample)
-  need_ffmpeg; IN="$(real "${1:?file}")"; [ -f "$IN" ] || stop "NO FILE at $IN"; make_sample "$IN" 0; mv sample.part.wav voice-sample.wav; echo "SAMPLE READY" ;;
+  need_ffmpeg; IN="$(real "${1:?file}")"; [ -f "$IN" ] || stop "NO FILE at $IN"; make_sample "$IN" 0; keep sample.part.wav voice-sample.wav; echo "SAMPLE READY" ;;
 clone)
   NAME="${1:?name}"; L="${2:-he}"; [ -f voice-sample.wav ] || stop "NO SAMPLE yet, run footage or sample first"
   OLD="$(get_state VOICE_ID)"; [ -z "$OLD" ] || [ "${AGAIN:-}" = yes ] || { echo "VOICE READY $OLD, already built"; exit 0; }
@@ -143,8 +145,9 @@ say)
   T="${T#$'\xEF\xBB\xBF'}"; [ -n "$T" ] || stop "the script file is empty"
   printf '{"model_id":"%s","transcript":"%s","voice":{"mode":"id","id":"%s"},"language":"%s","output_format":{"container":"wav","encoding":"pcm_s16le","sample_rate":44100},"generation_config":{"speed":%s}}' \
     "$MODEL" "$T" "$ID" "${L:-he}" "${SPEED:-1.0}" > say.json
-  rm -f "takes/$N-1.wav" "takes/$N-2.wav"
-  one() { call -m 180 -o "takes/$N-$1.part" -w '%{http_code}' "$API/tts/bytes" -H "Content-Type: application/json" --data-binary @say.json > "takes/$N-$1.code"; }
+  # the same words again: a take that came out is kept, and only the missing one is made
+  cmp -s say.json "takes/$N.json" || { rm -f "takes/$N-1.wav" "takes/$N-2.wav"; cp say.json "takes/$N.json"; }
+  one() { [ -s "takes/$N-$1.wav" ] && { cp "takes/$N-$1.wav" "takes/$N-$1.part"; printf 200 > "takes/$N-$1.code"; return; }; call -m 180 -o "takes/$N-$1.part" -w '%{http_code}' "$API/tts/bytes" -H "Content-Type: application/json" --data-binary @say.json > "takes/$N-$1.code"; }
   one 1 & one 2 & wait
   good=0
   for i in 1 2; do code="$(cat "takes/$N-$i.code")"; rm -f "takes/$N-$i.code"
@@ -178,6 +181,7 @@ play)
   # QuickTime and not the default player, which would copy every take into the owner's music library
   if [ -z "${AVATAR_QUIET:-}" ]; then if [ $WIN = yes ]; then explorer.exe "$(cygpath -w "$F")"; else open -a "QuickTime Player" "$F"; fi; fi; echo "OPENED $F" ;;
 set) case "${1:-}" in GROUP_ID|LOOK_ID|VOICE_ID|CONSENT|FOOTAGE_ASSET|ORIENTATION|ENGINE|VIDEO_ID) put_state "$1" "${2-}" && echo "SAVED $1" ;; *) stop "unknown name ${1:-}" ;; esac ;;
+reject) rm -f footage.mp4 voice-sample.wav sheet.jpg; put_state FOOTAGE_ASSET ""; echo "CLIP REJECTED, waiting for a new one" ;;
 forget-avatar) for k in GROUP_ID LOOK_ID CONSENT ENGINE FOOTAGE_ASSET; do put_state $k ""; done; echo "AVATAR FORGOTTEN, the voice and the clip are kept" ;;
 status)
   find_ffmpeg && echo "tools: yes" || echo "tools: no"

@@ -45,7 +45,7 @@ bash .claude/skills/avatar-video/avatar.sh footage "<the full path>"
 
 `PROBLEM`: tell them in one sentence what is wrong and the one thing to do about it. `TOO SHORT`: film again, longer. `NO SOUND` or `NO VOICE`: film again and check the sound first.
 
-`FOOTAGE READY`: look at `sheet.jpg` in the studio yourself, eight pictures from the whole clip. One person, the same person, face to the camera in all of them, not dark, not cut. If not, say what you saw and ask for a new clip: a weak clip makes a weak avatar every single time. If yes, save the shape, `9:16` when the height is the bigger number and `16:9` when the width is, and go on:
+`FOOTAGE READY`: look at `sheet.jpg` in the studio yourself, eight pictures from the whole clip. One person, the same person, face to the camera in all of them, not dark, not cut. If not, run `avatar.sh reject`, say what you saw and ask for a new clip: a weak clip makes a weak avatar every single time. If yes, save the shape, `9:16` when the height is the bigger number and `16:9` when the width is, and go on:
 
 ```bash
 bash .claude/skills/avatar-video/avatar.sh set ORIENTATION 9:16
@@ -78,7 +78,7 @@ bash .claude/skills/avatar-video/avatar.sh clone "<their first name>"
 
 `NO KEY`: the file was not saved. Run `key` again and ask them to paste and save. `KEY REFUSED`: the script already took the refused key out of the file. Run `key` again, and ask for a new key from the same page. `PLAN OR CREDITS`, or a refusal that mentions the plan: the Pro plan is not active yet.
 
-`VOICE READY`: write a test of about 25 words in their own words, from `1-me/voice.md`, into `<home>/avatar-studio/voice-test.txt`, run `say` with the name `voice-test`, and play take 1. This is the visible proof that the connection works. Add the Cartesia row to the table in `tools.md`: read + write, the date, the key is in `MAKERS-private/cartesia-key.txt`, switched off by deleting the key at play.cartesia.ai/keys. Send:
+`VOICE READY`: write a test of about 25 words in their own words, from `1-me/voice.md`, into `<home>/avatar-studio/voice-test.txt`, run `say` with the name `voice-test`, and play take 1. This is the visible proof that the connection works. Add the Cartesia row to the table in `tools.md`, and take out the line "No tools connected" if it is there: read + write, the date, the key is in `MAKERS-private/cartesia-key.txt`, switched off by deleting the key at play.cartesia.ai/keys. Send:
 
 ```
 זה הקול שלך, אומר משפט שלא הקלטת. הוא פתוח אצלך עכשיו.
@@ -91,7 +91,7 @@ Not them at all: usually an echo or a distant microphone. Ask for one minute rec
 
 HeyGen makes the figure. The free plan is enough to build one and see it: 3 videos a month, up to a minute each, with a watermark. Without the watermark it is the Creator plan, 29 dollars a month (checked on their price page, 23.12.2026). They pay nothing before they have seen themselves.
 
-If the HeyGen tools are already in the session, go straight to the next step, and open the message after it with "חלק 3 מתוך 5: הדמות." Otherwise send:
+If the HeyGen tools are already in the session, go straight to the next step, and open the message after it with "חלק 3 מתוך 5: הדמות. אותה בונה שירות בשם HeyGen, ואתה כבר מחובר אליו." Otherwise send:
 
 ```
 חלק 3 מתוך 5: הדמות. אותה בונה שירות בשם HeyGen. מתחילים בחינם, ומשלמים רק אם אהבת את התוצאה.
@@ -139,7 +139,7 @@ For `footage.mp4` and later for every take. Names are relative to the studio fol
 bash .claude/skills/avatar-video/avatar.sh put <file> '<upload_url>' headers.txt
 ```
 
-5) `UPLOADED`: `complete_asset_upload` with the asset id. A `PROBLEM` with 403 is a header that was changed or left out: write the file again from the answer and try once more, then stop and say so.
+5) `UPLOADED`: `complete_asset_upload` with the asset id. `processing` in its answer is normal, and you go on. If the next call says the file is not ready, wait a minute and call it once more. A `PROBLEM` with 403 is a header that was changed or left out: write the file again from the answer and try once more, then stop and say so.
 
 `UNKNOWN ADDRESS` means the address is not a storage host the script knows. Do not change the script. Tell the owner the host's name and that the footage was not sent, and stop.
 
@@ -165,8 +165,8 @@ After it, check `get_avatar_group` about once a minute for `consent_status`, and
 
 ## Part 5. The first video
 
-A script from before the break may be waiting in `3-work/now/avatar/`: offer it first. Say "חלק 5 מתוך 5: הסרטון הראשון." and go to step 2 of `SKILL.md`, with a topic you propose yourself, one that would really help them this week. Keep it under 80 words.
+A script from before the break may be waiting in `3-work/now/avatar/`: offer it first. Say "חלק 5 מתוך 5: הסרטון הראשון." and go to step 2 of `SKILL.md`, with a topic you propose yourself, one that would really help them this week. Keep it under 110 words.
 
-After they watched it, add once, on the free plan only: "בסרטון יש סימן מים של HeyGen, כי זה החשבון החינמי. אם אהבת את התוצאה, תוכנית Creator מורידה אותו, 29 דולר לחודש. אם לא, לא שילמת עליה כלום."
+After they watched it, add once, on the free plan, and only if you see the mark in `result-sheet.jpg`: "בסרטון יש סימן מים של HeyGen, כי זה החשבון החינמי. אם אהבת את התוצאה, תוכנית Creator מורידה אותו, 29 דולר לחודש. אם לא, לא שילמת עליה כלום."
 
 And close with: "מהיום מספיק לכתוב לי: תעשה לי סרטון עם האווטאר על <נושא>."
