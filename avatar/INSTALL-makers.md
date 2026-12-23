@@ -117,9 +117,13 @@ Skills and connections load only when Claude Code opens. Suggest to the Archivis
 
 ```
 האווטאר מותקן. עכשיו סוגרים ופותחים את Claude Code, כדי שהוא ייטען.
-במק לוחצים Cmd+Q. בווינדוס סוגרים את כל החלונות של התוכנה. בטרמינל כותבים /exit.
+במק לוחצים Cmd+Q. בווינדוס לוחצים Alt+F4 בכל חלון של התוכנה. בטרמינל כותבים /exit.
 פותחים שוב באותה תיקייה, וכותבים לי:
 בוא נמשיך עם האווטאר
 ```
 
-Stop here. That sentence starts the skill, and it begins with the filming.
+Stop here.
+
+### שלב 7. The build, after the reopening
+
+The owner's sentence starts the skill `avatar-video`, which runs the build in five parts: the clip, the voice, the avatar, the consent and the first video. Nothing from this file is needed for it. If the skill did not load, open `.claude/skills/avatar-video/SKILL.md` and work by it: it is the same work.
