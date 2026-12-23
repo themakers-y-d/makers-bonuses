@@ -55,6 +55,8 @@ load_key() {
 }
 # the key travels in a config on stdin, so it never shows in the list of running programs
 call() { printf 'header = "Authorization: Bearer %s"\nheader = "%s"\n' "$KEY" "$VER" | curl -sS -K - "$@"; }
+# leaves the answer in $code. A voice that is already gone counts as deleted
+del_voice() { code="$(call -m 60 -X DELETE -o reply.txt -w '%{http_code}' "$API/voices/$1")"; case "$code" in 200|204|404) return 0 ;; esac; return 1; }
 why() {
   case "$1" in
     ""|000) echo "PROBLEM no internet connection, or Cartesia cannot be reached" ;;
@@ -136,7 +138,9 @@ clone)
   load_key; printf '%s' "$NAME" > name.txt; code="$(call -m 120 -o reply.txt -w '%{http_code}' "$API/voices/clone" -F "clip=@voice-sample.wav;type=audio/wav" -F "name=<name.txt" --form-string "language=$L")"
   [ "$code" = 200 ] || { why "$code" reply.txt; exit 1; }
   ID="$(grep -oE '"id": *"[^"]+"' reply.txt | head -1 | sed 's/.*"\([^"]*\)"$/\1/')"; [ -n "$ID" ] || stop "no voice came back"
-  put_state VOICE_ID "$ID"; put_state LANG "$L"; echo "VOICE READY $ID" ;;
+  put_state VOICE_ID "$ID"; put_state LANG "$L"
+  [ -z "$OLD" ] || [ "$OLD" = "$ID" ] || del_voice "$OLD" || echo "NOTE the earlier voice is still at Cartesia, the owner can delete it there"
+  echo "VOICE READY $ID" ;;
 say)
   SC="$(real "${1:?script}")"; N="${2:?name}"; [ -f "$SC" ] || stop "NO FILE at $SC"
   good_name "$N"
@@ -186,8 +190,7 @@ reject) rm -f footage.mp4 voice-sample.wav sheet.jpg; put_state FOOTAGE_ASSET ""
 forget-avatar) for k in GROUP_ID LOOK_ID CONSENT ENGINE FOOTAGE_ASSET; do put_state $k ""; done; echo "AVATAR FORGOTTEN, the voice and the clip are kept" ;;
 remove-voice)
   ID="$(get_state VOICE_ID)"
-  if [ -n "$ID" ]; then load_key; code="$(call -m 60 -X DELETE -o reply.txt -w '%{http_code}' "$API/voices/$ID")"
-    case "$code" in 200|204|404) put_state VOICE_ID "" ;; *) why "$code" reply.txt; exit 1 ;; esac; fi
+  if [ -n "$ID" ]; then load_key; del_voice "$ID" || { why "$code" reply.txt; exit 1; }; put_state VOICE_ID ""; fi
   rm -f "$KEYFILE"; [ ! -e "$KEYFILE" ] || stop "the key file could not be deleted: $KEYFILE"; echo "VOICE AND KEY REMOVED" ;;
 status)
   find_ffmpeg && echo "tools: yes" || echo "tools: no"

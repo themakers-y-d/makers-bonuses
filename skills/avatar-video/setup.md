@@ -93,7 +93,7 @@ bash .claude/skills/avatar-video/avatar.sh set GROUP_ID <group id>
 bash .claude/skills/avatar-video/avatar.sh set LOOK_ID <look id>
 ```
 
-HeyGen refuses to build because of the plan: say exactly that, with the price of the plan it asks for, and that nothing was paid so far. The owner decides, and "לא" is a fine answer.
+HeyGen refuses to build because of the plan: say exactly that, with the price of the plan it asks for, and, when they have no voice yet, that nothing was paid so far. The owner decides, and "לא" is a fine answer.
 
 Go to part 3 while it trains.
 
@@ -129,7 +129,7 @@ HeyGen asks the person themselves to confirm, on camera. Nobody does it for them
 
 After it, check `get_avatar_group` about once a minute for `consent_status`, and `get_avatar_look` for the training.
 
-• `accepted` and the look is `completed`: save `set CONSENT accepted`. From the engines the look supports, save the first of these that is there with `set ENGINE <name>`: `heygen-avatar-6-turbo`, `heygen-avatar-6`, `avatar_v`, `avatar_iv`. When HeyGen shows that they differ in price, say so and let the owner choose. If the look has a picture or a preview, give the owner its address, so they see themselves before the next part. Go to part 4.
+• `accepted` and the look is `completed`: save `set CONSENT accepted`. From the engines the look supports, save the first of these that is there with `set ENGINE <name>`: `heygen-avatar-6-turbo`, `heygen-avatar-6`, `avatar_v`, `avatar_iv`. When HeyGen shows that they differ in price, say so and let the owner choose. If the look has a picture or a preview, give the owner its address, so they see themselves before the next part. Run `status` and go to the first part that is not done: someone who already has a voice goes straight to part 5.
 • `rejected`: say what HeyGen wrote, in Hebrew, and send a new link.
 • Still waiting after fifteen minutes: say it is with HeyGen, and that "בוא נמשיך עם האווטאר" picks it up later.
 • The look `failed`: say what HeyGen wrote. Run `avatar.sh forget-avatar`, so the next one starts clean. When it is about the clip, run `avatar.sh reject` too, and go back to part 1 for a new one.

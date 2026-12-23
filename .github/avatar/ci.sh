@@ -64,6 +64,7 @@ want "a finished video is never overwritten" "ALREADY THERE" "$(bash $A fetch $U
 want "a sound file is not a video" "not a video" "$(bash $A fetch http://127.0.0.1:8931/voice-sample.wav sound voice-sample.wav 2>&1)"
 want "a finished video is remembered" "finished video: yes" "$(bash $A status 2>&1)"
 want "the figure can be built again" "AVATAR FORGOTTEN" "$(bash $A forget-avatar 2>&1)"; bash $A status | grep -q 'LOOK_ID: $' && ok "its id is gone" || bad "its id stayed"
+bash $A set VOICE_ID v_test > /dev/null; want "a voice that cannot be deleted is said" "NO KEY" "$(bash $A remove-voice 2>&1)"; want "and it is not forgotten" "VOICE_ID: v_test" "$(bash $A status 2>&1)"; bash $A set VOICE_ID "" > /dev/null
 want "the key is removed at the end" "VOICE AND KEY REMOVED" "$(bash $A remove-voice 2>&1)"; [ -e "$K" ] && bad "the key file stayed" || ok "the key file is gone"
 want "an expired video address is said" "did not download" "$(bash $A fetch http://127.0.0.1:8931/gone.mp4 other voice-sample.wav 2>&1)"
 kill $SRV 2>/dev/null

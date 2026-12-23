@@ -154,15 +154,15 @@ Nothing is published from here. They upload it themselves.
 "תסיר את האווטאר", or anything that means it. Say what goes and ask once:
 
 ```
-אני מסיר את האווטאר: את הקול שלך מ Cartesia, את המפתח, את החיבור ל HeyGen ואת הסקיל. התסריטים ב 3-work נשארים.
+אני מסיר את האווטאר: את הקול שלך מ Cartesia, את המפתח ואת הסקיל. התסריטים ב 3-work נשארים.
 גם את התיקייה avatar-studio, עם הצילום, ההקלטות ו <כמה> סרטונים מוכנים?
 כתוב "הכל", או "תשאיר את הסרטונים".
 ```
 
 After the answer, in this order:
 
-1) `avatar.sh remove-voice`. It deletes the voice at Cartesia and then the key file. `PROBLEM`: the voice is still there, and the owner deletes it at play.cartesia.ai.
-2) `claude mcp remove heygen -s user`, only when the install added it and nothing else here uses it. No `claude` command: take `heygen` out of `.mcp.json` in the system folder. A connector from claude.ai is removed by the owner, in Settings, Connectors.
+1) `avatar.sh remove-voice`. It deletes the voice at Cartesia and then the key file. `PROBLEM no internet`: stop here, delete nothing else, and say that you will finish when there is a connection. Any other `PROBLEM`: the voice is still at Cartesia. Delete the key file yourself, only `cartesia-key.txt` and not the folder it is in, and add to the closing message, in line 2, "ומוחקים שם את הקול, כי אותו לא הצלחתי למחוק".
+2) The HeyGen connection serves every folder on this computer, and it may be older than this gift. Ask "להסיר גם את החיבור ל HeyGen, או שאתה משתמש בו לעוד דברים?" and only after a yes run `claude mcp remove heygen -s user`. No `claude` command: take `heygen` out of `.mcp.json` in the system folder. A connector from claude.ai is removed by the owner, in Settings, Connectors.
 3) The two rows in `tools.md`.
 4) The studio: "הכל" is the whole `avatar-studio` folder in the home folder. "תשאיר את הסרטונים" is everything in it except `videos`. Look at what is in it before you delete.
 5) Last, the folder `.claude/skills/avatar-video`.
