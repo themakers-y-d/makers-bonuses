@@ -1,0 +1,40 @@
+# The avatar gift, installed from its runbook and run on made files, on Windows (Git Bash) and on Mac.
+# By hand on a Mac: bash .github/avatar/ci.sh . "<empty folder>"
+# The runbook downloads the skill from the commit it pins, so that commit must already be on GitHub.
+name: avatar
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'skills/avatar-video/**'
+      - 'avatar/**'
+      - '.github/avatar/**'
+      - '.github/workflows/avatar.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  avatar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout without CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - run: bash .github/avatar/ci.sh . "$RUNNER_TEMP/ci run"
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avatar-${{ matrix.os }}
+          path: ${{ runner.temp }}/ci run/*.txt
+          if-no-files-found: ignore
