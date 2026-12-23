@@ -1,6 +1,6 @@
 ---
 name: avatar-video
-description: Builds the owner's own talking avatar once, from one phone clip, and then turns any idea into a finished video in which they speak on camera without filming. The Writer writes the script in the owner's voice, produces two spoken takes in their cloned voice, and makes the video after they pick one. Use this whenever the owner says things like "תעשה לי סרטון עם האווטאר", "סרטון אווטאר על", "תבנה לי אווטאר", "בוא נמשיך עם האווטאר", "תשכפל את הקול שלי", "הכפיל שלי", "סרטון בלי שאצטלם", "avatar video", "make a video with my avatar", or clicks /avatar-video. Always use this instead of writing a script freehand or sending the owner to the HeyGen site, because it knows what is already built, checks every file before it is used, and spends credits only after a yes. The Writer runs it in the main conversation. Not for editing a video they filmed (/video-editor), not for animation over a video (/reel-style), and never for the face or voice of someone else.
+description: Builds the owner's own talking avatar once, from one phone clip, and then turns any idea into a finished video in which they speak on camera without filming. The Writer writes the script in the owner's voice, produces two spoken takes in their cloned voice, and makes the video after they pick one. Use this whenever the owner says things like "תעשה לי סרטון עם האווטאר", "סרטון אווטאר על", "תבנה לי אווטאר", "בוא נמשיך עם האווטאר", "תשכפל את הקול שלי", "הכפיל שלי", "סרטון בלי שאצטלם", "avatar video", "make a video with my avatar", or clicks /avatar-video. Also for taking it off: "תסיר את האווטאר". Always use this instead of writing a script freehand or sending the owner to the HeyGen site, because it knows what is already built, checks every file before it is used, and spends credits only after a yes. The Writer runs it in the main conversation. Not for editing a video they filmed (/video-editor), not for animation over a video (/reel-style), and never for the face or voice of someone else.
 ---
 
 # Avatar video
@@ -48,10 +48,10 @@ On Windows, if `echo $BASH_VERSION` prints an empty line, say: "כדי לעבו�
 Say "זו עבודה של הכותב שלך, והוא ממשיך איתך מכאן." once, when Morty was the one speaking. Open `2-makers/writer/writer.md` and work as that agent. Then run `status`.
 
 • `tools: no`: the install is not complete. Say "חסר כלי אחד במחשב, אני משלים אותו." and run `avatar.sh setup`.
-• `CONSENT` is not `accepted`: the avatar is not ready. Open `setup.md` and continue at the first part that is missing. Nothing already built is built again.
+• `CONSENT` is not `accepted`, or `VOICE_ID` is empty: the build is not finished. Open `setup.md` and continue at the first part that is missing. Nothing already built is built again.
 • `VIDEO_ID` is not empty: a video was already ordered and maybe paid for. Do not order another. Go to "While it is being made" in step 4.
-• `CONSENT: accepted` and `finished video: no`: open part 5 of `setup.md`.
-• `CONSENT: accepted` and `finished video: yes`: continue here. Check that the HeyGen tools exist in this session. They do not: send the connection message from part 3 of `setup.md`, and come back.
+• Both are there and `finished video: no`: open part 5 of `setup.md`.
+• Both are there and `finished video: yes`: continue here. Check that the HeyGen tools exist in this session. They do not: send the connection message from part 2 of `setup.md`, and come back.
 
 ## Step 2. What the video says
 
@@ -93,7 +93,7 @@ bash .claude/skills/avatar-video/avatar.sh say "$HOME/avatar-studio/<name>.txt" 
 אם מילה נשמעת לא נכון, כתוב לי איזו.
 ```
 
-<מה שנשאר>: on the free plan how many videos are left this month, on a paid plan how many credits. From the second video on, add what the last one used, from its record: "הסרטון הקודם השתמש ב <כמה>."
+<מה שנשאר>: on the free plan how many videos are left this month, on a paid plan how many credits. On the first video of a paid plan add: "כמה סרטון אחד משתמש נדע רק אחרי הראשון, ואז אגיד לך." From the second video on, what the last one used, from its record: "הסרטון הקודם השתמש ב <כמה>."
 
 A word that came out wrong: change only how it is written in the `.txt` file, vowel points first, then a spelling closer to the sound, and run `say` again with `-b` added to the name. The script in the record stays in normal spelling. Too fast or too slow: put `SPEED=0.95` or `SPEED=1.05` before `bash`.
 
@@ -148,3 +148,29 @@ If you saw a fault in the sheet, the second line says that and not that it looks
 A change in the words goes back to step 3, and a new video spends the balance again: say so before it. What they corrected about how they speak goes into the record under `## מה למדנו`, and you offer Morty to keep it in `4-learned/`.
 
 Nothing is published from here. They upload it themselves.
+
+## Taking it off
+
+"תסיר את האווטאר", or anything that means it. Say what goes and ask once:
+
+```
+אני מסיר את האווטאר: את הקול שלך מ Cartesia, את המפתח, את החיבור ל HeyGen ואת הסקיל. התסריטים ב 3-work נשארים.
+גם את התיקייה avatar-studio, עם הצילום, ההקלטות ו <כמה> סרטונים מוכנים?
+כתוב "הכל", או "תשאיר את הסרטונים".
+```
+
+After the answer, in this order:
+
+1) `avatar.sh remove-voice`. It deletes the voice at Cartesia and then the key file. `PROBLEM`: the voice is still there, and the owner deletes it at play.cartesia.ai.
+2) `claude mcp remove heygen -s user`, only when the install added it and nothing else here uses it. No `claude` command: take `heygen` out of `.mcp.json` in the system folder. A connector from claude.ai is removed by the owner, in Settings, Connectors.
+3) The two rows in `tools.md`.
+4) The studio: "הכל" is the whole `avatar-studio` folder in the home folder. "תשאיר את הסרטונים" is everything in it except `videos`. Look at what is in it before you delete.
+5) Last, the folder `.claude/skills/avatar-video`.
+
+Then send:
+
+```
+הסרתי. שני דברים רק אתה יכול לעשות, באתרים עצמם:
+1) ב app.heygen.com מוחקים את הדמות ואת הצילום, ומבטלים את התוכנית אם שילמת.
+2) ב play.cartesia.ai מבטלים את התוכנית אם שילמת, ומוחקים את המפתח.
+```

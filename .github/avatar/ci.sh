@@ -17,6 +17,9 @@ cd "$SYS"; A=.claude/skills/avatar-video/avatar.sh; ST="$HOME/avatar-studio"
 r="$($SH "$RUN/block-1.sh" 2>&1)"; want "the system folder is recognised" "1-me" "$r"
 r="$($SH "$RUN/block-2.sh" 2>&1)"; [ "$(echo "$r" | grep -c ': OK$')" = 3 ] && ok "three skill files, fingerprints OK" || bad "download: $r"
 for f in SKILL.md setup.md avatar.sh; do cmp -s "$REPO/skills/avatar-video/$f" ".claude/skills/avatar-video/$f" || bad "$f is not the version in this commit, run avatar/build-pins.sh"; done
+sed 's/^C=.*/C=0000000000000000000000000000000000000000/' "$RUN/block-2.sh" > "$RUN/block-2-bad.sh"; r="$($SH "$RUN/block-2-bad.sh" 2>&1)"
+case "$r" in *"SKILL IN PLACE"*) bad "a failed download was put in place" ;; *) ok "a failed download is not put in place" ;; esac
+for f in SKILL.md setup.md avatar.sh; do cmp -s "$REPO/skills/avatar-video/$f" ".claude/skills/avatar-video/$f" || bad "a failed update harmed $f"; done
 want "the tool installs" "SETUP READY" "$($SH "$RUN/block-3.sh" 2>&1)"
 want "the tool is not downloaded twice" "already here" "$(bash $A setup 2>&1)"
 r="$(PATH=/usr/bin:/bin $SH "$RUN/block-4.sh" 2>&1)"; want "HeyGen registered without the claude command" "HEYGEN REGISTERED IN THE FOLDER" "$r"
@@ -61,6 +64,7 @@ want "a finished video is never overwritten" "ALREADY THERE" "$(bash $A fetch $U
 want "a sound file is not a video" "not a video" "$(bash $A fetch http://127.0.0.1:8931/voice-sample.wav sound voice-sample.wav 2>&1)"
 want "a finished video is remembered" "finished video: yes" "$(bash $A status 2>&1)"
 want "the figure can be built again" "AVATAR FORGOTTEN" "$(bash $A forget-avatar 2>&1)"; bash $A status | grep -q 'LOOK_ID: $' && ok "its id is gone" || bad "its id stayed"
+want "the key is removed at the end" "VOICE AND KEY REMOVED" "$(bash $A remove-voice 2>&1)"; [ -e "$K" ] && bad "the key file stayed" || ok "the key file is gone"
 want "an expired video address is said" "did not download" "$(bash $A fetch http://127.0.0.1:8931/gone.mp4 other voice-sample.wav 2>&1)"
 kill $SRV 2>/dev/null
 want "a take opens" "OPENED" "$(bash $A play voice-sample.wav 2>&1)"

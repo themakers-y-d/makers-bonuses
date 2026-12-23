@@ -65,7 +65,7 @@ pwd; ls -d .claude/skills 1-me 2-makers 2>/dev/null; ls .claude/skills/avatar-vi
 
 אחר כך, בערך שעה, ואפשר לעצור באמצע ולהמשיך ביום אחר: אתה מצלם את עצמך שתי דקות בטלפון, פותח שני חשבונות ומאשר מול המצלמה שזה אתה. את כל השאר אני עושה.
 
-כמה זה עולה: Cartesia, שמעתיק את הקול, 5 דולר לחודש. HeyGen, שבונה את הדמות, מתחיל בחינם, ובלי סימן מים הוא 29 דולר לחודש. המחירים נבדקו ב 23.12.2026.
+כמה זה עולה: הדמות נבנית קודם, בחשבון חינמי של HeyGen. אחריה הקול, ב Cartesia, 5 דולר לחודש. סרטונים בלי סימן מים הם 29 דולר לחודש ב HeyGen. המחירים נבדקו ב 23.12.2026.
 
 ומה חשוב לדעת: הצילום והקול שלך עולים לשני השירותים האלה, כי הם אלה שבונים את האווטאר. בונים כאן רק את הפנים והקול שלך, ולא של אף אחד אחר.
 
@@ -76,16 +76,16 @@ End your turn and wait. Nothing is downloaded before a yes. Pasting the install 
 
 ### שלב 4. The skill, into the system
 
-This step is yours, Morty: `.claude/skills/` is a surface you create. The files come from one fixed version, and each is checked against its fingerprint:
+This step is yours, Morty: `.claude/skills/` is a surface you create. The files come from one fixed version, and each is checked against its fingerprint before it goes in, so a download that fails never harms what is already there:
 
 ```bash
 C=52046b2d59a71ad4e9086fab592d152578202b6f
-D="$(pwd)/.claude/skills/avatar-video"; mkdir -p "$D"
+T="$(pwd)/.claude/skills/avatar-video"; D="$(mktemp -d)"
 for f in SKILL.md setup.md avatar.sh; do curl -fsSL "https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/$C/skills/avatar-video/$f" > "$D/$f" || echo "PROBLEM $f did not download"; done
 ( cd "$D" && printf '%s  %s\n' 3beb0de4a35c2a60c6714408e6b755b1285cf32fdd42aed297122b806382a352 SKILL.md 000732d4ffdcdf6ff48602c2a6c4027ab03b13ebb0fa5cdcef56f012cb3e53ea setup.md d107649c00072fe76a86aeb7e942a604fc143e3c2654e598d0981d3467140d7c avatar.sh | if command -v shasum >/dev/null 2>&1; then shasum -a 256 -c -; else sha256sum -c -; fi )
 ```
 
-Expected: `SKILL.md: OK`, `setup.md: OK`, `avatar.sh: OK`. Anything else: run the block once more. If it fails again, tell the owner in one line that the download does not go through, and stop. Pasting the message again later finishes the job.
+Expected: `SKILL.md: OK`, `setup.md: OK`, `avatar.sh: OK`, and `SKILL IN PLACE`. Anything else: run the block once more. If it fails again, tell the owner in one line that the download does not go through, and stop. Pasting the message again later finishes the job.
 
 Then the one tool, about 30 MB, checked the same way:
 
@@ -125,4 +125,4 @@ Stop here.
 
 ### שלב 7. The build, after the reopening
 
-The owner's sentence starts the skill `avatar-video`, which runs the build in five parts: the clip, the voice, the avatar, the consent and the first video. Nothing from this file is needed for it. If the skill did not load, open `.claude/skills/avatar-video/SKILL.md` and work by it: it is the same work.
+The owner's sentence starts the skill `avatar-video`, which runs the build in five parts: the clip, the avatar, the consent, the voice and the first video. Nothing from this file is needed for it. If the skill did not load, open `.claude/skills/avatar-video/SKILL.md` and work by it: it is the same work.

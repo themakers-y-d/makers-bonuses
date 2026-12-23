@@ -16,6 +16,7 @@
 #   play FILE                opens a file for the owner
 #   set KEY VALUE / status   what is already built
 #   forget-avatar            before building the figure again
+#   remove-voice             deletes the voice at Cartesia, and then the key file
 # Files are given with their full path, or by their name inside the studio folder.
 set -u
 STUDIO="${AVATAR_STUDIO:-$HOME/avatar-studio}"
@@ -183,6 +184,11 @@ play)
 set) case "${1:-}" in GROUP_ID|LOOK_ID|VOICE_ID|CONSENT|FOOTAGE_ASSET|ORIENTATION|ENGINE|VIDEO_ID) put_state "$1" "${2-}" && echo "SAVED $1" ;; *) stop "unknown name ${1:-}" ;; esac ;;
 reject) rm -f footage.mp4 voice-sample.wav sheet.jpg; put_state FOOTAGE_ASSET ""; echo "CLIP REJECTED, waiting for a new one" ;;
 forget-avatar) for k in GROUP_ID LOOK_ID CONSENT ENGINE FOOTAGE_ASSET; do put_state $k ""; done; echo "AVATAR FORGOTTEN, the voice and the clip are kept" ;;
+remove-voice)
+  ID="$(get_state VOICE_ID)"
+  if [ -n "$ID" ]; then load_key; code="$(call -m 60 -X DELETE -o reply.txt -w '%{http_code}' "$API/voices/$ID")"
+    case "$code" in 200|204|404) put_state VOICE_ID "" ;; *) why "$code" reply.txt; exit 1 ;; esac; fi
+  rm -f "$KEYFILE"; [ ! -e "$KEYFILE" ] || stop "the key file could not be deleted: $KEYFILE"; echo "VOICE AND KEY REMOVED" ;;
 status)
   find_ffmpeg && echo "tools: yes" || echo "tools: no"
   grep -q sk_car_ "$KEYFILE" 2>/dev/null && echo "key: yes" || echo "key: no"
