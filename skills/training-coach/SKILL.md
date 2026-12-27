@@ -167,6 +167,8 @@ node "$APP/scripts/build-plan.mjs" --profile "$T/profile.json" --recipe "$T/reci
 
 Every `FIX` line is fixed in the recipe, never by changing what the owner said and never by removing a movement tag. Read every `NOTE`. Only `PLAN OK` means there is a program. Then show it in the chat: each workout in one line with its exercises and minutes, and one sentence on why it fits **them**, tied to their goal and to what stopped them last time. Not a list of everything you considered.
 
+Names are for the app. In the chat, an exercise that a person who never trained would not know gets a few words on what the body does: `חיפושית הפוכה (שוכבים על הגב ומורידים יד ורגל נגדיות)`. A minutes block is told in words too, never by its title: `בסוף, בכל דקה מתחילים סט חדש, פעם שכיבות סמיכה ופעם חיפושית`. And one line: `לכל תרגיל יש באפליקציה סרטון הדגמה או הסבר כתוב`.
+
 End it with the stop rule, word for word, every time a program is shown for the first time:
 
 > וכלל אחד לכל אימון: כאב חד, סחרחורת או כאב שיורד לרגל או ליד, עוצרים את האימון וכותבים לי. לחץ בחזה או קוצר נשימה שלא עובר במנוחה, עוצרים ומתקשרים 101.
