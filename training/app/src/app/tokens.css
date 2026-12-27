@@ -1,0 +1,38 @@
+/* The app's colors, type, spacing and motion all read from here: change a value
+   here and every screen follows. dark.css re-points the colors at night.
+   One font for everything: Assistant (SIL Open Font License, public/makers-fonts). */
+
+:root{
+  --white:      #fffefb;
+  --lumen:      #fffbf1;
+  --linen:      #f4f0e9;
+  --lumen-dark: #e7e1d8;
+  --vast:       #1a1a1a;
+  --grey-100:   #dededa;
+  --grey-500:   #7a7a78;
+  --grey-700:   #484845;
+  --fathom: #034f46;
+  --pulse:  #7f1c34;
+  --tide:   #0b3f6b;
+  --moss:   #20512c;
+  --clay:   #6b3410;
+  --umbra:  #4b3085;
+  --dawn:   #f0d7ff;
+  --alpha-dark-10:#1a1a1a1a;
+  --font-display:'Assistant', system-ui, -apple-system, sans-serif;
+  --font-ui:'Assistant', system-ui, -apple-system, sans-serif;
+  --lh-display:.98;
+  --ls-display:-.01em;
+  --r-btn:4px; --r-card:8px; --r-card-xl:16px;
+  --r-pill:999px;
+  --ease-ui:cubic-bezier(.4,0,.2,1);
+  --dur-flash:.12s; --dur-ui:.2s;
+  --focus-ring:3px solid var(--tide);
+  --focus-offset:3px;
+  --target-min:44px;
+  --border-ink:2px solid var(--vast);
+}
+
+@media (prefers-reduced-motion:reduce){
+  :root{--dur-flash:.01ms; --dur-ui:.01ms; --dur-move:.01ms}
+}

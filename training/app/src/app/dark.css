@@ -1,0 +1,71 @@
+/* Night mode. Opt-in, per browser: the toggle at the top left of the top bar
+ * puts class="dark" on <html> (next-themes, key "training-theme"). Light is the
+ * default. The tokens are re-pointed here instead of restyling pages: every
+ * family keeps its role and flips its lightness, so every pairing stays legible. */
+
+html.dark {
+  color-scheme: dark;
+
+  /* neutrals · warm charcoal, never #000 (same H 80 as the ivory) */
+  --lumen:      #141310;  /* page */
+  --white:      #1e1c19;  /* clean surface, one step up from the page */
+  --linen:      #24221e;  /* quiet surface (sidebar, muted panels) */
+  --lumen-dark: #302d28;  /* separated surface, hovers, ring tracks */
+  --vast:       #ece6da;  /* ink: text and frames */
+  --grey-100: #37342f;  /* lines, quiet frames */
+  --grey-500: #9a958c;  /* secondary text */
+  --grey-700: #bdb7ac;  /* strong secondary text */
+
+  /* deep accents -> light twins (same hue) */
+  --fathom: #6fd3c1;
+  --pulse:  #f39ab0;
+  --tide:   #93c0f2;
+  --moss:   #8fd7a2;
+  --clay:   #ebb085;
+  --umbra:  #bfaaf7;
+
+  /* pastel card surfaces -> dark surfaces in the same hue */
+  --dawn:   #322848;
+
+  /* hairlines */
+  --alpha-dark-10:#ece6da1f;
+}
+
+/* Scrollbars and selection follow the night palette. */
+html.dark ::selection { background: #bfaaf766; color: var(--vast); }
+html.dark * { scrollbar-color: #4a463f transparent; }
+
+/* The toggle · top left of the top bar on every page. In RTL the top bar
+   ends on the left, so it is simply the last item. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  background: transparent;
+  border: 2px solid var(--vast);
+  border-radius: var(--r-btn);
+  font: 600 13px var(--font-ui);
+  color: var(--vast);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-ui) ease, transform var(--dur-ui) var(--ease-ui);
+}
+.theme-toggle:hover { background: var(--white); transform: translateY(-1px); }
+.theme-toggle:active { transform: scale(.97); }
+.theme-toggle:focus-visible { outline: 2px solid var(--umbra); outline-offset: 2px; }
+.theme-toggle svg { flex: none; }
+
+/* Phones: a 44px icon square at the left end of the 56px top bar. This app
+   renders no fixed menu button, so the toggle stays in the bar's flow. */
+@media (max-width: 768px) {
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    background: var(--white);
+  }
+  .theme-toggle-label { display: none; }
+}

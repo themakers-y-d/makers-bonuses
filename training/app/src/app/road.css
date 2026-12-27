@@ -1,0 +1,13 @@
+/* The road to the goal. Stands alone: the board shows it without history.css. */
+.rd { padding: 24px 16px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; overflow-x: clip; }
+.rx-deep .rd-h { font-size: 29px; }
+.rd-rings { width: min(100%, 400px); margin: 0 auto; }
+.rd-num { font-size: 132px; line-height: .8; color: var(--rx-key); padding: 12px 0; }
+.rd-num span { font-size: 27px; letter-spacing: 0; margin-inline-start: 8px; }
+.rd-left { font-size: 34px; text-wrap: balance; }
+.rd-text { font-size: 16px; line-height: 1.45; color: var(--rx-fg2); }
+.rd-paces { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+.rd-pace { font-size: 17px; font-weight: 700; color: var(--rx-key); margin-bottom: 6px; white-space: nowrap; }
+.rd-pace .rx-n { font-size: 64px; line-height: .9; margin-inline-end: 2px; }
+.rd-say { margin-top: 6px; font-size: 20px; font-weight: 700; line-height: 1.35; text-wrap: pretty; }
+@media (min-width: 700px) { .rd { padding: 32px; } }

@@ -1,0 +1,317 @@
+{
+  "v": 1,
+  "owner": "",
+  "title": "תוכנית לדוגמה",
+  "made_on": "2026-12-27",
+  "week_target": 2,
+  "gap_rules": [],
+  "goal": null,
+  "days": [
+    {
+      "key": "a",
+      "name": "כל הגוף, רגליים קודם",
+      "focus": "רגליים · דחיפה · בטן",
+      "accent": "tide",
+      "minutes": 25,
+      "tags": [
+        "כל הגוף"
+      ],
+      "source": "custom",
+      "warmup": [
+        {
+          "name": "הליכה במקום",
+          "seconds": 60,
+          "detail": "ברכיים עולות לאט, הידיים זזות עם הרגליים"
+        },
+        {
+          "name": "חתול ופרה",
+          "seconds": 60,
+          "detail": "על ארבע, מעגלים ומקשתים את הגב בקצב הנשימה"
+        },
+        {
+          "name": "סיבובי כתפיים",
+          "seconds": 45,
+          "detail": "עיגולים גדולים, קדימה ואחורה"
+        },
+        {
+          "name": "סקוואט עם עצירה",
+          "seconds": 60,
+          "detail": "יורדים לאט, נשארים שתי שניות למטה"
+        }
+      ],
+      "exercises": [
+        {
+          "key": "squat",
+          "name": "סקוואט משקל גוף",
+          "area": "legs",
+          "dose": "3 סטים של 10",
+          "sets": 3,
+          "reps": 10,
+          "weight_kg": null,
+          "needs": [],
+          "tags": [],
+          "cue": "יורדים כמו לכיסא, העקבים על הרצפה",
+          "cues": [
+            "הברכיים בכיוון האצבעות",
+            "החזה פתוח"
+          ],
+          "mistakes": [
+            "העקבים עולים מהרצפה"
+          ],
+          "video": null,
+          "progress": {
+            "kind": "reps",
+            "clean": 3,
+            "cap": 20
+          }
+        },
+        {
+          "key": "push-up",
+          "name": "שכיבות סמיכה",
+          "area": "push",
+          "dose": "3 סטים של 6",
+          "sets": 3,
+          "reps": 6,
+          "weight_kg": null,
+          "needs": [
+            "floor-space"
+          ],
+          "tags": [],
+          "cue": "הגוף קו אחד מהראש עד העקבים",
+          "cues": [
+            "המרפקים קרובים לגוף"
+          ],
+          "mistakes": [
+            "האגן נופל לפני החזה"
+          ],
+          "video": null,
+          "progress": {
+            "kind": "reps",
+            "clean": 3,
+            "cap": 15
+          }
+        },
+        {
+          "key": "plank",
+          "name": "פלאנק",
+          "area": "core",
+          "dose": "3 סטים של 30 שניות",
+          "sets": 3,
+          "reps": null,
+          "weight_kg": null,
+          "needs": [
+            "floor-space"
+          ],
+          "tags": [],
+          "cue": "נשימה רגועה, הבטן אסופה",
+          "cues": [
+            "הידיים מתחת לכתפיים"
+          ],
+          "mistakes": [
+            "עוצרים את הנשימה"
+          ],
+          "video": null,
+          "progress": {
+            "kind": "none"
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "title": "כוח",
+          "minutes": 13,
+          "format": "3 סבבים. 45 שניות אחרי כל סבב",
+          "exercises": [
+            "squat",
+            "push-up"
+          ],
+          "clock": {
+            "kind": "rest",
+            "seconds": [
+              30,
+              45,
+              60
+            ]
+          },
+          "rest": {
+            "between": 0,
+            "after": 45
+          },
+          "for_time": false
+        },
+        {
+          "title": "בטן",
+          "minutes": 6,
+          "format": "3 סטים. 30 שניות בין הסטים",
+          "exercises": [
+            "plank"
+          ],
+          "clock": {
+            "kind": "rest",
+            "seconds": [
+              30,
+              45
+            ]
+          },
+          "rest": {
+            "between": 0,
+            "after": 30
+          },
+          "for_time": false
+        }
+      ]
+    },
+    {
+      "key": "b",
+      "name": "כל הגוף, בקצב של דקה",
+      "focus": "ירך אחורית · דחיפה · בטן",
+      "accent": "moss",
+      "minutes": 24,
+      "tags": [
+        "כל הגוף"
+      ],
+      "source": "custom",
+      "warmup": [
+        {
+          "name": "הליכה במקום",
+          "seconds": 60,
+          "detail": "ברכיים עולות לאט, הידיים זזות עם הרגליים"
+        },
+        {
+          "name": "חתול ופרה",
+          "seconds": 60,
+          "detail": "על ארבע, מעגלים ומקשתים את הגב בקצב הנשימה"
+        },
+        {
+          "name": "סיבובי כתפיים",
+          "seconds": 45,
+          "detail": "עיגולים גדולים, קדימה ואחורה"
+        },
+        {
+          "name": "סקוואט עם עצירה",
+          "seconds": 60,
+          "detail": "יורדים לאט, נשארים שתי שניות למטה"
+        }
+      ],
+      "exercises": [
+        {
+          "key": "bridge",
+          "name": "גשר ישבן",
+          "area": "hinge",
+          "dose": "5 סטים של 12",
+          "sets": 5,
+          "reps": 12,
+          "weight_kg": null,
+          "needs": [
+            "floor-space"
+          ],
+          "tags": [],
+          "cue": "דוחפים את הרצפה עם העקבים, עוצרים רגע למעלה",
+          "cues": [
+            "הברכיים נשארות ברוחב האגן"
+          ],
+          "mistakes": [
+            "הגב התחתון עושה את העבודה"
+          ],
+          "video": null,
+          "progress": {
+            "kind": "reps",
+            "clean": 3,
+            "cap": 20
+          }
+        },
+        {
+          "key": "incline-push-up",
+          "name": "שכיבות סמיכה מול קיר",
+          "area": "push",
+          "dose": "5 סטים של 8",
+          "sets": 5,
+          "reps": 8,
+          "weight_kg": null,
+          "needs": [],
+          "tags": [],
+          "cue": "הידיים על הקיר בגובה החזה, הגוף ישר",
+          "cues": [
+            "מתקרבים לאט, מתרחקים מהר"
+          ],
+          "mistakes": [
+            "הכתפיים עולות לאוזניים"
+          ],
+          "video": null,
+          "progress": {
+            "kind": "reps",
+            "clean": 3,
+            "cap": 15
+          }
+        },
+        {
+          "key": "lunge",
+          "name": "מכרע לאחור",
+          "area": "legs",
+          "dose": "3 סטים של 6 לכל צד",
+          "sets": 3,
+          "reps": 6,
+          "weight_kg": null,
+          "needs": [],
+          "tags": [
+            "single-leg"
+          ],
+          "cue": "צעד אחורה, הברך יורדת לאט",
+          "cues": [
+            "רוב המשקל על הרגל הקדמית"
+          ],
+          "mistakes": [
+            "הברך הקדמית קורסת פנימה"
+          ],
+          "video": null,
+          "progress": {
+            "kind": "reps",
+            "clean": 3,
+            "cap": 12
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "title": "EMOM 10",
+          "minutes": 10,
+          "format": "כל דקה תרגיל אחר, ונחים עד סוף הדקה",
+          "exercises": [
+            "bridge",
+            "incline-push-up"
+          ],
+          "clock": {
+            "kind": "emom",
+            "minutes": 10,
+            "stations": [
+              "bridge",
+              "incline-push-up"
+            ]
+          },
+          "for_time": false
+        },
+        {
+          "title": "רגליים",
+          "minutes": 8,
+          "format": "3 סטים. 60 שניות בין הסטים",
+          "exercises": [
+            "lunge"
+          ],
+          "clock": {
+            "kind": "rest",
+            "seconds": [
+              45,
+              60,
+              90
+            ]
+          },
+          "rest": {
+            "between": 0,
+            "after": 60
+          },
+          "for_time": false
+        }
+      ]
+    }
+  ]
+}

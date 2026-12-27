@@ -1,0 +1,8 @@
+# not needed on the server
+docs
+scripts
+supabase
+CLAUDE.md
+README.md
+profile.json
+recipe.json

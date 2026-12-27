@@ -1,0 +1,236 @@
+/* ============================================================================
+ * The workout, full screen, on the rooms kit (rooms.css). wm = the frame and the
+ * stages, rc = the race. One thing on the screen: the middle takes what is left
+ * and its drawing shrinks before anything else does, the bottom belongs to the
+ * thumb. A screen with water stands twice, so nothing here may depend on which
+ * of the two it is.
+ * ========================================================================== */
+.wm { position: fixed; inset: 0; z-index: 80; overflow: hidden; outline: 0; background: var(--lumen); }
+.wm[data-page] .rx-ground { background: var(--lumen); }
+.wm .rx-face { padding-inline: max(16px, (100% - 480px) / 2); }
+.wm-page { background: var(--rx-bg); color: var(--rx-fg); font: 400 17px/1.35 var(--font-ui); }
+.wm :is(ol, dl, dd, h1) { margin: 0; padding: 0; }
+
+.wm-head { flex: none; display: flex; align-items: center; gap: 12px; height: 46px; }
+.wm-head h1 { flex: 1; min-width: 0; font-size: 23px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wm-head h1 button { max-width: 100%; min-height: 46px; display: inline-flex; align-items: center; gap: 6px; }
+.wm-head h1 button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-block: 4px; }
+.wm-head h1 svg { flex: none; }
+.wm-elapsed { font-size: 18px; font-weight: 700; direction: ltr; font-variant-numeric: tabular-nums; }
+.wm .wm-out { flex: none; min-height: 48px; margin-inline-end: -4px; padding-inline: 10px 0; display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 600; }
+.wm-segs { flex: none; display: flex; align-items: center; gap: 3px; height: 14px; }
+.wm-segs span { flex: 1 1 0; height: 8px; overflow: hidden; background: color-mix(in srgb, var(--rx-fg) 24%, var(--rx-bg)); }
+.wm-segs span[data-now] { height: 14px; }
+.wm-segs i { display: block; height: 100%; background: var(--rx-fg); transform-origin: right; transition: transform .4s var(--ease-ui); }
+
+.wm-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 0 10px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.wm-main::-webkit-scrollbar { display: none; }
+/* it scrolls, so it also cuts at its sides: up to the edge of the screen */
+.wm-main:not([data-water]) { margin-inline: -16px; padding-inline: 16px; }
+.wm-main[data-water] { overflow: hidden; padding-block: 0 8px; }
+.wm-main > * { flex: none; }
+.wm-name { font-size: 38px; text-wrap: balance; }
+.wm-name[data-mid] { margin-top: auto; font-size: 46px; }
+.wm-name[data-mid]:last-child, .wm-name[data-mid] + p { margin-bottom: auto; }
+.wm-last { font-size: 16px; color: var(--rx-fg2); }
+.wm .rx-sign { min-height: 0; padding: 10px 0 8px; }
+.wm .rx-sign > .rx-n { font-size: 150px; }
+.wm .rx-sign h2 { font-size: 29px; margin-top: 6px; }
+.wm .rx-sign p { font-size: 16px; margin-top: 5px; color: var(--rx-fg2); }
+.wm-main .rx-cells { margin-top: 0; }
+
+/* ---- the bottom ------------------------------------------------------------- */
+.wm-dock { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.wm-pair { display: flex; gap: 4px; }
+.wm-pair > .wm-big { flex: 1; min-width: 0; }
+.wm button.wm-big {
+  width: 100%; min-height: 84px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font: 700 29px/1.02 var(--font-display); background: var(--rx-main); color: var(--rx-onmain); transition: transform .12s var(--ease-ui);
+}
+.wm .rx-flood button.wm-big, .wm [data-water] ~ .wm-dock button.wm-big { background: var(--rx-fg); color: var(--rx-bg); }
+.wm button.wm-big[data-soft] { background: var(--rx-quiet); color: var(--rx-fg); }
+.wm [data-ri] > button.wm-big[data-ink] { background: var(--rx-o); color: var(--rx-coal); }
+.wm-big > span { display: inline-flex; align-items: center; gap: 12px; }
+.wm-big small { font: 600 16px/1.1 var(--font-ui); }
+.wm button.wm-side { flex: none; width: 88px; display: grid; place-content: center; justify-items: center; gap: 3px; font-size: 16px; font-weight: 600; background: var(--rx-quiet); }
+.wm div.wm-saved:not([data-empty]) { display: flex; gap: 4px; }
+.wm .wm-saved > button { min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 10px; text-align: start; font-size: 16px; line-height: 1.2; background: var(--rx-quiet); }
+.wm .wm-saved > button:first-child { flex: 1; min-width: 0; }
+.wm-saved > button > svg { flex: none; }
+.wm-saved > button > span { flex: 1; min-width: 0; }
+.wm-saved > button > span > span { display: block; font-weight: 700; }
+.wm-saved b { white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+.wm-dock > .pt-numbers, .wm-fix > .pt-numbers { margin: 0; }
+.wm button.wm-saved { width: 100%; min-height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 10px; text-align: start; font-size: 16px; line-height: 1.2; background: var(--rx-quiet); }
+.wm-saved[data-empty] { min-height: 48px; }
+.wm-saved > svg { flex: none; }
+.wm-saved > span { flex: 1; min-width: 0; }
+.wm-saved > b { text-decoration: underline; text-underline-offset: 4px; }
+.wm-opts { display: flex; gap: 4px; }
+.wm .wm-opts button { flex: 1; min-width: 0; height: 48px; font-size: 17px; font-weight: 600; background: var(--rx-quiet); }
+.wm .wm-opts button[aria-pressed=true] { background: var(--rx-fg); color: var(--rx-bg); }
+.wm button:is(.wm-undo, .wm-link) { min-height: 46px; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.wm button.wm-back { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; background: var(--rx-quiet); }
+.wm-quiet { flex: none; padding-top: 6px; font-size: 15px; text-align: center; color: var(--rx-fg2); }
+.wm-loose { flex: none; display: flex; align-items: center; gap: 10px; height: 52px; margin-top: 4px; padding-inline-start: 14px; background: var(--rx-quiet); }
+.wm-loose b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.wm-loose span { flex: 1; }
+.wm-loose button { width: 52px; height: 52px; display: grid; place-items: center; }
+.wm-tools { flex: none; display: flex; height: 58px; margin-top: 4px; }
+.wm-tools button { flex: 1; min-width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 16px; font-weight: 600; }
+
+/* ---- warm up ------------------------------------------------------------------ */
+.wm .wm-steps { flex: 1; display: flex; flex-direction: column; gap: 3px; list-style: none; }
+.wm-steps li { flex-basis: 34px; min-height: 34px; max-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; font-size: 17px; background: var(--rx-quiet); }
+.wm-steps b { font-size: 20px; letter-spacing: -.02em; }
+.wm-step { margin: auto 0; display: grid; gap: 8px; font-size: 18px; }
+.wm-step h2 { font-size: 44px; text-wrap: balance; }
+.wm-step p:first-child, .wm-next { color: var(--rx-fg2); }
+.wm-next { display: flex; align-items: center; gap: 10px; min-height: 54px; font-size: 17px; line-height: 1.25; }
+.wm-next b { color: var(--rx-fg); }
+.wm-next .rx-glyph { width: 50px; height: 50px; }
+
+/* ---- what to lift ----------------------------------------------------------------- */
+.wm-main > .wm-subject { flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 10px; container-type: size; }
+.wm-subject > div:first-child { flex: 1; min-width: 0; font-size: 17px; }
+.wm-subject p { color: var(--rx-fg2); text-wrap: balance; }
+.wm-subject h2 { font-size: 34px; margin-top: 3px; text-wrap: balance; }
+.wm-subject > .rx-obj { flex: none; width: min(50cqw, 96cqh, 260px); }
+.wm-dose { display: flex; align-items: baseline; gap: 7px; margin-top: 12px; }
+.wm-dose .rx-n { font-size: 76px; line-height: .78; }
+.wm .rx-clock[data-two] { font-size: 206px; padding: 22px 0 16px; }
+
+.wm-mins { display: grid; gap: 4px; }
+.wm-mins div { display: flex; gap: 4px; }
+.wm-mins i { flex: 1; height: 12px; background: color-mix(in srgb, var(--rx-fg) 18%, var(--rx-bg)); }
+.wm-mins i[data-on] { background: var(--rx-fg); }
+.wm-mins i[data-now] { outline: 3px solid var(--rx-fg); outline-offset: -3px; }
+.wm-mins[data-zip] div { width: calc(100% - 50% / var(--c)); }
+.wm-mins[data-zip] div + div { margin-right: calc(50% / var(--c)); }
+
+/* ---- a set -------------------------------------------------------------------------- */
+.wm-lift { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.wm-lift h2 { font-size: 36px; text-wrap: balance; }
+.wm-lift p { flex: none; white-space: nowrap; color: var(--rx-fg2); }
+.wm-lift b { font-size: 32px; line-height: 1; color: var(--rx-fg); }
+.wm-main > .wm-lift + .wm-last { margin-top: -4px; }
+.wm-main > .wm-duel { flex: 1 1 0; min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 6px; container-type: size; }
+.wm-reps { flex: none; min-width: 30cqw; max-width: 50cqw; text-align: center; font-size: 18px; line-height: 1.15; }
+.wm-reps .rx-n { display: block; font-size: min(208px, 72cqh); line-height: .78; letter-spacing: -.07em; padding-right: .07em; }
+.wm-reps[data-len="2"] .rx-n { font-size: min(142px, 62cqh); }
+.wm-reps[data-len="3"] .rx-n { font-size: min(96px, 50cqh); }
+.wm-reps small { display: block; margin-top: min(12px, 5cqh); font-size: 18px; color: var(--rx-fg2); }
+.wm-reps[data-len="0"] small { font: 700 30px/1.05 var(--font-display); color: var(--rx-fg); }
+.wm-duel > .rx-obj { flex: none; width: min(62cqw, 98cqh, 320px); }
+
+/* ---- an exercise with its numbers ------------------------------------------------------ */
+.wm-ex { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 6px 0 10px; }
+.wm-ex > .rx-obj { width: 84px; }
+.wm-ex h3 { font-size: 25px; text-wrap: balance; }
+.wm-ex .rx-last { margin-top: 4px; font-size: 15px; white-space: normal; }
+.wm-ex > :not(:first-child, :nth-child(2)) { grid-column: 1 / -1; margin-top: 0; }
+
+/* ---- the card of the next room ------------------------------------------------------------ */
+.wm-walk { position: absolute; inset: 0; z-index: 9; overflow: hidden; }
+.wm-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 max(18px, (100% - 480px) / 2); color: var(--rx-key) !important; }
+.wm-card .rx-unit { font-size: 36px; margin-bottom: 22px; }
+.wm-card .rx-n { font-size: 300px; line-height: .74; letter-spacing: -.08em; text-align: right; }
+.wm-card .rx-n[data-len="3"] { font-size: 216px; }
+.wm-card .rx-cas { font-size: 46px; margin-top: 34px; color: var(--rx-paper); }
+
+/* the same card under a finger, see Swipe.tsx. Sideways is ours, up and down the browser's. */
+.wm, .wm * { touch-action: pan-y pinch-zoom; }
+.wm-walk[data-swipe] > .wm-card { background: var(--rx-bg); will-change: transform; }
+.wm-ask { position: absolute; inset-inline: max(16px, (100% - 480px) / 2); bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 14px; color: var(--rx-paper); font-size: 18px; }
+
+@media (max-height: 660px) { .wm-card:has(.wm-ask) { padding-bottom: 170px; } .wm-card:has(.wm-ask) .rx-n { font-size: 190px; } }
+.wm .wm-ask .wm-side { flex: 1; width: auto; font-size: 20px; }
+
+/* ---- finish ----------------------------------------------------------------------------------- */
+.wm-press { overflow: hidden; width: min(326px, 100%, (100dvh - 420px) * .75); min-width: 190px; margin: 0 auto; }
+.wm-stats { display: flex; gap: 4px; }
+.wm-stats > * { flex: 1 1 0; min-width: 0; height: 80px; display: grid; align-content: center; justify-items: center; gap: 5px; background: var(--linen); }
+.wm-stats > div { flex-grow: 1.9; grid-template-columns: 52px 1fr 52px; }
+.wm-stats button { width: 52px; height: 80px; display: grid; place-items: center; }
+.wm-stats label { display: grid; justify-items: center; gap: 5px; }
+.wm-stats :is(input, b) { font-size: 32px; line-height: 1; }
+.wm-stats input { width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; text-align: center; -webkit-appearance: none; appearance: none; }
+.wm-stats span { font-size: 14px; line-height: 1; color: var(--rx-fg2); }
+.wm-best { display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 16px; color: var(--rx-coal); background: var(--rx-ink-arms); }
+.wm-best .rx-glyph { width: 44px; height: 44px; }
+.wm-missing { display: grid; gap: 3px; }
+.wm-missing button { min-height: 52px; padding: 0 14px; display: flex; align-items: center; gap: 10px; text-align: start; background: var(--linen); }
+.wm-missing span { flex: 1; }
+.wm-all { display: grid; }
+.wm .wm-missing button[data-all] { font-weight: 700; background: var(--rx-fg); color: var(--rx-bg); }
+.wm-missing b { font-size: 20px; }
+.wm-note { width: 100%; min-height: 60px; padding: 16px; display: block; resize: none; border: 0; border-radius: 0; font: 400 17px/1.4 var(--font-ui); color: inherit; background: var(--linen); }
+.wm-note::placeholder { color: var(--rx-fg2); opacity: 1; }
+.wm-page button.wm-big { min-height: 72px; background: var(--rx-ink-pull); color: var(--rx-coal); }
+
+/* ---- the race ----------------------------------------------------------------------------------- */
+.rc-course { position: relative; height: 176px; margin: 8px -4px 0; font-size: 232px; }
+.rc-course[data-len="1"], .rc-course[data-len="2"] { font-size: 220px; }
+.rc-course > div { position: absolute; inset: 0; overflow: hidden; transition: transform .5s linear; }
+.rc-course > div > span { position: absolute; inset: 0; text-align: center; line-height: 176px; letter-spacing: -.065em; transition: transform .5s linear; }
+.rc-course { --rival: color-mix(in srgb, var(--rx-main) 52%, var(--rx-bg)); }
+.rc-course [data-l="0"] { color: color-mix(in srgb, var(--rx-main) 21%, var(--rx-bg)); }
+.rc-course [data-l="1"] { color: var(--rival); }
+.rc-course [data-l="2"] { color: var(--rx-main); }
+.rc-key { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px; color: var(--rx-fg2); }
+.rc-key i { display: inline-block; width: 14px; height: 14px; margin-inline-end: 6px; vertical-align: -2px; background: color-mix(in srgb, var(--rx-main) 52%, var(--rx-bg)); }
+.rc-key i[data-me] { background: var(--rx-main); }
+.wm-main > .rc-time { flex: 1 0 auto; min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rc-time .rx-roll { font-size: 112px; }
+.rc-time .rx-roll[data-len="5"] { font-size: 82px; }
+.rc-gaps { flex: none; display: grid; gap: 4px; width: 118px; }
+.rc-gaps p { min-height: 100px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.1; background: var(--rx-main); color: var(--rx-onmain); }
+.rc-gaps p[data-late] { background: var(--rx-ink-swing); color: var(--rx-coal); }
+.rc-gaps b { font-size: 50px; line-height: .8; }
+.rc-gaps p + p, .rc-gaps p:has(+ p) { min-height: 58px; flex-direction: row; gap: 8px; padding: 4px 6px; font-size: 14px; }
+.rc-gaps p:has(+ p) b, .rc-gaps p + p b { font-size: 30px; }
+.wm .rc-splits { height: 78px; display: flex; gap: 4px; list-style: none; }
+.rc-splits li { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rc-splits span { position: relative; flex: 1; }
+.rc-splits i { position: absolute; inset: 0; background: color-mix(in srgb, var(--rx-main) 52%, var(--rx-bg)); transform-origin: bottom; }
+.rc-splits i[data-me] { inset-inline: 22%; background: var(--rx-main); animation: rc-up .4s var(--ease-ui) backwards; }
+.rc-splits b { font-size: 15px; font-weight: 600; line-height: 1; text-align: center; color: var(--rx-fg2); direction: ltr; }
+.rc-splits [data-me] > b { font-weight: 700; color: var(--rx-fg); }
+@keyframes rc-up { from { transform: scaleY(0); } }
+.rc-recipe { display: flex; gap: 4px; }
+.rc-recipe p { flex: 1; min-width: 0; min-height: 56px; padding: 0 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.1; background: var(--rx-quiet); }
+.rc-recipe b { display: block; font-size: 26px; line-height: .9; text-align: right; }
+.rc-recipe .rx-glyph { width: 30px; height: 30px; }
+.rc-targets { display: flex; gap: 4px; }
+.rc-targets > div { flex: 1; padding: 12px 14px; background: var(--rx-quiet); }
+.rc-targets dd { font-size: 40px; line-height: 1; text-align: right; }
+.rc-targets dt { margin-top: 4px; font-size: 15px; font-weight: 400; line-height: 1.25; color: var(--rx-fg2); }
+
+@media (max-width: 374px) {
+  .wm .rx-clock { font-size: 156px; }
+  .rc-course { font-size: 208px; }
+  .rc-time .rx-roll { font-size: 92px; }
+  .rc-time .rx-roll[data-len="5"] { font-size: 72px; }
+}
+@media (max-height: 740px) {
+  .wm button.wm-big { min-height: 68px; }
+  .wm-page button.wm-big { min-height: 64px; }
+  .wm .rx-clock[data-two] { font-size: 150px; padding: 14px 0 10px; }
+  .wm .rx-sign > .rx-n { font-size: 112px; }
+  .wm-dose .rx-n { font-size: 56px; }
+  .wm-subject h2 { font-size: 28px; }
+  .wm-main { gap: 6px; padding-top: 8px; }
+  .wm-tools { height: 50px; }
+  .wm-lift h2 { font-size: 30px; }
+  .rc-course { height: 98px; font-size: 130px; margin-top: 2px; }
+  .rc-course > div > span { line-height: 98px; }
+  .wm-main > .rc-time { min-height: 74px; }
+  .rc-time .rx-roll { font-size: 84px; }
+  .rc-time .rx-roll[data-len="5"] { font-size: 72px; }
+  .rc-gaps p { min-height: 74px; }
+  .rc-gaps b { font-size: 36px; }
+  .rc-gaps p + p, .rc-gaps p:has(+ p) { min-height: 48px; }
+  .wm .rc-splits { height: 52px; }
+  .rc-recipe p { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .wm-segs i, .rc-course > div, .rc-course span, .rc-splits i { transition: none !important; animation: none !important; } }

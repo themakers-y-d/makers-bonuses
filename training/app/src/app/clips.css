@@ -1,0 +1,42 @@
+/* Technique clips, in the room of the lift. Stands alone: the monthly nudge is
+   also shown when a workout ends. */
+.cl { padding: 28px 16px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; scroll-margin-top: 64px; }
+.rx-deep .cl-h { font-size: 29px; }
+.cl-name { font-size: 24px; text-wrap: balance; }
+.cl-text { font-size: 16px; line-height: 1.5; color: var(--rx-fg2); }
+.cl-small { display: block; font-size: 14px; line-height: 1.45; color: var(--rx-fg2); }
+.cl-strong { display: block; font-size: 17px; font-weight: 700; }
+.cl-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.cl-row > .rx-btn { flex: 1; }
+
+/* ---- the reminder ------------------------------------------------------------ */
+.cl-nudge { padding: 20px 16px; gap: 12px; }
+.cl-nudge-head { display: flex; align-items: center; gap: 14px; }
+.cl-nudge-head .rx-glyph { width: 76px; height: 76px; }
+
+/* ---- playing ---------------------------------------------------------------- */
+.cl-stage { display: grid; gap: 4px; margin-inline: -16px; }
+.cl-stage.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.cl-stage.two.wide { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.cl-side { display: grid; gap: 8px; align-content: start; }
+.cl-side > div:first-child { padding-inline: 16px; }
+.cl-side video { display: block; width: 100%; height: auto; min-height: 120px; max-height: 70vh; object-fit: contain; background: #000; }
+.cl-move { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.rx-deep .cl-move .rx-btn { min-height: 48px; padding: 4px; font-size: 15px; }
+
+.cl-list { display: grid; gap: 2px; }
+.cl-item { display: flex; align-items: center; gap: 6px; }
+.cl .cl-pick { flex: 1; min-width: 0; min-height: 60px; display: grid; align-content: center; text-align: start; }
+.cl .cl-icon { width: 48px; height: 48px; display: grid; place-items: center; flex: none; }
+
+/* ---- adding ------------------------------------------------------------------- */
+.cl-file { position: relative; }
+.cl-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cl-file:focus-within .rx-btn { outline: 3px solid var(--rx-fg); outline-offset: 2px; }
+.cl-file .rx-btn { width: 100%; min-height: 60px; }
+.cl-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.cl-form > .all { grid-column: 1 / -1; }
+.cl-form video { display: block; max-width: 100%; max-height: 240px; background: #000; }
+.cl-bar { height: 20px; background: var(--rx-quiet); overflow: hidden; }
+.cl-bar span { display: block; height: 100%; background: var(--rx-key); transform-origin: right; transition: transform .2s linear; }
+@media (min-width: 769px) { .cl-stage { margin-inline: 0; } }

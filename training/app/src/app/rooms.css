@@ -1,0 +1,310 @@
+/* ==========================================================================
+ * Rooms. The look of a workout: sections are rooms, exercises are
+ * objects, sets are the colour inside them.
+ * One rule: colour = what is being trained (lib/kinds.ts gives the names).
+ * Prefix rx, on classes and on variables. data-rw = the room, data-ri = the ink
+ * of one exercise.
+ * The room colours are literals on purpose: dark.css turns the tokens around,
+ * and a room is the same room at night with the light one step down.
+ * ========================================================================== */
+:root {
+  --rx-deep-pull: #4b3085;  --rx-ink-pull: #f0d7ff;   /* umbra, dawn */
+  --rx-deep-push: #0b3f6b;  --rx-ink-push: #bcd9ff;   /* tide, sky */
+  --rx-deep-swing: #6b3410; --rx-ink-swing: #ffa946;  /* clay, glow */
+  --rx-deep-legs: #20512c;  --rx-ink-legs: #f3e3c6;   /* moss, sand */
+  --rx-deep-arms: #034f46;  --rx-ink-arms: #c2f0d2;   /* fathom, mint */
+  --rx-deep-abs: #7f1c34;   --rx-ink-abs: #ffbcf2;    /* pulse, signal */
+  --rx-deep-neutral: #484845; --rx-ink-neutral: #e7e1d8; /* grey 700, lumen dark */
+  --rx-paper: #fffbf1;      --rx-coal: #1a1a1a;       /* lumen, vast */
+}
+html.dark {
+  --rx-deep-pull: #3f2a6d; --rx-deep-push: #0d3658; --rx-deep-swing: #592d11;
+  --rx-deep-legs: #1d4427; --rx-deep-arms: #07433b; --rx-deep-abs: #691b2d;
+  --rx-deep-neutral: #3b3b38;
+}
+[data-rw=pull] { --rx-field: var(--rx-deep-pull); --rx-key: var(--rx-ink-pull); }
+[data-rw=push] { --rx-field: var(--rx-deep-push); --rx-key: var(--rx-ink-push); }
+[data-rw=swing] { --rx-field: var(--rx-deep-swing); --rx-key: var(--rx-ink-swing); }
+[data-rw=legs] { --rx-field: var(--rx-deep-legs); --rx-key: var(--rx-ink-legs); }
+[data-rw=arms] { --rx-field: var(--rx-deep-arms); --rx-key: var(--rx-ink-arms); }
+[data-rw=abs] { --rx-field: var(--rx-deep-abs); --rx-key: var(--rx-ink-abs); }
+[data-rw=neutral] { --rx-field: var(--rx-deep-neutral); --rx-key: var(--rx-ink-neutral); }
+[data-ri=pull] { --rx-o: var(--rx-ink-pull); }
+[data-ri=push] { --rx-o: var(--rx-ink-push); }
+[data-ri=swing] { --rx-o: var(--rx-ink-swing); }
+[data-ri=legs] { --rx-o: var(--rx-ink-legs); }
+[data-ri=arms] { --rx-o: var(--rx-ink-arms); }
+[data-ri=abs] { --rx-o: var(--rx-ink-abs); }
+[data-ri=neutral] { --rx-o: var(--rx-ink-neutral); }
+[data-ri=plain] { --rx-o: var(--rx-paper); }
+[data-flood=pull] { --rx-floor: var(--rx-ink-pull); }
+[data-flood=push] { --rx-floor: var(--rx-ink-push); }
+[data-flood=swing] { --rx-floor: var(--rx-ink-swing); }
+[data-flood=legs] { --rx-floor: var(--rx-ink-legs); }
+[data-flood=arms] { --rx-floor: var(--rx-ink-arms); }
+[data-flood=abs] { --rx-floor: var(--rx-ink-abs); }
+[data-flood=neutral] { --rx-floor: var(--rx-ink-neutral); }
+[data-flood=plain] { --rx-floor: var(--rx-paper); }
+
+/* A mark in the colour of a train, on the page itself. */
+[data-rw] { --rx-mark: var(--rx-field); }
+html.dark [data-rw] { --rx-mark: var(--rx-key); }
+
+/* Three surfaces, one set of names: the page, a room, and a room flooded with
+   one ink. Whatever stands on them reads only bg, fg, fg2, quiet, main, onmain. */
+.rx-page {
+  --rx-bg: var(--lumen); --rx-fg: var(--vast); --rx-fg2: var(--grey-700); --rx-quiet: var(--lumen-dark);
+  --rx-main: var(--vast); --rx-onmain: var(--lumen);
+}
+.rx-deep {
+  --rx-main: var(--rx-key); --rx-onmain: var(--rx-coal);
+  --rx-bg: var(--rx-field); --rx-fg: var(--rx-paper);
+  --rx-fg2: color-mix(in srgb, var(--rx-paper) 80%, var(--rx-field));
+  --rx-quiet: color-mix(in srgb, var(--rx-paper) 13%, var(--rx-field));
+}
+.rx-flood {
+  --rx-main: var(--rx-field); --rx-onmain: var(--rx-floor);
+  --rx-bg: var(--rx-floor); --rx-fg: var(--rx-coal);
+  --rx-fg2: color-mix(in srgb, var(--rx-coal) 82%, var(--rx-floor));
+  --rx-quiet: color-mix(in srgb, var(--rx-coal) 13%, var(--rx-floor));
+}
+.rx-deep [data-ri] { --rx-ghost: color-mix(in srgb, var(--rx-o) 21%, var(--rx-bg)); --rx-onobj: var(--rx-field); }
+.rx-flood [data-ri] {
+  --rx-o: var(--rx-field); --rx-ghost: color-mix(in srgb, var(--rx-field) 21%, var(--rx-floor)); --rx-onobj: var(--rx-floor);
+}
+
+/* ---------- ground rules ---------- */
+.rx-deep, .rx-flood { font: 400 17px/1.35 var(--font-ui); background: var(--rx-bg); color: var(--rx-fg); }
+:is(.rx-deep, .rx-flood) :is(h2, h3, p) { margin: 0; }
+:where(.rx-deep, .rx-flood) button {
+  font: inherit; color: inherit; border: 0; border-radius: 0; background: none; padding: 0; margin: 0;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+:is(.rx-deep, .rx-flood) button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.rx-cas { font-family: var(--font-display); font-weight: 700; line-height: 1.02; letter-spacing: 0; }
+.rx-lat { font-family: var(--font-ui); }
+.rx-nb { white-space: nowrap; }
+.rx-n { font-family: var(--font-ui); font-weight: 700; letter-spacing: -.045em; font-variant-numeric: lining-nums; direction: ltr; }
+
+/* ---------- the object ---------- */
+.rx-obj { position: relative; display: block; width: 100%; aspect-ratio: 1; color: var(--rx-o); }
+:is(.rx-deep, .rx-flood) button.rx-obj { color: var(--rx-o); }
+/* An empty window hangs below the object, over the buttons there. It must never take a tap. */
+.rx-under, .rx-win, .rx-in { position: absolute; inset: 0; display: block; pointer-events: none; }
+.rx-obj svg, .rx-glyph svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rx-under { color: var(--rx-ghost); }
+.rx-win { overflow: hidden; margin: 0 -6%; will-change: transform; }
+.rx-in { margin: 0 5.36%; will-change: transform; }
+.rx-kg { font-family: var(--font-ui); font-weight: 700; letter-spacing: -.045em; }
+.rx-under .rx-kg { fill: var(--rx-o); }
+.rx-in .rx-kg { fill: var(--rx-onobj); }
+.rx-gap { fill: var(--rx-bg); }
+.rx-cut { stroke: var(--rx-bg); }
+.rx-dim { opacity: .34; }
+.rx-dim.d1 { opacity: .22; }
+.rx-dim.d2 { opacity: .42; }
+.rx-glyph { display: inline-block; flex: none; width: 26px; height: 26px; color: var(--rx-o, currentColor); }
+.rx-glyph .rx-kg { display: none; }
+.rx-glyph .rx-gap { fill: none; }
+
+/* ---------- a room ---------- */
+.rx-room { position: relative; padding: 0 12px 14px; }
+.rx-pin { position: sticky; top: 0; z-index: 5; height: 52px; margin: 0 -12px -52px; overflow: hidden; pointer-events: none; }
+.rx-pin-row {
+  position: absolute; inset: 0; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--rx-field);
+  transform: translateY(-101%); transition: transform .22s var(--ease-ui);
+}
+.rx-room[data-pinned] .rx-pin-row { transform: none; }
+.rx-pin .rx-n { font-size: 34px; line-height: 1; color: var(--rx-key); }
+.rx-pin .rx-cas { font-size: 21px; white-space: nowrap; }
+.rx-count { margin-inline-start: auto; font-weight: 700; font-size: 20px; direction: ltr; }
+.rx-bar {
+  position: absolute; inset: auto 0 0; height: 5px; background: var(--rx-key);
+  transform-origin: right; transition: transform .4s var(--ease-ui);
+}
+.rx-sign { display: flex; align-items: flex-end; gap: 14px; padding: 20px 4px 10px; min-height: 150px; }
+.rx-sign > .rx-n { font-size: 172px; line-height: .72; color: var(--rx-key); letter-spacing: -.07em; margin-inline-end: 4px; }
+.rx-sign[data-len="3"] > .rx-n { font-size: 164px; }
+.rx-sign-text { flex: 1; min-width: 0; }
+.rx-unit { font-weight: 700; font-size: 27px; line-height: 1; letter-spacing: -.01em; color: var(--rx-key); }
+.rx-room .rx-sign h2 { font-size: 29px; margin-top: 6px; text-wrap: balance; }
+.rx-room .rx-sign p { color: var(--rx-fg2); font-size: 16px; margin-top: 5px; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rx-sign > .rx-n {
+      animation: rx-leave linear both; animation-timeline: view(); animation-range: exit 0% exit 90%; transform-origin: 100% 100%;
+    }
+    @keyframes rx-leave { to { transform: scale(.32); } }
+  }
+}
+
+/* ---------- one exercise ---------- */
+.rx-ex { min-width: 0; position: relative; }
+.rx-ex h3 { font-size: 23px; text-wrap: balance; }
+.rx-dose { display: flex; align-items: baseline; gap: 6px; color: var(--rx-fg); white-space: nowrap; margin-top: 3px; }
+.rx-dose > span { font-size: 16px; }
+.rx-dose > .rx-n { font-size: 48px; line-height: .9; color: var(--rx-o); }
+.rx-last { font-size: 14px; color: var(--rx-fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rx-acts { display: flex; margin: 4px -4px 0; }
+.rx-room .rx-acts button {
+  flex: 1; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 13px; font-weight: 600; line-height: 1.35;
+}
+
+:is(.rx-deep, .rx-flood) .rx-up {
+  width: 100%; min-height: 48px; margin-top: 6px; padding: 6px 12px; display: flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 700; line-height: 1.2; text-align: start; background: var(--rx-fg); color: var(--rx-bg);
+}
+.rx-up svg { flex: none; }
+
+/* ---------- set cells ---------- */
+.rx-cells { display: flex; flex-wrap: wrap; margin: 6px -2px 0; }
+:is(.rx-deep, .rx-flood) .rx-cell {
+  position: relative; flex: 1 0 var(--rx-cw, 20%); min-width: 0; height: 48px; padding: 2px; font-weight: 700; font-size: 20px;
+}
+.rx-cell > span { position: relative; z-index: 1; display: grid; place-items: center; height: 100%; background: var(--rx-ghost); }
+.rx-cell::before {
+  content: ""; position: absolute; z-index: 2; inset: 2px; background: var(--rx-o);
+  transform: scaleY(0); transform-origin: bottom; transition: transform .22s var(--ease-ui);
+}
+.rx-cell > b { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; font-weight: 700; color: var(--rx-onobj); opacity: 0; transition: opacity .15s; }
+.rx-cell[aria-pressed=true]::before { transform: none; }
+.rx-cell[aria-pressed=true] > b { opacity: 1; }
+.rx-cell[data-next] > span { outline: 2px solid var(--rx-o); outline-offset: -2px; }
+/* A lighter day: the last set is there, and nobody asks for it. */
+.rx-cell[data-optional] > span { background: none; color: var(--rx-fg2); }
+/* Skipped: the open ones step back, and still answer to a tap. */
+.rx-cells[data-off] .rx-cell[aria-pressed=false] > span { background: none; color: var(--rx-fg2); }
+/* Sets that are not alike say their numbers. */
+.rx-cell > :is(span, b) { align-content: center; line-height: 1.05; }
+.rx-cell small { font-size: 13px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; }
+/* All done: the gaps close, after the last cell has filled. */
+.rx-cells[data-full] .rx-cell::before { inset: 2px 0; transition: transform .22s var(--ease-ui), inset 0s .26s; }
+.rx-cells[data-full] { clip-path: inset(0 2px); }
+
+/* ---------- a superset ---------- */
+.rx-twins { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(7, auto); gap: 0 8px; }
+.rx-twins .rx-ex { display: grid; grid-row: span 7; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+/* Four of them do not fit in half a screen. */
+.rx-twins .rx-acts { flex-wrap: wrap; }
+.rx-twins .rx-acts button { flex: 1 0 50%; }
+.rx-twins h3 { padding-inline-end: 4px; }
+.rx-twins .rx-ex > .rx-obj { width: 154px; margin: 0 auto 6px; }
+.rx-link {
+  position: absolute; top: 58px; left: 50%; z-index: 3; transform: translateX(-50%); min-width: 46px; height: 46px; padding: 0 10px;
+  display: grid; place-content: center; text-align: center; border-radius: 99px; background: var(--rx-paper); color: var(--rx-coal);
+  font-weight: 700; font-size: 17px; line-height: 1; pointer-events: none;
+}
+.rx-link small { font-size: 12px; font-weight: 600; }
+
+/* ---------- an EMOM ---------- */
+.rx-station { display: flex; align-items: center; gap: 14px; }
+.rx-station[data-flip] { flex-direction: row-reverse; }
+.rx-station > .rx-obj { flex: 0 0 138px; width: 138px; }
+.rx-stack .rx-station > .rx-obj { flex-basis: 124px; width: 124px; }
+.rx-station-text { flex: 1; min-width: 0; }
+.rx-zip { margin: 4px -8px; }
+.rx-zip .rx-cells { margin: 0; }
+.rx-zip .rx-cells[data-side=a] { margin-left: calc(50% / var(--rx-c)); }
+.rx-zip .rx-cells[data-side=b] { margin-right: calc(50% / var(--rx-c)); }
+.rx-zip[data-straight] .rx-cells[data-side] { margin-left: 0; margin-right: 0; }
+.rx-stack .rx-cells { margin: 2px -8px 14px; }
+.rx-stack > :last-child .rx-cells { margin-bottom: 0; }
+
+/* ---------- the foot ---------- */
+.rx-foot { display: flex; gap: 4px; margin-top: 14px; }
+.rx-foot .rx-go {
+  flex: 1; min-width: 0; height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font: 700 23px/1.02 var(--font-display); background: var(--rx-key); color: var(--rx-coal); transition: transform .12s var(--ease-ui);
+}
+.rx-foot .rx-go:active { transform: scale(.985); }
+.rx-foot .rx-tm {
+  height: 60px; min-width: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--rx-quiet); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums;
+}
+.rx-tpanel { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.rx-tpanel button { flex: 1 0 56px; height: 48px; background: var(--rx-quiet); font-weight: 600; }
+.rx-tpanel button[aria-pressed=true] { background: var(--rx-fg); color: var(--rx-bg); }
+
+/* ---------- full screen: ground, faces, water ---------- */
+.rx-ground { position: absolute; inset: 0; background: var(--rx-field); transform-origin: 0 0; }
+.rx-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) 16px max(8px, env(safe-area-inset-bottom));
+}
+.rx-wet { position: absolute; inset: 0; overflow: hidden; pointer-events: none; will-change: transform; }
+.rx-wet-in { position: absolute; inset: 0; will-change: transform; }
+.rx-clock { flex: none; display: flex; justify-content: center; font-size: 178px; padding: 26px 0 14px; }
+.rx-roll { display: inline-flex; direction: ltr; font-family: var(--font-ui); font-weight: 700; letter-spacing: 0; line-height: 1; }
+.rx-d { position: relative; display: inline-block; height: .76em; width: .565em; overflow: hidden; }
+.rx-col { position: absolute; inset: -.17em 0 auto; text-align: center; transition: transform .32s cubic-bezier(.3, 1.25, .5, 1); }
+.rx-col i { display: block; font-style: normal; height: 1.1em; line-height: 1.1em; }
+.rx-colon { position: relative; display: block; height: .76em; width: .27em; }
+.rx-colon::before, .rx-colon::after {
+  content: ""; position: absolute; left: 50%; width: .125em; height: .125em; border-radius: 99px; background: currentColor; transform: translateX(-50%);
+}
+.rx-colon::before { top: .19em; }
+.rx-colon::after { bottom: .06em; }
+
+/* ---------- controls, on any surface ---------- */
+:is(.rx-page, .rx-deep, .rx-flood) .rx-btn {
+  min-height: 52px; padding: 6px 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font: 600 16px/1.25 var(--font-ui); text-align: center; text-decoration: none; color: var(--rx-fg); background: var(--rx-quiet);
+}
+:is(.rx-page, .rx-deep, .rx-flood) .rx-btn[data-main] { font: 700 21px/1.05 var(--font-display); background: var(--rx-main); color: var(--rx-onmain); }
+:is(.rx-page, .rx-deep, .rx-flood) .rx-btn[data-danger] { background: var(--rx-ink-abs); color: var(--rx-coal); }
+.rx-btn:active { transform: scale(.985); }
+.rx-btn:disabled { opacity: .45; cursor: default; transform: none; }
+.rx-btn svg { flex: none; }
+:is(.rx-page, .rx-deep, .rx-flood) .rx-chips { display: flex; gap: 4px; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+.rx-chips::-webkit-scrollbar { display: none; }
+:is(.rx-page, .rx-deep, .rx-flood) .rx-chip {
+  flex: none; min-height: 52px; padding: 0 14px 0 16px; display: inline-flex; align-items: center; gap: 8px;
+  font: 600 15px/1.2 var(--font-ui); white-space: nowrap; background: var(--rx-quiet); color: var(--rx-fg);
+}
+:is(.rx-page, .rx-deep, .rx-flood) .rx-chip[aria-pressed=true] { background: var(--rx-main); color: var(--rx-onmain); }
+.rx-label { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--rx-fg2); }
+/* 16px and up: anything smaller makes the iPhone zoom into the field */
+.rx-input {
+  width: 100%; min-width: 0; height: 52px; padding: 0 14px; font: 600 18px var(--font-ui); color-scheme: light;
+  color: var(--rx-coal); background: var(--rx-paper); border: 0; border-radius: 0; -webkit-appearance: none; appearance: none;
+}
+.rx-input:focus-visible { outline: 3px solid var(--rx-main); outline-offset: 2px; }
+.rx-input[aria-invalid=true] { background: var(--rx-ink-abs); }
+.rx-alert { display: grid; gap: 10px; padding: 16px; font-size: 16px; line-height: 1.45; color: var(--rx-coal); background: var(--rx-ink-abs); }
+:is(.rx-page, .rx-deep, .rx-flood) .rx-alert .rx-btn { color: var(--rx-ink-abs); background: var(--rx-coal); }
+.rx-alert p { margin: 0; }
+
+/* ---------- the print ---------- */
+/* A print is paper: it keeps the day colours at night. */
+.rx-print {
+  --rx-deep-pull: #4b3085; --rx-deep-push: #0b3f6b; --rx-deep-swing: #6b3410; --rx-deep-legs: #20512c;
+  --rx-deep-arms: #034f46; --rx-deep-abs: #7f1c34; --rx-deep-neutral: #484845;
+  display: block; width: 100%; height: auto;
+}
+.rx-print-paper { fill: var(--rx-paper); }
+.rx-print-field { fill: var(--rx-field); }
+.rx-stamp { color: var(--rx-o); --rx-bg: var(--rx-field); }
+.rx-print-ink { fill: var(--rx-coal); font-family: var(--font-ui); }
+.rx-print-title { font-family: 'Assistant', sans-serif; font-weight: 700; }
+.rx-print-no { font-weight: 700; letter-spacing: -1.4px; }
+
+/* As a small picture. Drawn when it is seen, its colours hold the place. */
+.rx-thumb { flex: none; display: block; width: 92px; aspect-ratio: 272 / 318; background: var(--rx-quiet); overflow: hidden; }
+.rx-thumb > span { display: block; height: 100%; }
+
+/* ---------- the road ---------- */
+.rx-road { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--font-ui); font-weight: 700; }
+.rx-road-key { fill: var(--rx-key); }
+.rx-road-strap { fill: none; stroke: var(--rx-key); stroke-width: 16; }
+.rx-road-ring { fill: none; stroke: color-mix(in srgb, var(--rx-key) 15%, var(--rx-field)); }
+.rx-road-ring[data-next] { stroke: color-mix(in srgb, var(--rx-key) 26%, var(--rx-field)); }
+.rx-road-ring[data-on] { stroke: var(--rx-key); }
+.rx-road-kg { fill: var(--rx-field); text-anchor: middle; letter-spacing: -5px; }
+.rx-road-step { fill: var(--rx-paper); text-anchor: middle; }
+.rx-road-step[data-on] { fill: var(--rx-field); }
+
+@media (max-height: 740px) { .rx-clock { font-size: 138px; padding: 16px 0 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .rx-pin-row, .rx-bar, .rx-cell::before, .rx-cell > b, .rx-col, .rx-go { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

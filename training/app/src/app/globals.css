@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./tokens.css";
+@import "./dark.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The frame of the app: fonts, base, side menu, top bar, page. The screens
+   themselves live in training.css, workout.css, rooms.css, history.css. */
+
+/* ---------- fonts · self-hosted, no third-party requests ---------- */
+@font-face {
+  font-family: 'Assistant';
+  src: url(/makers-fonts/assistant-hebrew.woff2) format('woff2');
+  font-weight: 400 700; font-style: normal; font-display: swap;
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'Assistant';
+  src: url(/makers-fonts/assistant-latin.woff2) format('woff2');
+  font-weight: 400 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+:root {
+  /* Names the shell reads. Every value resolves to tokens.css. */
+  --border: var(--grey-100);
+  --text: var(--vast);
+  --text-soft: var(--grey-700);
+  --text-faint: var(--grey-500);
+  --terracotta: var(--umbra);
+  --radius: 8px;
+  --popover: var(--white);
+  --popover-foreground: var(--vast);
+}
+
+@theme inline {
+  --color-background: var(--lumen);
+  --color-foreground: var(--vast);
+  --color-card: var(--white);
+  --color-card-foreground: var(--vast);
+  --color-popover: var(--white);
+  --color-popover-foreground: var(--vast);
+  --color-primary: var(--dawn);
+  --color-primary-foreground: var(--vast);
+  --color-secondary: var(--linen);
+  --color-secondary-foreground: var(--vast);
+  --color-muted: var(--linen);
+  --color-muted-foreground: var(--grey-700);
+  --color-accent: var(--linen);
+  --color-accent-foreground: var(--vast);
+  --color-destructive: var(--pulse);
+  --color-border: var(--grey-100);
+  --color-input: var(--grey-100);
+  --color-ring: var(--tide);
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-display);
+  --radius-sm: var(--r-btn);
+  --radius-md: var(--r-btn);
+  --radius-lg: var(--r-card);
+  --radius-xl: var(--r-card-xl);
+  --radius-2xl: var(--r-card-xl);
+}
+
+* { box-sizing: border-box; }
+html { font-size: 15px; }
+body {
+  font-family: var(--font-ui);
+  background: var(--lumen);
+  color: var(--vast);
+  min-height: 100vh;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.serif {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--ls-display);
+}
+
+/* Focus ring, on every interactive element. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: inherit;
+}
+
+/* ============ SIDEBAR ============ */
+.sidebar {
+  width: 232px;
+  background: var(--linen);
+  border-inline-start: 1px solid var(--grey-100);
+  height: 100vh;
+  position: fixed;
+  right: 0;
+  top: 0;
+  padding: 36px 24px 28px;
+  display: flex;
+  flex-direction: column;
+}
+.brand-mark { margin-bottom: 44px; }
+.brand-mark .name { font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--vast); }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--r-btn);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--grey-700);
+  transition: background var(--dur-flash) ease, color var(--dur-flash) ease;
+  position: relative;
+  font-weight: 400;
+  user-select: none;
+  text-decoration: none;
+  min-height: var(--target-min);
+}
+.nav-item:hover { background: var(--lumen-dark); color: var(--vast); }
+.nav-item.active {
+  color: var(--vast);
+  font-weight: 600;
+  background: var(--dawn);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  right: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 22px;
+  background: var(--umbra);
+  border-radius: 2px;
+}
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--alpha-dark-10);
+  font-size: 11px;
+  color: var(--grey-700);
+  line-height: 1.6;
+}
+.sidebar-footer .who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.sidebar-footer .avatar {
+  width: 26px; height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--dawn);
+  border: 1px solid var(--vast);
+  color: var(--vast);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ============ MAIN ============ */
+.main {
+  margin-right: 232px;
+  width: calc(100% - 232px);
+  min-height: 100vh;
+}
+.topbar {
+  height: 64px;
+  border-bottom: 1px solid var(--grey-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 44px;
+  background: var(--lumen);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.crumb {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--vast);
+  font-weight: 700;
+}
+.topbar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 14px 18px;
+  border: var(--border-ink);
+  border-radius: var(--r-btn);
+  background: var(--white);
+  color: var(--vast);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.topbar-back:active { background: var(--linen); }
+.crumb .sep { color: var(--grey-500); margin: 0 10px; font-weight: 400; }
+
+/* ============ CONTENT ============ */
+.content { padding: 44px 48px 80px; max-width: 1480px; }
+.page-head {
+  margin-bottom: 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.page-head h1 {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-display);
+  color: var(--vast);
+}
+.page-head .meta { margin-top: 10px; font-size: 13px; color: var(--grey-700); }
+
+/* ============ PHONE ============
+   The side menu is off screen. The board links to the history, and every other
+   page has its own way back in the top bar. */
+@media (max-width: 768px) {
+  /* clip, not hidden, which would break the sticky top bar */
+  html, body { overflow-x: clip; }
+  .sidebar { display: none; }
+  /* ---- content takes the full width ---- */
+  .main { margin-right: 0; width: 100%; }
+  .topbar { height: 56px; padding-inline: 64px 20px; }
+  .crumb { font-size: 15px; }
+  /* The way back takes the corner; the page's own title says where we are. */
+  .topbar:has(.topbar-back) { padding-inline-start: 16px; }
+  .topbar-back + .crumb { display: none; }
+  .content { padding: 22px 16px 72px; max-width: 100%; }
+  .page-head { margin-bottom: 22px; gap: 10px; }
+  .page-head h1 { font-size: 26px; }
+}
+
+/* ============ PREVIEW ============
+   /preview has no side menu, on any screen. */
+.main.pv { margin-right: 0; width: 100%; }
+.pv-note { max-width: 488px; margin: 0 auto 16px; padding: 12px 14px; font-size: 15px; line-height: 1.45; background: var(--linen); border-radius: var(--r-card); }
+.pv-note pre { margin-top: 10px; white-space: pre-wrap; font-size: 13px; }
+@media (max-width: 552px) { .pv-note { margin-inline: 16px; } .content:has(> .hx) > .pv-note { margin-inline: 0; } }
