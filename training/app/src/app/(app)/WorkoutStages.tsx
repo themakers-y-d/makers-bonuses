@@ -139,7 +139,7 @@ export function WarmupStage({ v }: { v: View }) {
           </li>
         ))}
       </ol>
-      <p className="wm-next">כאב חד, סחרחורת או לחץ בחזה? עוצרים את האימון.</p>
+      <p className="wm-next">כאב חד או סחרחורת? עוצרים. לחץ בחזה? עוצרים ומתקשרים 101.</p>
     </Screen>
   );
 }

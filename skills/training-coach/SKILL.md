@@ -171,7 +171,7 @@ Names are for the app. In the chat, an exercise that a person who never trained 
 
 End it with the stop rule, word for word, every time a program is shown for the first time:
 
-> וכלל אחד לכל אימון: כאב חד, סחרחורת או כאב שיורד לרגל או ליד, עוצרים את האימון וכותבים לי. לחץ בחזה או קוצר נשימה שלא עובר במנוחה, עוצרים ומתקשרים 101.
+> וכלל אחד לכל אימון: כאב חד, סחרחורת או כאב שיורד לרגל או ליד, עוצרים את האימון וכותבים לי. לחץ או כאב בחזה, גם אם הוא יורד ליד, עוצרים ומתקשרים 101 מיד, בלי לחכות שיעבור. גם קוצר נשימה שלא נרגע במנוחה.
 
 When the pain question brought up a sharp pain, one more sentence before the program: `על הכאב החד שסיפרת, כדאי שפיזיותרפיסט או רופא יראה אותו. התוכנית עוקפת אותו, היא לא מטפלת בו.`
 
@@ -227,7 +227,8 @@ Read what happened, not what was planned. Then ask one question: `איך הגו�
 - **Up:** all sets clean three times in a row. One thing at a time: a rep, then weight, then a harder version.
 - **Down:** two workouts that got worse, tiredness, a hard week. Half the sets for one week.
 - **Shorter:** they train less than they said. Cut the workout before cutting the habit: 15 minutes that happen are better than 40 that do not. No guilt.
-- **Stop:** sharp pain, dizziness, chest pain, or pain that has not improved in two weeks. That exercise or the whole program stops, and they go to a professional.
+- **Stop:** sharp pain, dizziness, or pain that has not improved in two weeks. That exercise or the whole program stops, and they go to a professional.
+- **Chest pain or pressure now:** 101 first, before any question. If it already passed: no training until a doctor approves.
 
 At six weeks, ask question 8 again and compare.
 
