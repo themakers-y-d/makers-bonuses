@@ -195,7 +195,7 @@ Adding one is a line in the recipe. Take the swaps from the command, and choose 
 { "library": "kb-one-bell", "key": "c", "swaps": { "swing-1": "glute-bridge", "row": { "key": "row-chair", "sets": 3, "reps": 6 } }, "drop": [], "drop_blocks": [], "weights": { "goblet": 16 } }
 ```
 
-For someone starting, lower the sets of a library workout too. It replaces a workout or joins the rotation, and the number of times a week does not grow.
+For someone starting, lower the sets of a library workout too. The command does not compare push ups with what they can do, so set them yourself, 2 or 3 below their number from question 8: `"pushup": { "key": "pushup", "sets": 5, "reps": 5 }` in `swaps`. It replaces a workout or joins the rotation, and the number of times a week does not grow.
 
 ## When they ask for a change
 

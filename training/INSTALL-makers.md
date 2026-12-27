@@ -237,7 +237,14 @@ case "$(uname -s)" in Darwin) LANG=en_US.UTF-8 pbpaste ;; *) powershell -NoProfi
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
 cd "$APP" && git config user.name "<השם שלו>" && git config user.email "<המייל של Vercel>" && git commit -q --amend --reset-author --no-edit
 npx vercel link --yes --project training-app
-printf %s "https://<מזהה הפרויקט>.supabase.co" | npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
+ls .vercel/project.json
+```
+
+יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את שורת ה-link עם `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהקובץ `.vercel/project.json` קיים:
+
+```bash
+VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+cd "$APP" && printf %s "https://<מזהה הפרויקט>.supabase.co" | npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
 printf %s "<המייל לכניסה>" | npx vercel env add ALLOWED_EMAIL production
 ```
 
