@@ -6,6 +6,11 @@ Supabase  # מסד הנתונים של האפליקציה, בחשבון של ה�
 חצי שעה  # משך אמיתי של החיבור לטלפון ושל אימון, לא ההבטחה הישנה ממתנת ה-DM.
 
 [external]
+# המהדורה הפתוחה (INSTALL.md): נוצרים בתיקייה makers-training של הבעלים בזמן ההתקנה.
+.install-progress.md
+~/makers-training/profile.json
+~/makers-training/recipe.json
+CLAUDE.md
 # נתיבים שחיים במערכת MAKERS של הקורא, או נוצרים בזמן ההתקנה והראיון.
 1-me/me.md
 3-work/now/training/_process/install-in-progress.md

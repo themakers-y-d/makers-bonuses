@@ -11,22 +11,25 @@ Everything the owner reads is Hebrew: short, direct, warm, no blame. Address the
 
 ## Where things are
 
-- The code: `<the folder that holds this vault>/MAKERS-code/training`. Always there, never search for it. Missing means the app was never installed: follow `~/makers-bonuses/training/INSTALL-makers.md` from step 0, cloning `https://github.com/themakers-y-d/makers-bonuses.git` to `~/makers-bonuses` first if needed. An unfinished install has `3-work/now/training/_process/install-in-progress.md`: continue from the step written there.
-- The person: `3-work/now/training/profile.json`. It holds health answers, so it stays in the vault and never goes into the code folder, a commit message or a file that leaves this computer.
+There are two homes, and the lines below find the right one. In a MAKERS vault the paths are the ones in this list. Without a vault everything is in one folder, `~/makers-training`: the code in `app/`, and `profile.json`, `recipe.json` and `log.md` beside it.
+
+- The code: `<the folder that holds this vault>/MAKERS-code/training`. Always there, never search for it. Missing means the app was never installed: follow `~/makers-bonuses/training/INSTALL-makers.md` from step 0, cloning `https://github.com/themakers-y-d/makers-bonuses.git` to `~/makers-bonuses` first if needed. An unfinished install has `3-work/now/training/_process/install-in-progress.md`: continue from the step written there. Without a vault the instructions are `training/INSTALL.md` in the same repository, and an unfinished install has `~/makers-training/.install-progress.md`.
+- The person: `3-work/now/training/profile.json`. It holds health answers, so it stays there and never goes into the code folder, a commit message or a file that leaves this computer.
 - What Tamir decided: `3-work/now/training/recipe.json`. This is the file to edit.
 - What the app shows: `plan/plan.json` in the code folder. A command writes it. Never edit it by hand.
 - What happened: `3-work/now/training/log.md`, one dated line for every change or check-in, with the reason.
 
-Every command block starts with these two lines, run from the vault. Never `cd` into the code folder outside parentheses, or the next block looks for the vault in the wrong place:
+Every command block starts with these three lines, run from the vault, or from any folder when there is no vault. Never `cd` into the code folder outside parentheses, or the next block looks for the vault in the wrong place:
 
 ```bash
 VAULT="$(pwd)"; T="$VAULT/3-work/now/training"; APP="$(dirname "$VAULT")/MAKERS-code/training"
+[ -d "$T" ] || { [ -d "$HOME/makers-training/app" ] && T="$HOME/makers-training" && APP="$T/app"; }
 for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
 ```
 
 ## The interview
 
-Run it when there is no `profile.json`, or when the owner asks to start over. A `profile.json` without `confirmed_on` is an interview that stopped in the middle: go on from the first question it does not answer. Before asking, read `1-me/summary.md`, and never ask what is already there.
+Run it when there is no `profile.json`, or when the owner asks to start over. A `profile.json` without `confirmed_on` is an interview that stopped in the middle: go on from the first question it does not answer. Before asking, read `1-me/summary.md` if there is one, and never ask what is already there.
 
 One question in each message, in this order, then stop and wait. Do not merge two, do not add your own, do not explain why you ask unless they wonder. Skip a question they already answered. When an answer is vague, ask once more about that one thing, with an example.
 
@@ -60,7 +63,7 @@ What broke it last time is the first thing the new program must avoid. Write it 
 
 Any yes: the interview stops here. No further question, no push up test, no program until a doctor approved. Write what you have so far to `profile.json`, with `"doctor": { "flag": true }` and without `confirmed_on`, and say it plainly:
 
-> תודה שאמרת. עם דבר כזה אני לא בונה תוכנית לפני שרופא אישר לך להתאמן. תשאל אותו אם מותר לך אימוני כוח, ואם יש משהו להימנע ממנו. שמרתי את מה שסיפרת. כשיש אישור, תכתוב לי "תמשיך את התקנת אפליקציית האימונים, הרופא אישר", ונמשיך מהשאלה הבאה. אם אני לא מבין על מה מדובר, תדביק שוב את ההודעה מדף המתנה.
+> תודה שאמרת. עם דבר כזה אני לא בונה תוכנית לפני שרופא אישר לך להתאמן. תשאל אותו אם מותר לך אימוני כוח, ואם יש משהו להימנע ממנו. שמרתי את מה שסיפרת. כשיש אישור, תכתוב לי "תמשיך את התקנת אפליקציית האימונים, הרופא אישר", ונמשיך מהשאלה הבאה. אם אני לא מבין על מה מדובר, תדביק שוב את ההודעה מהדף, זאת שהתחלנו איתה.
 
 **4. Pain**
 
