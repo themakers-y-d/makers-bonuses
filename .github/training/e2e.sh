@@ -7,6 +7,7 @@
 # what `env add` was given and runs `next build` for `deploy`. The dashboard clicks are done through the same admin API.
 # Linux runner only (Docker, sudo). Usage: bash .github/training/e2e.sh <repo checkout> "<empty folder>"
 set -uo pipefail
+[ "${GITHUB_ACTIONS:-}" = true ] || { echo "runs only on a GitHub runner: it changes /etc/hosts and sysctl"; exit 2; }
 REPO="$(cd "${1:?repo checkout}" && pwd)"; BASE="${2:?empty folder}"; mkdir -p "$BASE"; BASE="$(cd "$BASE" && pwd)"
 HERE="$REPO/.github/training"
 REAL_HOME="$HOME"; export HOME="$BASE/בית עם רווח"; V="$HOME/Documents/MAKERS"
@@ -176,5 +177,5 @@ done; done
 clip() { curl -s -o /dev/null -w '%{http_code}' -X "$1" "$API_URL/storage/v1/object/$2" -H "apikey: $PK" -H "Authorization: Bearer $3" ${4:+-H "content-type: video/mp4" --data-binary "$4"}; }
 [ "$(clip POST training-clips/e2e.mp4 "$OT" fake)" = 200 ] && [ "$(clip GET authenticated/training-clips/e2e.mp4 "$OT")" = 200 ] || fail "the owner cannot keep a clip"
 [ "$(clip GET authenticated/training-clips/e2e.mp4 "$IT")" != 200 ] && [ "$(clip POST training-clips/other.mp4 "$IT" fake)" != 200 ] || fail "somebody else reaches the clips"
-ok "another user of the same project, and nobody at all, read 0 rows from every table and no clip; the owner does"
+ok "another user of the same project, and nobody at all, read 0 of the rows this run wrote and no clip; the owner does (writes by a stranger are not tried here)"
 echo "$UNCOVERED"; echo "e2e OK: $PASSED checks"
