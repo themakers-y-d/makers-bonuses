@@ -175,7 +175,7 @@ ls "$(dirname "$VAULT")/MAKERS-code/expenses/package.json" 2>/dev/null; cat "$VA
 
 > תיכנס ל-https://supabase.com/dashboard, תירשם, ותלחץ New project. שם: training. אזור: Central EU (Frankfurt). אם מופיעה שם אפשרות בשם Enable Data API, תוודא שהיא מסומנת. המסך מבקש גם סיסמה למסד הנתונים. תן לו ליצור אחת ותשמור אותה אצלך, היא לא הסיסמה של האפליקציה. כשהפרויקט מוכן, תעתיק את הכתובת שלמעלה בדפדפן ותדביק לי אותה כאן.
 
-מהכתובת קח את המילה שאחרי `project/`, זה מזהה הפרויקט. אם Supabase אומר שהגיע למספר הפרויקטים המותר, אפשר להשתמש בפרויקט קיים שלו, כי הטבלאות של האימונים נפרדות: בקש שיפתח אותו וידביק את הכתובת. **בפרויקט קיים מדלגים על צעד 3**, כי סגירת ההרשמה תסגור אותה גם לאפליקציה שכבר גרה שם. האימונים נעולים לבעלים גם בלי זה. ואם המייל שלו כבר מופיע ברשימת המשתמשים בצעד 2, לא יוצרים אותו שוב, והכניסה היא עם הסיסמה שכבר יש לו שם.
+מהכתובת קח את המילה שאחרי `project/`, זה מזהה הפרויקט. אם Supabase אומר שהגיע למספר הפרויקטים המותר, אפשר להשתמש בפרויקט קיים שלו, כי הטבלאות של האימונים נפרדות: בקש שיפתח אותו וידביק את הכתובת. **בפרויקט קיים מדלגים על צעד 3**, כי סגירת ההרשמה תסגור אותה גם לאפליקציה שכבר גרה שם. האימונים נעולים לבעלים גם בלי זה. ואם המייל שלו כבר מופיע ברשימת המשתמשים בצעד 2, לא יוצרים אותו שוב, והכניסה היא עם הסיסמה שכבר יש לו שם. אין לו שם סיסמה, או שהוא לא זוכר? במסך הכניסה של האימונים לוחצים "כניסה חד פעמית דרך המייל, בלי סיסמה". אם יבחר שם סיסמה חדשה, היא תחליף גם את זו של האפליקציה האחרת.
 
 2) יוצרים את המשתמש, ורק אותו:
 
@@ -240,7 +240,7 @@ npx vercel link --yes --project training-app
 ls .vercel/project.json
 ```
 
-יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את שורת ה-link עם `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהקובץ `.vercel/project.json` קיים:
+יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את כל הבלוק שלמעלה, כשבסוף שורת ה-link נוסף `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהקובץ `.vercel/project.json` קיים:
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
@@ -250,7 +250,7 @@ printf %s "<המייל לכניסה>" | npx vercel env add ALLOWED_EMAIL product
 
 המפתח הציבורי הוא שלו להדביק, כדי שמפתח לא יעבור בשיחה:
 
-> נשאר מפתח אחד להעביר ממסך למסך. תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תפתח את https://vercel.com/d?to=%2F%5Bteam%5D%2Ftraining-app%2Fsettings%2Fenvironment-variables. ב-Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ב-Value תדביק את המפתח, תסמן Production ותלחץ Save. תכתוב לי "שמרתי".
+> נשאר מפתח אחד להעביר ממסך למסך. תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תפתח את https://vercel.com/d?to=%2F%5Bteam%5D%2Ftraining-app%2Fsettings%2Fenvironment-variables. אם הוא שואל באיזה צוות, תבחר <שם החשבון שנבחר ב-link>. ב-Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ב-Value תדביק את המפתח, תסמן Production ותלחץ Save. תכתוב לי "שמרתי".
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
