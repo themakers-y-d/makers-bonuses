@@ -67,7 +67,7 @@ else echo "התקנה חדשה"; fi
 
 • `גיט`: כמו למעלה. `מערכת`, `הורדה` או `תיקייה`: אמור לו מה חסר במילים פשוטות, ותן לו את `makers@themakers.co.il`.
 
-הקובץ `~/makers-training/.install-progress.md` נכתב בשלב 1 ומתעדכן בתחילת כל שלב: מספר השלב, השורה שמפנה להוראות האלה (היא נשארת תמיד, כי שיחה חדשה לא מכירה אותן), המייל לכניסה, המייל של Vercel, אייפון או אנדרואיד, מזהה פרויקט ה-Supabase והכתובת הקבועה. אף אחד מאלה אינו סוד. המפתח הציבורי לא נכתב בו, וגם לא תשובות על בריאות. בסוף שלב 9 מוחקים אותו.
+הקובץ `~/makers-training/.install-progress.md` נכתב בשלב 1 ומתעדכן בתחילת כל שלב: מספר השלב, השורה שמפנה להוראות האלה (היא נשארת תמיד, כי שיחה חדשה לא מכירה אותן), המייל לכניסה, המייל של Vercel, אייפון או אנדרואיד, מזהה פרויקט ה-Supabase, שם הפרויקט ב-Vercel והכתובת הקבועה. אף אחד מאלה אינו סוד. המפתח הציבורי לא נכתב בו, וגם לא תשובות על בריאות. בסוף שלב 9 מוחקים אותו.
 
 **כל בלוק פקודות משלב 1 והלאה נפתח בשורה הזאת, שורת הפתיחה**, כי כל הרצה מתחילה תהליך חדש:
 
@@ -158,7 +158,7 @@ node scripts/test-plan-check.mjs | tail -1; npx tsc --noEmit && echo "types ok"
 
 קרא עכשיו את `~/.training-kit/skills/training-coach/SKILL.md` עד הסוף. מכאן ועד סוף שלב 3 אתה תמיר, בשיחה הזאת, ולא סוכן משנה. בסקיל כתובים שני מקומות לקבצים, ואצל הבעלים הזה הם אלה: `$T` הוא `~/makers-training`, ו-`$APP` הוא `~/makers-training/app`. בכל בלוק מהסקיל, שורת הפתיחה מכאן באה במקום שורות הפתיחה שלו.
 
-עבוד לפי החלק The interview: שמונה שאלות, אחת בכל הודעה, במילים שכתובות שם. אין כאן קובץ שמכיר את הבעלים, אז שואלים את כולן. שמור את התשובות ב-`~/makers-training/profile.json` כבר מהתשובה הראשונה, בלי `confirmed_on`, כדי שראיון שנקטע ימשיך מאותו מקום.
+עבוד לפי החלק The interview: קודם הגיל, ואז שמונה שאלות, אחת בכל הודעה, במילים שכתובות שם. אין כאן קובץ שמכיר את הבעלים, אז שואלים את כולן. **מתחת לגיל 18 ההתקנה נגמרת כאן:** אמור לו את המשפט שבסקיל, אל תכתוב `profile.json`, ואל תמשיך לשלב 3. שמור את התשובות ב-`~/makers-training/profile.json` כבר מהתשובה הראשונה, בלי `confirmed_on`, כדי שראיון שנקטע ימשיך מאותו מקום.
 
 **תוספת אחת לסיכום:** אין מאיפה לדעת איך קוראים לו, והשם שלו מופיע באפליקציה. לכן הסיכום נגמר כאן כך, במקום המשפט שבסקיל:
 
@@ -266,30 +266,40 @@ case "$(uname -s)" in Darwin) LANG=en_US.UTF-8 pbpaste ;; *) powershell -NoProfi
 
 ## שלב 6. הכתובת, ב-Vercel
 
-בדוק קודם: `npx vercel whoami`. הדפיס שם משתמש? המחשב כבר מחובר, דלג על ההודעה הזאת. לא? אמור לו, עם המייל שלו:
+בדוק קודם: `npx vercel whoami`. הדפיס שם משתמש? המחשב כבר מחובר, דלג על ההודעה הזאת. לא? הפעל את ההתחברות בעצמך, ברקע (`run_in_background`), כי היא מחכה עד שהוא מאשר. כך זה עובד גם באפליקציה של Claude וגם בטרמינל:
+
+```bash
+T="$HOME/makers-training"; APP="$T/app"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+npx --yes vercel login < /dev/null
+```
+
+קרא את הפלט אחרי כמה שניות. מופיע בו קישור שמתחיל ב-`https://vercel.com/oauth/device?user_code=`. אמור לו, עם הקישור הזה ועם המייל שלו:
 
 > עכשיו מעלים את האפליקציה לאוויר ב-Vercel, בחינם. שני דברים, לפי הסדר:
 >
 > 1) אם אין לך חשבון, תיכנס ל-https://vercel.com/signup ותירשם. כששואלים Hobby או Pro, תבחר Hobby. הוא חינמי ולא מבקש כרטיס אשראי.
 >
-> 2) אחר כך, בתיבה שבה אתה כותב לי, תקליד את השורה הזאת בדיוק, כולל סימן הקריאה, ותלחץ Enter:
+> 2) אחר כך תפתח את הקישור הזה, שמחבר את המחשב שלך לחשבון, ותאשר: <הקישור מהפלט>. יכול להיות שהוא כבר נפתח לך לבד בדפדפן, וזה אותו מסך.
 >
-> `! npx vercel login`
->
-> סימן הקריאה אומר למחשב להריץ את השורה בעצמו. היא רק פותחת מסך התחברות בדפדפן. תאשר שם, תחזור לכאן ותכתוב "התחברתי", ועם איזה מייל נרשמת. אני מחכה.
+> תחזור לכאן ותכתוב "התחברתי", ועם איזה מייל נרשמת. אני מחכה.
 
-אם Node הותקן בשלב 1 לתיקייה הפרטית, השורה היא `! PATH="$HOME/.makers-node/bin:$HOME/.makers-node:$PATH" npx vercel login`. בדוק ש-`npx vercel whoami` מדפיס את השם שלו.
+בדוק ש-`npx vercel whoami` מדפיס את השם שלו. לא? כנראה שהקישור פג בזמן שהוא נרשם: עצור את הפקודה שברקע, הפעל אותה שוב, ותן לו את הקישור החדש. גם בפעם השנייה לא? בקש ממנו לפתוח טרמינל (באפליקציה של Claude זה הכפתור Terminal למעלה, ואפשר גם את הטרמינל של המחשב), לכתוב שם `npx vercel login`, ללחוץ Enter ולאשר בדפדפן. אם Node הותקן בשלב 1 לתיקייה הפרטית, תן לו במקום זה שורה עם הנתיב המלא של `npx` שבתוך `.makers-node`, כמו שהוא נכתב במחשב שלו.
 
 ואז, עם מייל חשבון ה-Vercel שלו (נרשם דרך גיטהאב? המייל של חשבון הגיטהאב). Vercel יכול לסרב לקוד שהכותב שלו לא שייך לחשבון:
 
 ```bash
 T="$HOME/makers-training"; APP="$T/app"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
 cd "$APP" && git config user.name "owner" && git config user.email "<המייל של Vercel>" && git commit -q --amend --reset-author --no-edit
-npx vercel link --yes --project training-app
-ls .vercel/project.json
+P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json", "utf8")).projectName || "" } catch { "" }'; }
+case "$(P)" in training-app-??????) ;; *)
+npx vercel link --yes --project "training-app-$(node -p 'require("crypto").randomBytes(3).toString("hex")')"
+;; esac
+case "$(P)" in training-app-??????) echo "שם הפרויקט: $(P)" ;; *) echo "עוד לא מחובר" ;; esac
 ```
 
-יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את כל הבלוק שלמעלה, כשבסוף שורת ה-link נוסף `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהקובץ `.vercel/project.json` קיים:
+לשם נוספות שש אותיות וספרות אקראיות בכוונה. אם כבר יש לו ב-Vercel פרויקט בשם הזה, `link` מתחבר אליו בלי לשאול, וההעלאה מחליפה את האתר החי שלו. לכן לא מקצרים את השם ולא מתחברים לפרויקט קיים. רשום את השם שהודפס בקובץ ההתקדמות ובקובץ של שלב 9: זה הפרויקט שמוחקים כשמבטלים, ורק הוא.
+
+יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את כל הבלוק שלמעלה, כשבסוף שורת ה-link נוסף `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהודפס `שם הפרויקט:`, המשך:
 
 ```bash
 T="$HOME/makers-training"; APP="$T/app"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
@@ -299,7 +309,7 @@ printf %s "<המייל לכניסה>" | npx vercel env add ALLOWED_EMAIL product
 
 המפתח הציבורי הוא שלו להדביק, כדי שמפתח לא יעבור בשיחה:
 
-> נשאר מפתח אחד להעביר ממסך למסך. תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תפתח את https://vercel.com/d?to=%2F%5Bteam%5D%2Ftraining-app%2Fsettings%2Fenvironment-variables. אם הוא שואל באיזה צוות, תבחר <שם החשבון שנבחר ב-link>. ב-Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ב-Value תדביק את המפתח, תסמן Production ותלחץ Save. תכתוב לי "שמרתי".
+> נשאר מפתח אחד להעביר ממסך למסך. תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תפתח את https://vercel.com/d?to=%2F%5Bteam%5D%2F<שם הפרויקט>%2Fsettings%2Fenvironment-variables. אם הוא שואל באיזה צוות, תבחר <שם החשבון שנבחר ב-link>. ב-Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ב-Value תדביק את המפתח, תסמן Production ותלחץ Save. תכתוב לי "שמרתי".
 
 ```bash
 T="$HOME/makers-training"; APP="$T/app"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
@@ -345,11 +355,11 @@ for c in $(curl -s "$A/login" | grep -o '/_next/static/chunks/[^"]*\.js' | sort 
 
 • כתובת האפליקציה והמייל שנכנסים איתו.
 
-• איפה כל דבר יושב: האפליקציה בתיקייה `app`, התשובות והתוכנית של תמיר לידה, הנתונים בפרויקט ה-Supabase שלו (עם המזהה), והכתובת בפרויקט `training-app` ב-Vercel שלו.
+• איפה כל דבר יושב: האפליקציה בתיקייה `app`, התשובות והתוכנית של תמיר לידה, הנתונים בפרויקט ה-Supabase שלו (עם המזהה), והכתובת בפרויקט <שם הפרויקט> ב-Vercel שלו.
 
 • מה קורה אם לא מתאמנים: פרויקט חינמי ב-Supabase נרדם אחרי שבוע בלי שימוש, ו-Supabase שולח על זה מייל. הסימן: האפליקציה לא נפתחת או לא שומרת. מחזירים בלחיצה על Restore בדשבורד. מי שמתאמן פעמיים בשבוע לא יגיע לזה.
 
-• איך מבטלים: ב-Vercel, בפרויקט `training-app`, Settings ואז Delete Project מוריד את הכתובת. ב-Supabase, אם הפרויקט נפתח רק לאימונים, Project Settings ואז General ואז Delete project מוחק את הנתונים. במסלול א, או בפרויקט משותף, לא מוחקים את הפרויקט: הקובץ `app/supabase/undo.sql` מוחק רק את האימונים, לצמיתות.
+• איך מבטלים: ב-Vercel, בפרויקט <שם הפרויקט>, Settings ואז Delete Project מוריד את הכתובת. כתוב את השם המלא, עם שש האותיות והספרות שבסוף, כדי שלא יימחק פרויקט אחר. ב-Supabase, אם הפרויקט נפתח רק לאימונים, Project Settings ואז General ואז Delete project מוחק את הנתונים. במסלול א, או בפרויקט משותף, לא מוחקים את הפרויקט: הקובץ `app/supabase/undo.sql` מוחק רק את האימונים, לצמיתות.
 
 2) **תמיר נשמר כסקיל.** שאל, ועצור לתשובה:
 

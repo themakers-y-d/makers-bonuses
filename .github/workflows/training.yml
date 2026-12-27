@@ -39,6 +39,13 @@ jobs:
           bash .github/training/ci.sh . "$D/ci run"
         env:
           EDITION: ${{ matrix.edition }}
+      - name: A project the owner already has on Vercel is not touched
+        run: |
+          D="$RUNNER_TEMP"; command -v cygpath >/dev/null && D="$(cygpath -u "$RUNNER_TEMP")"
+          G=INSTALL.md; [ "$EDITION" = makers ] && G=INSTALL-makers.md
+          bash .github/training/vercel-link-test.sh "training/$G" "$D/link test"
+        env:
+          EDITION: ${{ matrix.edition }}
 
   e2e-linux:
     strategy:

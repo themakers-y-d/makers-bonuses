@@ -130,7 +130,7 @@ cat > "$SH7/npx" <<EOF
 [ "\${1:-}" = vercel ] || exec "$REAL_NPX" "\$@"
 shift
 case "\$1 \${2:-}" in
-  "link "*) mkdir -p .vercel && echo "{}" > .vercel/project.json; echo "Linked" ;;
+  "link "*) mkdir -p .vercel && printf '{"projectId":"prj_1","orgId":"team_1","projectName":"%s"}' "\$4" > .vercel/project.json; echo "Linked" ;;
   "env add") v="\$(cat)"; printf '%s=%q\n' "\$3" "\$v" >> "$VENV" ;;
   "env ls") cut -d= -f1 "$VENV" | sed 's/\$/   Encrypted   Production/' ;;
   "deploy --prod") ( set -a; . "$VENV"; set +a; "$REAL_NPX" next build ) > "$BASE/build.log" 2>&1 && { tail -5 "$BASE/build.log"; echo "Aliased: $APP_URL"; } || { tail -30 "$BASE/build.log"; exit 1; } ;;
@@ -138,7 +138,7 @@ case "\$1 \${2:-}" in
 esac
 EOF
 chmod +x "$SH7/npx"
-F="$(block "$S7" 'vercel link')"; fill "$F" '<השם שלו>' "דן" '<המייל של Vercel>' ci@example.com; run "$F" "$SH7"; [ -f "$APP/.vercel/project.json" ] || fail "step 7: the app folder is not the one that was linked"
+F="$(block "$S7" 'vercel link')"; fill "$F" '<השם שלו>' "דן" '<המייל של Vercel>' ci@example.com; run "$F" "$SH7"; [ -f "$APP/.vercel/project.json" ] && grep -Eq '^שם הפרויקט: training-app-[0-9a-f]{6}$' "$F.out" || fail "step 7: the app folder is not the one that was linked"
 F="$(block "$S7" 'env add')"; fill "$F" '<מזהה הפרויקט>' "$REF" '<המייל לכניסה>' "$OWNER_EMAIL"; run "$F" "$SH7"
 printf '%s=%q\n' NEXT_PUBLIC_SUPABASE_ANON_KEY "$PK" >> "$VENV"
 F="$(block "$S7" 'env ls')"; run "$F" "$SH7"; [ "$(grep -c . "$F.out")" = 3 ] || fail "step 7: the check does not print three lines: $(cat "$F.out")"
