@@ -236,11 +236,16 @@ case "$(uname -s)" in Darwin) LANG=en_US.UTF-8 pbpaste ;; *) powershell -NoProfi
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
 cd "$APP" && git config user.name "<השם שלו>" && git config user.email "<המייל של Vercel>" && git commit -q --amend --reset-author --no-edit
-npx vercel link --yes --project training-app
-ls .vercel/project.json
+P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json", "utf8")).projectName || "" } catch { "" }'; }
+case "$(P)" in training-app-??????) ;; *)
+npx vercel link --yes --project "training-app-$(node -p 'require("crypto").randomBytes(3).toString("hex")')"
+;; esac
+case "$(P)" in training-app-??????) echo "שם הפרויקט: $(P)" ;; *) echo "עוד לא מחובר" ;; esac
 ```
 
-יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את כל הבלוק שלמעלה, כשבסוף שורת ה-link נוסף `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהקובץ `.vercel/project.json` קיים:
+לשם נוספות שש אותיות וספרות אקראיות בכוונה. אם כבר יש לו ב-Vercel פרויקט בשם הזה, `link` מתחבר אליו בלי לשאול, וההעלאה מחליפה את האתר החי שלו. לכן לא מקצרים את השם ולא מתחברים לפרויקט קיים. רשום את השם שהודפס בקובץ ההתקדמות ובקובץ של שלב 10: זה הפרויקט שמוחקים כשמבטלים, ורק הוא.
+
+יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את כל הבלוק שלמעלה, כשבסוף שורת ה-link נוסף `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהודפס `שם הפרויקט:`, המשך:
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
@@ -250,7 +255,7 @@ printf %s "<המייל לכניסה>" | npx vercel env add ALLOWED_EMAIL product
 
 המפתח הציבורי הוא שלו להדביק, כדי שמפתח לא יעבור בשיחה:
 
-> נשאר מפתח אחד להעביר ממסך למסך. תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תפתח את https://vercel.com/d?to=%2F%5Bteam%5D%2Ftraining-app%2Fsettings%2Fenvironment-variables. אם הוא שואל באיזה צוות, תבחר <שם החשבון שנבחר ב-link>. ב-Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ב-Value תדביק את המפתח, תסמן Production ותלחץ Save. תכתוב לי "שמרתי".
+> נשאר מפתח אחד להעביר ממסך למסך. תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תפתח את https://vercel.com/d?to=%2F%5Bteam%5D%2F<שם הפרויקט>%2Fsettings%2Fenvironment-variables. אם הוא שואל באיזה צוות, תבחר <שם החשבון שנבחר ב-link>. ב-Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ב-Value תדביק את המפתח, תסמן Production ותלחץ Save. תכתוב לי "שמרתי".
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
