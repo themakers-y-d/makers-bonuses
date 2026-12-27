@@ -3,10 +3,12 @@
 [stale]
 Vercel  # השרת של האפליקציה. ירד מהסטאק של מתנת ה-DM, אבל כאן האפליקציה נפרסת לחשבון Vercel של הבעלים.
 Supabase  # מסד הנתונים של האפליקציה, בחשבון של הבעלים. ירד מהסטאק של מתנת ה-DM, לא מכאן.
+חצי שעה  # משך אמיתי של החיבור לטלפון ושל אימון, לא ההבטחה הישנה ממתנת ה-DM.
 
 [external]
 # נתיבים שחיים במערכת MAKERS של הקורא, או נוצרים בזמן ההתקנה והראיון.
 3-work/now/training/_process/install-in-progress.md
+_process/install-in-progress.md
 where-the-code-is.md
 recipe.json
 profile.json
