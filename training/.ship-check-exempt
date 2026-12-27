@@ -20,6 +20,7 @@ recipe.json
 profile.json
 package.json
 vercel.json
+.vercel/project.json
 
 [novoice]
 app
