@@ -167,6 +167,12 @@ node "$APP/scripts/build-plan.mjs" --profile "$T/profile.json" --recipe "$T/reci
 
 Every `FIX` line is fixed in the recipe, never by changing what the owner said and never by removing a movement tag. Read every `NOTE`. Only `PLAN OK` means there is a program. Then show it in the chat: each workout in one line with its exercises and minutes, and one sentence on why it fits **them**, tied to their goal and to what stopped them last time. Not a list of everything you considered.
 
+End it with the stop rule, word for word, every time a program is shown for the first time:
+
+> וכלל אחד לכל אימון: כאב חד, סחרחורת או כאב שיורד לרגל או ליד, עוצרים את האימון וכותבים לי. לחץ בחזה או קוצר נשימה שלא עובר במנוחה, עוצרים ומתקשרים 101.
+
+When the pain question brought up a sharp pain, one more sentence before the program: `על הכאב החד שסיפרת, כדאי שפיזיותרפיסט או רופא יראה אותו. התוכנית עוקפת אותו, היא לא מטפלת בו.`
+
 ## The library
 
 Twenty kettlebell and pull up workouts that Daniel from MAKERS put together for himself and trains with, on the videos of the YouTube channel Trevorsinstinct. Most are for someone who trains steadily. Always on offer: once right after their program is ready, and any time they ask.
