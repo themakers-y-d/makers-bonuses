@@ -67,7 +67,7 @@ export function BoardRoom({
       note={note}
       foot={
         <Foot
-          label={skipped ? "להחזיר את החלק" : leave && elsewhere ? "לעצור את האימון השני?" : stage?.kind === "emom" ? `${done > 0 ? "להמשיך" : "להתחיל"} EMOM ${stage.emom.minutes}` : done > 0 ? "ממשיכים כאן" : "מתחילים כאן"}
+          label={skipped ? "להחזיר את החלק" : leave && elsewhere ? "לעצור את האימון השני?" : stage?.kind === "emom" ? `${done > 0 ? "להמשיך" : "להתחיל"} ${stage.emom.minutes} דקות` : done > 0 ? "ממשיכים כאן" : "מתחילים כאן"}
           onStart={() => (skipped ? onBack() : elsewhere ? askLeave(start) : start())}
           timer={{ face: timer.face, running: timer.running, open, onTap: timer.toggle, onOpen: () => setOpen(!open) }}
         >

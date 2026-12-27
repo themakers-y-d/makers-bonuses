@@ -14,6 +14,8 @@ const GROUPS = {
 const TOP = { fresh: { legs: 18, push: 14, pull: 14, core: 18 }, trained: { legs: 30, push: 30, pull: 30, core: 30 } };
 const REP_SECONDS = 2.5;
 const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
+// Something that already happened. A day of slack, because the owner's clock may be ahead of UTC.
+const isPast = (v) => isDate(v) && Date.parse(v) <= Date.now() + 864e5;
 const list = (v) => (Array.isArray(v) ? v : []);
 const bankKey = (key) => String(key).replace(/(-b)+$/, "");
 const twoSides = (dose) => /לכל (יד|צד|רגל|כיוון)/.test(dose ?? "");
@@ -23,12 +25,14 @@ export function topKg(e, profile) {
   const said = profile.lifts?.[bankKey(e.key)];
   if (typeof said === "number") return said;
   if (!e.start_kg) return null;
-  return profile.level === "trained" ? e.start_kg.strong * 2 : e.start_kg.strong;
+  if (profile.level === "trained") return e.start_kg.strong * 2;
+  // A beginner under a barbell starts lower. One bell at home is one bell: there the strong start is the ceiling.
+  return profile.level === "beginner" && list(e.needs).includes("barbell") ? e.start_kg.medium : e.start_kg.strong;
 }
 
 // Words that give away what a hand written warm up step loads.
 const WARM_WORDS = [
-  [/סווינג|swing/i, ["ballistic", "spine-load", "swing"]], [/קפיצ|ג׳אמפ|דלגית|jump/i, ["jump", "ballistic"]], [/סקוואט|squat/i, ["deep-knee"]], [/לאנג|מכרע|lunge/i, ["deep-knee", "single-leg"]],
+  [/סווינג|הנפ[הו]|swing/i, ["ballistic", "spine-load", "swing"]], [/קפיצ|ג׳אמפ|דלגית|jump/i, ["jump", "ballistic"]], [/סקוואט|כפיפ(ת|ות) ברכי|squat/i, ["deep-knee"]], [/לאנג|מכרע|lunge/i, ["deep-knee", "single-leg"]],
   [/תלייה|תלוי|מתח(?![א-ת])|\bhangs?\b|pull.?up/i, ["hang", "overhead"]], [/מקבילים|\bdips?\b/i, ["shoulder-end-range"]], [/מעל הראש|לחיצת כתפ|גט.?אפ|overhead/i, ["overhead"]],
   [/דדליפט|deadlift/i, ["spine-load"]], [/שכיבות סמיכה|פלאנק|על שש|הליכות ידיים|plank/i, ["wrist-load", "floor"]], [/הלו|halo/i, ["neck"]],
 ];
@@ -98,14 +102,14 @@ export function checkProfile(p) {
     if (list(p.equipment).includes(kind) && (!Array.isArray(w) || !w.length || w.some((n) => typeof n !== "number" || !(n > 0)))) say(`weights_kg.${kind} must list the weights the owner has, a pair twice: [16, 16]`);
   }
   if (typeof p.doctor?.flag !== "boolean") say("doctor.flag must be true or false, from the safety questions");
-  if (p.doctor?.cleared_on !== undefined && p.doctor.cleared_on !== null && !isDate(p.doctor.cleared_on)) say("doctor.cleared_on must be the date the doctor said yes, 2026-12-27. Anything else is not an approval");
+  if (p.doctor?.cleared_on !== undefined && p.doctor.cleared_on !== null && !isPast(p.doctor.cleared_on)) say("doctor.cleared_on must be the date the doctor said yes, 2026-12-27, and not a day that has not come. Anything else is not an approval");
   if (p.lifts !== undefined && (typeof p.lifts !== "object" || p.lifts === null || Object.values(p.lifts).some((n) => typeof n !== "number" || !(n > 0)))) say('lifts must be exercise keys with the kg they really lift, { "back-squat": 80 }');
   if (!Array.isArray(p.pain)) say("pain must be a list, [] when nothing hurts");
   for (const x of list(p.pain)) {
     if (!x?.where || !Number.isInteger(x.score) || x.score < 0 || x.score > 10) say("every pain needs where and a score 0..10");
     else if (!Array.isArray(x.avoid) || (!x.avoid.length && !String(x.why_none ?? "").trim())) say(`${x.where}: avoid must list the movement tags to keep out, or why_none must say why nothing is kept out`);
   }
-  if (!isDate(p.confirmed_on)) say("confirmed_on is missing: the owner has not said yes to the summary");
+  if (!isPast(p.confirmed_on)) say("confirmed_on is missing: the owner has not said yes to the summary");
   return out;
 }
 
@@ -143,7 +147,7 @@ export function checkFit(plan, profile, library) {
       const tags = new Set([...e.tags, ...(known?.tags ?? [])]);
       if (!known) notes.push(`${at}: not from our bank, so its equipment and tags are only what the coach wrote`);
       if (!known && !tags.size && profile.pain.length && !String(profile.custom_ok?.[e.key] ?? "").trim()) out.push(`${at}: not from our bank, has no movement tags, and something hurts. Write its real tags, or in the profile custom_ok.${e.key}: why none of them fits`);
-      const top_kg = topKg({ key: e.key, start_kg: known?.start_kg }, profile);
+      const top_kg = topKg({ key: e.key, needs: known?.needs, start_kg: known?.start_kg }, profile);
       if (top_kg !== null && e.weight_kg !== null && e.weight_kg > top_kg) out.push(`${at}: ${e.weight_kg} kg is over ${top_kg}, the most to start with at this level. Lighter or another exercise, unless they really lift it: then write it in lifts.${bankKey(e.key)}`);
       if (!known && e.weight_kg !== null && !(profile.lifts?.[e.key] >= e.weight_kg)) out.push(`${at}: not from our bank and has a weight. Ask what they lift in it now and write it in lifts.${e.key}`);
       for (const n of needs) if (!have.has(n)) out.push(`${at}: needs ${n}, the owner does not have it`);

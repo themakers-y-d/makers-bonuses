@@ -112,9 +112,9 @@ function signOf(group: Group, stations: TrainingExercise[] | null, names: string
     const rest = title.replace(/,?\s*EMOM \d+,?\s*/, "");
     return {
       n: String(block.clock.minutes),
-      unit: "EMOM",
+      unit: "דקות",
       title: rest || [...new Set(names.map((n) => (n.startsWith("החזקת L") ? "החזקת L" : n.split(" ")[0])))].join(" ו"),
-      note: minutes,
+      note: "בכל דקה מתחיל סט חדש",
     };
   }
   if (!block) {

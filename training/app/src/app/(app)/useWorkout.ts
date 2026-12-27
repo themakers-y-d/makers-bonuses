@@ -456,7 +456,7 @@ export function useWorkout(
         const stage = stageNow();
         if (stage?.kind !== "sets") return;
         const k = currentSlot(stage);
-        if (k < 0 || doubleTap()) return;
+        if (k < 0 || doubleTap("done-set")) return; // one button for every exercise, so one name
         const { exercise, set } = stage.slots[k];
         log.mark(exercise, set);
         touchWorkout();

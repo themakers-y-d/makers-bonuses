@@ -13,6 +13,7 @@ import { sampleLog, sampleProgram } from "../src/lib/sample.ts";
 import { plannedSets, readShape, shapeOf } from "../src/lib/session-shape.ts";
 import { emomSlot, groupBlocks, stagesOf } from "../src/lib/stages.ts";
 import { addDays, exercisesOf, weekStart, youtubeVideo } from "../src/lib/training.ts";
+import { doubleTap } from "../src/lib/double-tap.ts";
 import { check, did, emptyLog, lift, plan, programOf, readJson, same, workout } from "./test-kit.mts";
 
 // ── Blocks, supersets, EMOM ──────────────────────────────────────────────────
@@ -122,3 +123,6 @@ if (existsSync(new URL("../plan/library.json", import.meta.url))) {
   }
   check(`all ${workouts.length} workouts of the library open in the app`, workouts.length > 0 && broken.length === 0, broken);
 }
+
+// ── Two taps ─────────────────────────────────────────────────────────────────
+same("a second tap on the same button is ignored, another button is another set", [doubleTap("a", 1000), doubleTap("a", 1300), doubleTap("b", 1400), doubleTap("a", 1500), doubleTap("a", 2100)], [false, true, false, false, false]);

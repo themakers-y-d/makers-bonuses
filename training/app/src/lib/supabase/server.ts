@@ -10,6 +10,9 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      // Next answers two identical reads in one render from memory, and plan-sync
+      // reads again right after it wrote. A signal on the request opts out of that.
+      global: { fetch: (url, init) => fetch(url, { ...init, signal: init?.signal ?? new AbortController().signal }) },
       cookies: {
         getAll() {
           return cookieStore.getAll();

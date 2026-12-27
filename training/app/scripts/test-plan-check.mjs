@@ -115,12 +115,17 @@ for (const w of library.workouts) ok(`the warm up of ${w.id} keeps out what hurt
     assert.deepEqual(got, []);
   }
 });
-caught("two hundred kilos for a beginner", /200 kg is over 60/, (p, o) => { o.level = "beginner"; o.pain = []; o.equipment.push("barbell"); p.days[0].exercises[0] = pick("back-squat", 3, 5, { weight_kg: 200 }); p.days[0].blocks[0].exercises[0] = "back-squat"; });
+caught("two hundred kilos for a beginner", /200 kg is over 40/, (p, o) => { o.level = "beginner"; o.pain = []; o.equipment.push("barbell"); p.days[0].exercises[0] = pick("back-squat", 3, 5, { weight_kg: 200 }); p.days[0].blocks[0].exercises[0] = "back-squat"; });
 ok("what they really lift opens the weight", () => assert.ok(!run((p, o) => { o.pain = []; o.equipment.push("barbell"); o.lifts = { "back-squat": 90 }; p.days[0].exercises[0] = pick("back-squat", 3, 5, { weight_kg: 90 }); p.days[0].blocks[0].exercises[0] = "back-squat"; }).some((l) => /is over/.test(l))));
 const morning = (over) => (p) => { p.days[0].exercises[0] = pick("goblet-box", 3, 8, { key: "good-morning", name: "גוד מורנינג", needs: [], tags: [], weight_kg: 100, progress: { kind: "none" }, ...over }); p.days[0].blocks[0].exercises[0] = "good-morning"; };
 caught("an exercise from outside, no tags, with pain", /has no movement tags, and something hurts/, morning());
 caught("an exercise from outside with a weight nobody asked about", /not from our bank and has a weight/, morning());
 caught("a doctor's OK that is not a date", /cleared_on must be the date/, (p, o) => { o.doctor = { flag: true, cleared_on: "לא" }; });
+caught("a doctor's OK from the future", /cleared_on must be the date/, (p, o) => { o.doctor = { flag: true, cleared_on: "2099-01-01" }; });
+caught("a yes from the future", /confirmed_on/, (p, o) => { o.confirmed_on = "2099-01-01"; });
+caught("sixty kilos on the back of a beginner", /60 kg is over/, (p, o) => { o.level = "beginner"; o.pain = []; o.equipment.push("barbell"); p.days[0].exercises[0] = pick("back-squat", 3, 5, { weight_kg: 60 }); p.days[0].blocks[0].exercises[0] = "back-squat"; });
+caught("deep knee bends by hand with a sore knee", /warm up, הכנה: .*ברך/, (p, o) => { o.pain = [{ where: "ברך", score: 3, avoid: ["deep-knee"] }]; p.days[0].warmup = [{ name: "הכנה", seconds: 300, detail: "כפיפות ברכיים עמוקות" }]; });
+caught("a swing in other words", /warm up, הכנה: .*גב תחתון/, (p) => { p.days[0].warmup = [{ name: "הכנה", seconds: 300, detail: "הנפות קטלבל קלות" }]; });
 caught("a date that does not exist", /confirmed_on/, (p, o) => { o.confirmed_on = "2026-02-31"; });
 for (const [key, tag] of [["windmill", "spine-load"], ["knee-raise", "overhead"], ["wall-sit", "deep-knee"], ["reverse-lunge", "deep-knee"], ["curl-db", "elbow-load"]]) ok(`${key} says ${tag}`, () => assert.ok(library.exercises[key].tags.includes(tag)));
 

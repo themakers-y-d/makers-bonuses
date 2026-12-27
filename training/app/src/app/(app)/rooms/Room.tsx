@@ -73,7 +73,7 @@ export function Pin({ sign, done, total }: { sign: SignText; done: number; total
       <div className="rx-pin-row">
         <span className="rx-n">{sign.n}</span>
         <span className="rx-cas">
-          <Words>{sign.unit === "EMOM" ? `EMOM ${sign.title}` : sign.title}</Words>
+          <Words>{sign.title}</Words>
         </span>
         <span className="rx-count">
           {total > 0 ? `${done}/${total}` : ""}
@@ -260,7 +260,7 @@ function Tool({ lift, on }: { lift: Lift; on: RoomActions }) {
       level={lift.done / Math.max(1, lift.off ? lift.values.length : askedFor(lift))}
       label={lift.next ? `${lift.name}, לסמן סט ${lift.next}` : `${lift.name}, ${lift.off ? lift.last : "כל הסטים סומנו"}`}
       onTap={() => {
-        if (lift.next && !doubleTap()) on.mark(lift.exercise, lift.next);
+        if (lift.next && !doubleTap(lift.exercise.id)) on.mark(lift.exercise, lift.next);
       }}
     />
   );

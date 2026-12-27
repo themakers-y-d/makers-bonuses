@@ -28,7 +28,7 @@ VAULT="$(pwd)"; echo "$VAULT" > "$HOME/.makers-training-install"; echo "$(dirnam
 
 **אם הודפס קובץ של התקנה שהתחילה**, המשך מהשלב שכתוב בו. אל תתחיל מחדש ואל תשאל שוב מה שכבר כתוב שם.
 
-הקובץ הזה, `3-work/now/training/_process/install-in-progress.md`, נכתב מסוף שלב 1 ומתעדכן בתחילת כל שלב: מספר השלב, המייל לכניסה, המייל של Vercel, אייפון או אנדרואיד, מזהה פרויקט ה-Supabase והכתובת הקבועה. אף אחד מאלה אינו סוד. המפתח הציבורי לא נכתב בו, וגם לא תשובות על בריאות. בסוף שלב 10 מוחקים אותו.
+הקובץ הזה, `3-work/now/training/_process/install-in-progress.md`, נכתב מסוף שלב 1 ומתעדכן בתחילת כל שלב: מספר השלב, השורה שמפנה להוראות האלה (היא נשארת תמיד, כי שיחה חדשה לא מכירה אותן), המייל לכניסה, המייל של Vercel, אייפון או אנדרואיד, מזהה פרויקט ה-Supabase והכתובת הקבועה. אף אחד מאלה אינו סוד. המפתח הציבורי לא נכתב בו, וגם לא תשובות על בריאות. בסוף שלב 10 מוחקים אותו.
 
 **כל בלוק פקודות מכאן והלאה נפתח בשורה הזאת, שורת הפתיחה**, כי כל הרצה מתחילה תהליך חדש:
 
@@ -47,7 +47,7 @@ VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS
 if [ -d "$HOME/makers-bonuses/.git" ]; then git -C "$HOME/makers-bonuses" pull -q --ff-only; else git clone -q https://github.com/themakers-y-d/makers-bonuses.git "$HOME/makers-bonuses"; fi
 ls "$HOME/makers-bonuses/training/app/package.json" "$HOME/makers-bonuses/training/app/plan/library.json" "$HOME/makers-bonuses/skills/training-coach/SKILL.md"
 if [ -e "$APP" ]; then echo "קיים כבר: $APP"; else mkdir -p "$APP" && cp -R "$HOME/makers-bonuses/training/app/." "$APP/" && cd "$APP" && git init -q && git config user.name "owner" && git config user.email "owner@example.com" && git add . && git commit -qm "training app from MAKERS" && echo "הועתק אל: $APP" && git remote -v; fi
-mkdir -p "$VAULT/3-work/now/training/_process" && printf 'שלב: 1\n' > "$VAULT/3-work/now/training/_process/install-in-progress.md"
+mkdir -p "$VAULT/3-work/now/training/_process" && printf 'שלב: 1\nההוראות: ~/makers-training-INSTALL.md, לקרוא אותן עד הסוף לפני שממשיכים\n' > "$VAULT/3-work/now/training/_process/install-in-progress.md"
 ```
 
 **אם יצא "קיים כבר"** ואין קובץ התקנה פתוח, בדוק אם ב-`3-work/now/training/` יש קובץ `where-the-code-is` עם כתובת חיה. יש? האפליקציה כבר מותקנת: אמור לו את זה ועצור, או עבוד לפי הסקיל אם הוא ביקש שינוי. אין? ההתקנה נקטעה, המשך.
@@ -110,7 +110,7 @@ node scripts/test-plan-check.mjs | tail -1; npx tsc --noEmit && echo "types ok"
 
 הראיון נגמר כשהוא אישר את הסיכום, ו-`3-work/now/training/profile.json` נכתב. תשובות על בריאות נשארות רק בקובץ הזה.
 
-**אם יש עצירה בגלל שאלת הבטיחות**, כתוב `שלב: 2, מחכה לאישור רופא` בקובץ ההתקנה, אמור לו את המשפט שבסקיל, ועצור. לא ממשיכים לתוכנית.
+**אם יש עצירה בגלל שאלת הבטיחות**, כתוב `שלב: 2, מחכה לאישור רופא` בקובץ ההתקנה, אמור לו את המשפט שבסקיל, ועצור. מה שענה עד כאן נשמר ב-`profile.json`. לא שואלים את שאר השאלות ולא ממשיכים לתוכנית. חזר עם אישור? המשך מהשאלה הבאה.
 
 ## שלב 3. התוכנית
 
@@ -142,7 +142,7 @@ cd "$APP" && npx next dev -H localhost -p 3927
 
 > זאת האפליקציה שלך, עם התוכנית שלך. נפתח לך חלון בדפדפן בכתובת http://localhost:3927/preview. תלחץ על אחד האימונים, תפתח אותו ותסתכל. כאן אפשר ללחוץ על הכול, שום דבר עוד לא נשמר. יש משהו שהיית משנה? תרגיל, אורך, שם? אם הכול טוב, תכתוב "ממשיכים" ונחבר אותה לטלפון.
 
-ביקש שינוי? שנה ב-`recipe.json`, בנה, ובקש ממנו לרענן את החלון. זה הזמן הכי זול לשנות. רוצה לעצור כאן ולהמשיך ביום אחר? כתוב `שלב: 5` בקובץ ההתקנה, ואמור לו: "הכול שמור. כשתרצה, תכתוב לי 'תמשיך את התקנת אפליקציית האימונים'".
+ביקש שינוי? שנה ב-`recipe.json`, בנה, ובקש ממנו לרענן את החלון. זה הזמן הכי זול לשנות. רוצה לעצור כאן ולהמשיך ביום אחר? כתוב `שלב: 5` בקובץ ההתקנה, ואמור לו: "הכול שמור. כשתרצה, תכתוב לי 'תמשיך את התקנת אפליקציית האימונים', או תדביק שוב את אותה הודעה מדף המתנה".
 
 כשהוא אומר להמשיך, עצור את משימת הרקע של השרת.
 
@@ -209,7 +209,7 @@ case "$(uname -s)" in Darwin) LANG=en_US.UTF-8 pbpaste ;; *) powershell -NoProfi
 
 • **מה נשבר אם זה לא נכון:** מישהו אחר רואה את האימונים שלו, או שסט שסימן לא נשמר.
 
-• **איך הוא יידע שזה הפסיק:** פרויקט חינמי ב-Supabase נרדם אחרי שבוע בלי שימוש, ו-Supabase שולח מייל. הסימן: האפליקציה לא נפתחת או לא שומרת. מחזירים בלחיצה על Restore בדשבורד. מי שמתאמן פעם בשבוע לא יגיע לזה.
+• **איך הוא יידע שזה הפסיק:** פרויקט חינמי ב-Supabase נרדם אחרי שבוע בלי שימוש, ו-Supabase שולח מייל. הסימן: האפליקציה לא נפתחת או לא שומרת. מחזירים בלחיצה על Restore בדשבורד. מי שמתאמן פעמיים בשבוע לא יגיע לזה.
 
 • **איך מבטלים:** ב-Vercel, בפרויקט, Settings ואז Delete Project מוריד את הכתובת. הנתונים נשארים ב-Supabase שלו, בטבלאות ששמן מתחיל ב-`training_`. רוצה למחוק גם אותם? הקובץ `supabase/undo.sql` מוחק רק אותם, לצמיתות.
 

@@ -15,7 +15,7 @@ import {
   Timer,
   X,
 } from "lucide-react";
-import type { TrainingDay, TrainingExercise, TrainingSession, TrainingSet, TrainingTime } from "@/lib/training";
+import { type TrainingDay, type TrainingExercise, type TrainingSession, type TrainingSet, type TrainingTime, youtubeVideo } from "@/lib/training";
 import { type ExerciseMemory, loadText } from "@/lib/coach";
 import type { World } from "@/lib/kinds";
 import type { Clip } from "@/lib/clips";
@@ -463,7 +463,7 @@ function Tools({ v: { wk, stage, go, openSheet } }: { v: View }) {
       {exercises && (
         <button type="button" onClick={() => openSheet("demo")}>
           <Play size={26} strokeWidth={2.2} />
-          <span>הדגמה</span>
+          <span>{"group" in stage && stage.group.exercises.some((e) => youtubeVideo(e.video_url)) ? "הדגמה" : "הסבר"}</span>
         </button>
       )}
       <button type="button" onClick={() => openSheet("timer")}>
