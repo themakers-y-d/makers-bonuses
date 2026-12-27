@@ -1,0 +1,50 @@
+{
+ "v": 1,
+ "name": "דן",
+ "goal": "לחזור להיות חזק, ושהגב לא יכאב בסוף היום",
+ "level": "returning",
+ "minutes": 30,
+ "days_week": 3,
+ "when": "06:30, אחרי הקפה",
+ "equipment": [
+  "kettlebell",
+  "mat",
+  "floor-space"
+ ],
+ "weights_kg": {
+  "kettlebell": [
+   16
+  ]
+ },
+ "doctor": {
+  "flag": false
+ },
+ "pain": [
+  {
+   "where": "גב תחתון",
+   "score": 3,
+   "when": "בהתכופפות מהירה",
+   "avoid": [
+    "spine-load",
+    "spine-flexion"
+   ]
+  },
+  {
+   "where": "כתף ימין",
+   "score": 2,
+   "when": "מעל הראש",
+   "avoid": [
+    "overhead",
+    "shoulder-end-range"
+   ]
+  }
+ ],
+ "knows": [],
+ "refuse": [
+  "march"
+ ],
+ "tests": {
+  "pushups": 8
+ },
+ "confirmed_on": "2026-12-27"
+}

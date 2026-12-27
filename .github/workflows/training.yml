@@ -1,0 +1,37 @@
+# The training gift, steps 0-4 of training/INSTALL-makers.md, every bash block verbatim, on Windows (Git Bash,
+# the way Claude Code runs commands there) and on Mac, under a home folder with Hebrew letters and a space.
+# Everything happens in .github/training/ci.sh. Steps 5 on need the owner's live Supabase and Vercel accounts.
+name: training
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'training/**'
+      - 'skills/training-coach/**'
+      - '.github/training/**'
+      - '.github/workflows/training.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  owner-computer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout without CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          D="$RUNNER_TEMP"; command -v cygpath >/dev/null && D="$(cygpath -u "$RUNNER_TEMP")"
+          bash .github/training/ci.sh . "$D/ci run"

@@ -1,0 +1,2 @@
+מורטי, תתקין לי את המתנה של MAKERS, אפליקציית האימונים עם תמיר. הורד עם curl (בווינדוס curl.exe) את הקובץ שבקישור בשורה הבאה, ושמור אותו בתיקיית הבית שלי בשם makers-training-INSTALL.md, לא בתוך תיקיית המערכת. קרא אותו עד הסוף ועבוד לפיו. אם ההורדה נכשלת, תגיד לי.
+https://raw.githubusercontent.com/themakers-y-d/makers-bonuses/main/training/INSTALL-makers.md

@@ -1,0 +1,87 @@
+{
+ "owner": "דן",
+ "title": "חזרה לכוח",
+ "made_on": "2026-12-27",
+ "week_target": 3,
+ "days": [
+  {
+   "key": "a",
+   "name": "כל הגוף, א",
+   "focus": "רגליים, גב ודחיפה",
+   "blocks": [
+    {
+     "title": "כוח",
+     "minutes": 12,
+     "rest": {
+      "between": 30,
+      "after": 45
+     },
+     "items": [
+      {
+       "key": "goblet-box",
+       "sets": 3,
+       "reps": 8,
+       "weight_kg": 16
+      },
+      {
+       "key": "row-chair",
+       "sets": 3,
+       "reps": 8,
+       "weight_kg": 16
+      }
+     ]
+    },
+    {
+     "title": "דחיפה ובטן",
+     "minutes": 10,
+     "rest": {
+      "between": 30,
+      "after": 45
+     },
+     "items": [
+      {
+       "key": "pushup",
+       "sets": 3,
+       "reps": 6
+      },
+      {
+       "key": "dead-bug",
+       "sets": 3,
+       "reps": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "library": "kb-one-bell",
+   "key": "b",
+   "warmup": "body",
+   "swaps": {
+    "swing-1": {
+     "key": "glute-bridge",
+     "sets": 3
+    },
+    "pushup": {
+     "key": "pushup",
+     "sets": 3,
+     "reps": 6
+    },
+    "thruster": {
+     "key": "goblet-box",
+     "sets": 3,
+     "reps": 8
+    },
+    "row": {
+     "key": "row-chair",
+     "sets": 3,
+     "reps": 6
+    }
+   },
+   "weights": {
+    "thruster": 16,
+    "row": 16
+   }
+  }
+ ]
+}

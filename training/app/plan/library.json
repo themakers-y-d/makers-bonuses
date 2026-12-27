@@ -1,0 +1,8479 @@
+{
+ "v": 1,
+ "warmups": {
+  "body": {
+   "for": "כל אחד, בלי ציוד",
+   "needs": [],
+   "tags": [],
+   "steps": [
+    {
+     "name": "סיבובי מפרקים",
+     "seconds": 60,
+     "detail": "קרסוליים, אגן וכתפיים, 5 סיבובים איטיים לכל כיוון"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים"
+    },
+    {
+     "name": "קימה מכיסא",
+     "seconds": 60,
+     "detail": "8 לאט, יורדים שלוש שניות"
+    },
+    {
+     "name": "ידיים על הקיר",
+     "seconds": 60,
+     "detail": "10 שכיבות על קיר, רכות ומלאות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ]
+  },
+  "short": {
+   "for": "אימון קצר עם קטלבל",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "neck"
+   ],
+   "steps": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ]
+  },
+  "pull_push": {
+   "for": "יום מתח ומקבילים",
+   "needs": [
+    "kettlebell",
+    "pullup-bar",
+    "dip-bars"
+   ],
+   "tags": [
+    "hang",
+    "ballistic",
+    "neck",
+    "shoulder-end-range",
+    "overhead"
+   ],
+   "steps": [
+    {
+     "name": "סיבובי כתפיים ונשימה",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד. בסוף 5 נשיפות חדות"
+    },
+    {
+     "name": "חתול פרה והליכת ידיים",
+     "seconds": 60,
+     "detail": "5 חתול פרה, ואז 3 הליכות ידיים לפלאנק"
+    },
+    {
+     "name": "תלייה ומשיכות שכמה",
+     "seconds": 90,
+     "detail": "30 שניות תלייה רפויה, מנוחה קצרה, ואז 8 משיכות שכמה בידיים ישרות"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 90,
+     "detail": "2 סטים של 10 עם פעמון קל. נושמים מהאף בין הסטים"
+    },
+    {
+     "name": "שכיבות שכמה ומקבילים קלים",
+     "seconds": 60,
+     "detail": "8 שכיבות שכמה, ואז 5 מקבילים איטיים במשקל גוף"
+    },
+    {
+     "name": "סטי עלייה למתח",
+     "seconds": 120,
+     "detail": "3 מתח במשקל גוף, מנוחה, ואז 2 עם חצי מהמשקל של היום"
+    },
+    {
+     "name": "סט עלייה למקבילים",
+     "seconds": 60,
+     "detail": "3 מקבילים עם חצי מהמשקל של היום"
+    }
+   ]
+  },
+  "press_row": {
+   "for": "יום לחיצות וחתירה",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "overhead",
+    "ballistic",
+    "neck",
+    "floor"
+   ],
+   "steps": [
+    {
+     "name": "סיבובי כתפיים ושורש כף יד",
+     "seconds": 60,
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 10 סיבובים של שורשי כפות הידיים"
+    },
+    {
+     "name": "חתול פרה ופתיחת חזה",
+     "seconds": 60,
+     "detail": "5 חתול פרה, ואז 5 השחלות יד מתחת לגוף לכל צד"
+    },
+    {
+     "name": "הלו והליקופטר קלים",
+     "seconds": 90,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון מכל אחד. לאט"
+    },
+    {
+     "name": "גט-אפ חלקי",
+     "seconds": 90,
+     "detail": "2 לכל צד עם פעמון קל, רק עד ישיבה על המרפק"
+    },
+    {
+     "name": "פתיחת כתפיים",
+     "seconds": 60,
+     "detail": "תלייה רפויה של 30 שניות. אין מוט? ידיים גבוה על הקיר ונשימה"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל. נשיפה חדה בכל חזרה"
+    },
+    {
+     "name": "סטי עלייה ללחיצה",
+     "seconds": 120,
+     "detail": "5 לכל יד עם פעמון קל, ואז 3 לכל יד במשקל אחד מתחת לזה של היום"
+    },
+    {
+     "name": "סט עלייה לחתירה",
+     "seconds": 60,
+     "detail": "6 לכל צד עם פעמון קל, עצירה קצרה למעלה"
+    }
+   ]
+  },
+  "swing_pull": {
+   "for": "יום סווינג",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "ballistic",
+    "floor",
+    "spine-load",
+    "wrist-load"
+   ],
+   "steps": [
+    {
+     "name": "סיבובי מפרקים ונשימה",
+     "seconds": 60,
+     "detail": "כתפיים, אגן וקרסוליים, 5 לכל כיוון. בסוף 5 נשיפות חדות"
+    },
+    {
+     "name": "מעברי 90/90",
+     "seconds": 60,
+     "detail": "6 מעברים לכל צד בישיבה על הרצפה, הגו זקוף"
+    },
+    {
+     "name": "סקוואט לצדדים",
+     "seconds": 60,
+     "detail": "10 מתחלפים, העקב של הרגל הכפופה על הרצפה"
+    },
+    {
+     "name": "גשר וקיפול ירכיים",
+     "seconds": 60,
+     "detail": "10 גשרים עם עצירה למעלה, ואז 10 קיפולי ירכיים"
+    },
+    {
+     "name": "דדליפט קטלבל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל, לאט. מוצאים את הציר לפני שהוא נהיה מהיר"
+    },
+    {
+     "name": "סווינג מדורג",
+     "seconds": 120,
+     "detail": "2 סטים של 10 עם פעמון קל, ואז 5 במשקל של היום"
+    },
+    {
+     "name": "ידיים ושכמות",
+     "seconds": 60,
+     "detail": "8 משיכות שכמה בתלייה. אין מוט? 10 שכיבות שכמה"
+    },
+    {
+     "name": "שכיבות ובטן",
+     "seconds": 120,
+     "detail": "8 שכיבות איטיות, ואז 5 חיפושיות הפוכות לכל צד"
+    }
+   ]
+  },
+  "legs_pull": {
+   "for": "יום רגליים עם שני פעמונים",
+   "needs": [
+    "kettlebell-pair",
+    "pullup-bar",
+    "dip-bars"
+   ],
+   "tags": [
+    "deep-knee",
+    "single-leg",
+    "hang",
+    "shoulder-end-range"
+   ],
+   "steps": [
+    {
+     "name": "קרסוליים מול קיר",
+     "seconds": 60,
+     "detail": "10 נדנודי ברך לקיר לכל צד, העקב לא עוזב את הרצפה"
+    },
+    {
+     "name": "ישיבת סקוואט עם פעמון",
+     "seconds": 90,
+     "detail": "פעמון קל כגובלט, יושבים בתחתית ופותחים את הברכיים עם המרפקים"
+    },
+    {
+     "name": "סקוואט לצדדים",
+     "seconds": 60,
+     "detail": "10 מתחלפים, לאט"
+    },
+    {
+     "name": "לאנג׳ אחורי",
+     "seconds": 60,
+     "detail": "6 לכל צד במשקל גוף, הברך האחורית כמעט נוגעת"
+    },
+    {
+     "name": "סיבובי כתפיים ותלייה",
+     "seconds": 90,
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 30 שניות תלייה"
+    },
+    {
+     "name": "סטי עלייה לסקוואט קדמי",
+     "seconds": 120,
+     "detail": "5 עם שני פעמונים קלים, ואז 3 במשקל אחד מתחת לזה של היום"
+    },
+    {
+     "name": "מתח ומקבילים קלים",
+     "seconds": 120,
+     "detail": "4 מתח ו-5 מקבילים במשקל גוף, בלי למהר"
+    }
+   ]
+  },
+  "shoulder_flow": {
+   "for": "יום כתפיים",
+   "needs": [
+    "kettlebell",
+    "floor-space",
+    "dip-bars"
+   ],
+   "tags": [
+    "overhead",
+    "floor",
+    "ballistic",
+    "deep-knee",
+    "neck"
+   ],
+   "steps": [
+    {
+     "name": "סיבובי כתפיים מלאים",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד, הבטן נעולה"
+    },
+    {
+     "name": "חתול פרה והליכת ידיים",
+     "seconds": 60,
+     "detail": "5 חתול פרה ו-3 הליכות ידיים לפלאנק"
+    },
+    {
+     "name": "החזקת פעמון הפוך",
+     "seconds": 60,
+     "detail": "20 שניות לכל יד עם פעמון קל מאוד. המרפק מתחת לפעמון"
+    },
+    {
+     "name": "הלו איטי",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+    },
+    {
+     "name": "גט-אפ קל",
+     "seconds": 120,
+     "detail": "אחד מלא לכל צד עם פעמון קל, לאט מאוד"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל"
+    },
+    {
+     "name": "גובלט סקוואט קל",
+     "seconds": 60,
+     "detail": "8 עם פעמון קל, עצירה של שנייה בתחתית"
+    },
+    {
+     "name": "הליקופטר ומקבילים קלים",
+     "seconds": 120,
+     "detail": "5 הליקופטר לכל כיוון עם פעמון קל, ואז 5 מקבילים איטיים"
+    }
+   ]
+  }
+ },
+ "credit": "האימונים נבנו מהפרוטוקולים של ערוץ היוטיוב Trevorsinstinct, וקישורי ההדגמה הם לסרטונים שלו. הטקסטים שלנו.",
+ "tags": {
+  "ballistic": "תנועה נפיצה",
+  "deep-knee": "כיפוף ברך עמוק",
+  "floor": "ירידה לרצפה וקימה",
+  "grip": "אחיזה חזקה",
+  "hang": "תלייה",
+  "heavy-pull": "מתח עם משקל",
+  "neck": "תנועה סביב הצוואר",
+  "overhead": "ידיים מעל הראש",
+  "shoulder-end-range": "כתף בקצה הטווח",
+  "single-leg": "עבודה על רגל אחת",
+  "spine-flexion": "כיפוף גב בעומס",
+  "spine-load": "עומס על הגב התחתון",
+  "wrist-load": "משקל על שורש כף היד",
+  "jump": "קפיצה"
+ },
+ "exercises": {
+  "hip-hinge": {
+   "key": "hip-hinge",
+   "name": "קיפול ירכיים עם מקל",
+   "area": "hinge",
+   "needs": [],
+   "tags": [],
+   "cue": "מקל צמוד לראש, לגב העליון ולעצם הזנב. לומדים את הציר לפני שמוסיפים משקל",
+   "cues": [
+    "הברכיים רכות והירכיים הולכות אחורה, כאילו סוגרים דלת עם הישבן",
+    "שלוש נקודות המגע עם המקל לא נעלמות",
+    "עוצרים כשמרגישים מתיחה מאחורי הירך"
+   ],
+   "mistakes": [
+    "לכופף ברכיים במקום לזוז מהירך",
+    "הגב מתעגל והמקל מתרחק"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": null,
+   "harder": "kb-deadlift",
+   "dose": "3 סטים של 10"
+  },
+  "glute-bridge": {
+   "key": "glute-bridge",
+   "name": "גשר ישבן",
+   "area": "hinge",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "שוכבים על הגב, דוחפים דרך העקבים ועוצרים שתי שניות למעלה",
+   "cues": [
+    "הצלעות למטה, הישבן עושה את העבודה",
+    "למעלה יש קו ישר מהכתף לברך"
+   ],
+   "mistakes": [
+    "לקשת את הגב התחתון כדי לעלות גבוה יותר"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 20
+   },
+   "easier": null,
+   "harder": "single-leg-bridge",
+   "dose": "3 סטים של 12"
+  },
+  "single-leg-bridge": {
+   "key": "single-leg-bridge",
+   "name": "גשר ברגל אחת",
+   "area": "hinge",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor",
+    "single-leg"
+   ],
+   "cue": "רגל אחת באוויר, האגן נשאר ישר",
+   "cues": [
+    "דוחפים דרך העקב של הרגל שעובדת",
+    "האגן לא נופל לצד הרגל שבאוויר"
+   ],
+   "mistakes": [
+    "להאיץ ולאבד את העצירה למעלה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": "glute-bridge",
+   "harder": "rdl-db",
+   "dose": "3 סטים של 8 לכל רגל"
+  },
+  "kb-deadlift": {
+   "key": "kb-deadlift",
+   "name": "דדליפט עם קטלבל",
+   "area": "hinge",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "spine-load"
+   ],
+   "cue": "הפעמון בין הקרסוליים. מכאן מתחילים לפני סווינג",
+   "cues": [
+    "הירכיים אחורה, הגב ארוך, הכתפיים מעל הפעמון",
+    "דוחפים את הרצפה ונעמדים זקוף, ישבן נעול",
+    "יורדים באותו מסלול"
+   ],
+   "mistakes": [
+    "לעגל את הגב כדי להגיע לפעמון",
+    "להישען אחורה למעלה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 8,
+    "medium": 16,
+    "strong": 24
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "hip-hinge",
+   "harder": "swing",
+   "dose": "3 סטים של 10"
+  },
+  "rdl-db": {
+   "key": "rdl-db",
+   "name": "דדליפט רומני עם משקולות",
+   "area": "hinge",
+   "needs": [
+    "dumbbells"
+   ],
+   "tags": [
+    "spine-load"
+   ],
+   "cue": "המשקולות גולשות לאורך הרגליים, יורדים שלוש שניות",
+   "cues": [
+    "הירכיים אחורה והגב ארוך",
+    "עוצרים כשהמתיחה מאחורי הירך ברורה, בערך אמצע השוק",
+    "קמים בדחיפת ירכיים קדימה"
+   ],
+   "mistakes": [
+    "לרדת נמוך יותר ממה שהגב מחזיק ישר",
+    "המשקולות מתרחקות מהרגליים"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 5,
+    "medium": 10,
+    "strong": 18
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 2
+   },
+   "easier": "glute-bridge",
+   "harder": null,
+   "dose": "3 סטים של 8"
+  },
+  "rdl-bar": {
+   "key": "rdl-bar",
+   "name": "דדליפט רומני עם מוט",
+   "area": "hinge",
+   "needs": [
+    "barbell"
+   ],
+   "tags": [
+    "spine-load"
+   ],
+   "cue": "מתחילים ממוט ריק. יורדים שלוש שניות",
+   "cues": [
+    "המוט צמוד לרגליים כל הדרך",
+    "הירכיים אחורה, הגב ארוך",
+    "קמים בלי להישען אחורה"
+   ],
+   "mistakes": [
+    "להוסיף משקל לפני שהתנועה חלקה",
+    "לעגל את הגב בתחתית"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 20,
+    "medium": 40,
+    "strong": 60
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 10,
+    "step_kg": 5
+   },
+   "easier": "rdl-db",
+   "harder": null,
+   "dose": "3 סטים של 6"
+  },
+  "swing": {
+   "key": "swing",
+   "name": "סווינג דו-ידני",
+   "area": "hinge",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "ballistic",
+    "spine-load",
+    "grip"
+   ],
+   "cue": "נקישה מהירכיים, לא הרמה בידיים. סט נגמר כשהמהירות יורדת",
+   "cues": [
+    "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+    "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+    "נשיפה חדה למעלה, שאיפה בירידה"
+   ],
+   "mistakes": [
+    "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+    "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+    "להמשיך סט כשהמהירות כבר ירדה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+    "title": "The #1 Kettlebell Swing Mistake",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 16,
+    "strong": 24
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "kb-deadlift",
+   "harder": "swing-1",
+   "dose": "5 סטים של 10"
+  },
+  "swing-1": {
+   "key": "swing-1",
+   "name": "סווינג ביד אחת",
+   "area": "hinge",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "ballistic",
+    "spine-load",
+    "grip"
+   ],
+   "cue": "אותו סווינג, יד אחת. מחליפים יד בתוך אותו סט",
+   "cues": [
+    "הכתף ארוזה, הגו לא מסתובב אחרי הפעמון",
+    "היד החופשית זזה עם הגוף",
+    "נשיפה חדה למעלה"
+   ],
+   "mistakes": [
+    "לסובב את הגו אחרי הפעמון",
+    "כתף שנמשכת קדימה בתחתית"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+    "title": "The #1 Kettlebell Swing Mistake",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "swing",
+   "harder": null,
+   "dose": "5 סטים של 8 לכל יד"
+  },
+  "sit-to-stand": {
+   "key": "sit-to-stand",
+   "name": "קימה מכיסא",
+   "area": "legs",
+   "needs": [],
+   "tags": [],
+   "cue": "יורדים לאט עד שנוגעים בכיסא, קמים בלי ידיים",
+   "cues": [
+    "כל כף הרגל על הרצפה",
+    "הברכיים בכיוון הבהונות",
+    "יורדים שלוש שניות"
+   ],
+   "mistakes": [
+    "ליפול לכיסא במקום לשבת",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": null,
+   "harder": "squat-bw",
+   "dose": "3 סטים של 8"
+  },
+  "squat-bw": {
+   "key": "squat-bw",
+   "name": "סקוואט במשקל גוף",
+   "area": "legs",
+   "needs": [],
+   "tags": [
+    "deep-knee"
+   ],
+   "cue": "יורדים לעומק שבו העקבים נשארים על הרצפה",
+   "cues": [
+    "ברכיים בכיוון הבהונות",
+    "החזה פתוח והגב ארוך",
+    "קמים עם נשיפה"
+   ],
+   "mistakes": [
+    "עקבים שמתרוממים",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 20
+   },
+   "easier": "sit-to-stand",
+   "harder": "goblet",
+   "dose": "3 סטים של 12"
+  },
+  "goblet": {
+   "key": "goblet",
+   "name": "גובלט סקוואט",
+   "area": "legs",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "deep-knee"
+   ],
+   "cue": "הפעמון צמוד לחזה, יורדים עמוק ולאט",
+   "cues": [
+    "הפעמון צמוד לחזה, המרפקים יורדים בין הברכיים",
+    "ברכיים החוצה, עמוק ולאט",
+    "קמים עם נשיפה, ישבן נעול למעלה"
+   ],
+   "mistakes": [
+    "גב שמתעגל בתחתית",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+    "title": "Skinny Legs? Start Doing This",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 16,
+    "strong": 24
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "squat-bw",
+   "harder": "front-squat-2",
+   "dose": "3 סטים של 8"
+  },
+  "goblet-db": {
+   "key": "goblet-db",
+   "name": "גובלט סקוואט עם משקולת",
+   "area": "legs",
+   "needs": [
+    "dumbbells"
+   ],
+   "tags": [
+    "deep-knee"
+   ],
+   "cue": "משקולת אחת עומדת, צמודה לחזה",
+   "cues": [
+    "המרפקים יורדים בין הברכיים",
+    "ברכיים החוצה, עמוק ולאט"
+   ],
+   "mistakes": [
+    "גב שמתעגל בתחתית",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 6,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 2
+   },
+   "easier": "squat-bw",
+   "harder": null,
+   "dose": "3 סטים של 8"
+  },
+  "rack-squat": {
+   "key": "rack-squat",
+   "name": "סקוואט בראק",
+   "area": "legs",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "deep-knee"
+   ],
+   "cue": "הפעמון בראק בצד אחד, הגוף נשאר ישר. מחליפים צד",
+   "cues": [
+    "המרפק צמוד לגוף והפעמון נח על האמה",
+    "ברכיים החוצה, יורדים לאט"
+   ],
+   "mistakes": [
+    "להיטות לצד של הפעמון",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=rI2wX9ixS1k",
+    "title": "The 6 Main Kettlebell Movements",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "goblet",
+   "harder": null,
+   "dose": "3 סטים של 5 לכל צד"
+  },
+  "front-squat-2": {
+   "key": "front-squat-2",
+   "name": "סקוואט קדמי כפול",
+   "area": "legs",
+   "needs": [
+    "kettlebell-pair"
+   ],
+   "tags": [
+    "deep-knee",
+    "spine-load"
+   ],
+   "cue": "שני פעמונים שווים. קלין אחד ואז הסקוואטים",
+   "cues": [
+    "קלין אחד לראק בתחילת הסט",
+    "בטן נעולה, יורדים לאט ועמוק",
+    "קמים עם נשיפה"
+   ],
+   "mistakes": [
+    "גב שמתעגל בתחתית",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+    "title": "Two Kettlebells Will Transform Your Body",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 8,
+    "step_kg": 4
+   },
+   "easier": "goblet",
+   "harder": null,
+   "dose": "3 סטים של 5"
+  },
+  "split-squat": {
+   "key": "split-squat",
+   "name": "לאנג׳ במקום",
+   "area": "legs",
+   "needs": [],
+   "tags": [
+    "single-leg"
+   ],
+   "cue": "צעד ארוך ונשארים בו. יורדים ישר למטה",
+   "cues": [
+    "רוב המשקל על הרגל הקדמית",
+    "הברך האחורית כמעט נוגעת ברצפה",
+    "אפשר יד על קיר לשיווי משקל"
+   ],
+   "mistakes": [
+    "צעד קצר מדי שדוחף את הברך קדימה בכאב",
+    "ברך קדמית שקורסת פנימה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 12
+   },
+   "easier": "sit-to-stand",
+   "harder": "lunge-rack",
+   "dose": "3 סטים של 8 לכל רגל"
+  },
+  "reverse-lunge": {
+   "key": "reverse-lunge",
+   "name": "לאנג׳ אחורי",
+   "area": "legs",
+   "needs": [],
+   "tags": [
+    "single-leg"
+   ],
+   "cue": "צעד אחורה, לא קדימה. נוח יותר לברך",
+   "cues": [
+    "צעד ארוך אחורה, הגו זקוף",
+    "דוחפים מהעקב הקדמי וחוזרים"
+   ],
+   "mistakes": [
+    "לדחוף מהרגל האחורית",
+    "למהר ולאבד שיווי משקל"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 12
+   },
+   "easier": "split-squat",
+   "harder": "lunge-rack",
+   "dose": "3 סטים של 8 לכל רגל"
+  },
+  "lunge-rack": {
+   "key": "lunge-rack",
+   "name": "לאנג׳ בראק",
+   "area": "legs",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "single-leg"
+   ],
+   "cue": "פעמון אחד בראק, צעד ארוך. מחליפים צד",
+   "cues": [
+    "צעד ארוך, הברך האחורית כמעט נוגעת ברצפה",
+    "הגו זקוף, הפעמון צמוד"
+   ],
+   "mistakes": [
+    "ברך קדמית שקורסת פנימה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=acPPS2jfhj4",
+    "title": "Bodybuilders Can't Complete This Workout",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "reverse-lunge",
+   "harder": null,
+   "dose": "3 סטים של 5 לכל צד"
+  },
+  "step-up": {
+   "key": "step-up",
+   "name": "עלייה למדרגה",
+   "area": "legs",
+   "needs": [
+    "box"
+   ],
+   "tags": [
+    "single-leg"
+   ],
+   "cue": "מדרגה יציבה, גובה שבו עולים בלי לדחוף מהרגל שלמטה",
+   "cues": [
+    "כל כף הרגל על המדרגה",
+    "יורדים לאט, שלוש שניות"
+   ],
+   "mistakes": [
+    "לקפוץ מהרגל שעל הרצפה",
+    "מדרגה גבוהה מדי"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 12
+   },
+   "easier": "sit-to-stand",
+   "harder": "reverse-lunge",
+   "dose": "3 סטים של 8 לכל רגל"
+  },
+  "wall-sit": {
+   "key": "wall-sit",
+   "name": "ישיבה על קיר",
+   "area": "legs",
+   "needs": [],
+   "tags": [],
+   "cue": "גב על הקיר, יורדים לגובה שאפשר להחזיק ונושמים",
+   "cues": [
+    "כל הגב נוגע בקיר",
+    "הברכיים מעל הקרסוליים"
+   ],
+   "mistakes": [
+    "לעצור את הנשימה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "none"
+   },
+   "easier": "sit-to-stand",
+   "harder": "split-squat",
+   "dose": "3 החזקות של 30 שניות"
+  },
+  "back-squat": {
+   "key": "back-squat",
+   "name": "סקוואט עם מוט",
+   "area": "legs",
+   "needs": [
+    "barbell"
+   ],
+   "tags": [
+    "deep-knee",
+    "spine-load"
+   ],
+   "cue": "מתחילים ממוט ריק, בתוך כלוב עם מעצורים",
+   "cues": [
+    "המוט על השרירים העליונים של הגב, לא על הצוואר",
+    "בטן נעולה, יורדים בשליטה",
+    "קמים דרך כל כף הרגל"
+   ],
+   "mistakes": [
+    "להוסיף משקל לפני שהעומק אחיד",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 20,
+    "medium": 40,
+    "strong": 60
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 8,
+    "step_kg": 5
+   },
+   "easier": "goblet-db",
+   "harder": null,
+   "dose": "3 סטים של 5"
+  },
+  "leg-press": {
+   "key": "leg-press",
+   "name": "לחיצת רגליים במכונה",
+   "area": "legs",
+   "needs": [
+    "machines"
+   ],
+   "tags": [
+    "deep-knee"
+   ],
+   "cue": "יורדים עד שהאגן עוד נשאר על המושב",
+   "cues": [
+    "כל כף הרגל על המשטח",
+    "יורדים שלוש שניות"
+   ],
+   "mistakes": [
+    "לנעול ברכיים בכוח למעלה",
+    "אגן שמתגלגל מהמושב"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 30,
+    "medium": 60,
+    "strong": 100
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 5
+   },
+   "easier": "sit-to-stand",
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "leg-curl": {
+   "key": "leg-curl",
+   "name": "כפיפת ברכיים במכונה",
+   "area": "hinge",
+   "needs": [
+    "machines"
+   ],
+   "tags": [],
+   "cue": "לאט בדרך חזרה, שלוש שניות",
+   "cues": [
+    "הירכיים צמודות למשטח",
+    "עצירה קצרה בסוף הכיווץ"
+   ],
+   "mistakes": [
+    "להניף את המשקל"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 10,
+    "medium": 20,
+    "strong": 35
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 5
+   },
+   "easier": "glute-bridge",
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "pushup-wall": {
+   "key": "pushup-wall",
+   "name": "שכיבות סמיכה על קיר",
+   "area": "push",
+   "needs": [],
+   "tags": [],
+   "cue": "ידיים על הקיר, הגוף קו אחד. רחוק יותר מהקיר, קשה יותר",
+   "cues": [
+    "הגוף ישר מהראש לעקב",
+    "החזה מגיע לקיר, יישור מלא"
+   ],
+   "mistakes": [
+    "אגן שנשאר מאחור"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 20
+   },
+   "easier": null,
+   "harder": "pushup-incline",
+   "dose": "3 סטים של 10"
+  },
+  "pushup-incline": {
+   "key": "pushup-incline",
+   "name": "שכיבות סמיכה בשיפוע",
+   "area": "push",
+   "needs": [],
+   "tags": [
+    "wrist-load"
+   ],
+   "cue": "ידיים על שולחן יציב או מדרגה. נמוך יותר, קשה יותר",
+   "cues": [
+    "גוף אחד ישר, בטן וישבן נעולים",
+    "החזה נוגע בקצה, יישור מלא"
+   ],
+   "mistakes": [
+    "אגן שצונח כשמתעייפים",
+    "שולחן שזז"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": "pushup-wall",
+   "harder": "pushup",
+   "dose": "3 סטים של 8"
+  },
+  "pushup": {
+   "key": "pushup",
+   "name": "שכיבות סמיכה",
+   "area": "push",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "wrist-load",
+    "floor"
+   ],
+   "cue": "אותו טווח בכל חזרה. עוצרים שתיים לפני הכשל",
+   "cues": [
+    "גוף אחד ישר, בטן וישבן נעולים",
+    "החזה כמעט נוגע ברצפה, יישור מלא למעלה"
+   ],
+   "mistakes": [
+    "אגן שצונח כשמתעייפים",
+    "חצי טווח בסוף הסט"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+    "title": "Build Your Chest In Just 10 Minutes",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 20
+   },
+   "easier": "pushup-incline",
+   "harder": "pushup-close",
+   "dose": "3 סטים של 8"
+  },
+  "pushup-close": {
+   "key": "pushup-close",
+   "name": "שכיבות סמיכה, מרפקים צמודים",
+   "area": "push",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "wrist-load",
+    "floor"
+   ],
+   "cue": "המרפקים צמודים לצלעות, היד האחורית עובדת",
+   "cues": [
+    "גוף אחד ישר, בטן וישבן נעולים",
+    "המרפקים צמודים לצלעות",
+    "יישור מלא למעלה בכל חזרה"
+   ],
+   "mistakes": [
+    "אגן שצונח כשמתעייפים",
+    "חצי טווח בסוף הסט"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+    "title": "Build Your Chest In Just 10 Minutes",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 20
+   },
+   "easier": "pushup",
+   "harder": "pushup-fast",
+   "dose": "3 סטים של 10"
+  },
+  "pushup-fast": {
+   "key": "pushup-fast",
+   "name": "שכיבות סמיכה נפיצות",
+   "area": "push",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "wrist-load",
+    "floor",
+    "ballistic"
+   ],
+   "cue": "יורדים בשליטה, דוחפים מהר",
+   "cues": [
+    "גוף אחד ישר מהראש לעקב",
+    "דוחפים מהר, הידיים כמעט עוזבות את הרצפה"
+   ],
+   "mistakes": [
+    "אגן שצונח או קופץ למעלה",
+    "חצי טווח בסוף הסט"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+    "title": "Build Your Chest In Just 10 Minutes",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": "pushup",
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "dip": {
+   "key": "dip",
+   "name": "מקבילים במשקל גוף",
+   "area": "push",
+   "needs": [
+    "dip-bars"
+   ],
+   "tags": [
+    "shoulder-end-range"
+   ],
+   "cue": "מהיר למעלה, לאט למטה",
+   "cues": [
+    "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+    "יורדים לאט עד שהכתף קצת מתחת למרפק",
+    "הגו נוטה קצת קדימה"
+   ],
+   "mistakes": [
+    "ליפול לתחתית ולקפוץ ממנה",
+    "כתפיים שעולות לאוזניים"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+    "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": "pushup-close",
+   "harder": "dip-weighted",
+   "dose": "3 סטים של 8"
+  },
+  "dip-weighted": {
+   "key": "dip-weighted",
+   "name": "מקבילים עם משקל",
+   "area": "push",
+   "needs": [
+    "dip-bars",
+    "weight-belt"
+   ],
+   "tags": [
+    "shoulder-end-range"
+   ],
+   "cue": "משקל בחגורה. מתחילים רק אחרי 12 מקבילים נקיים במשקל גוף",
+   "cues": [
+    "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+    "יורדים לאט עד שהכתף קצת מתחת למרפק",
+    "הגו נוטה קצת קדימה, דוחפים דרך כפות הידיים"
+   ],
+   "mistakes": [
+    "ליפול לתחתית ולקפוץ ממנה",
+    "כתפיים שעולות לאוזניים בתחתית"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+    "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "dip",
+   "harder": null,
+   "dose": "5 סטים של 5"
+  },
+  "db-floor-press": {
+   "key": "db-floor-press",
+   "name": "לחיצת חזה מהרצפה",
+   "area": "push",
+   "needs": [
+    "dumbbells",
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "הרצפה עוצרת את המרפק, נוח יותר לכתף",
+   "cues": [
+    "המרפקים בזווית של חצי דרך מהגוף",
+    "עצירה קצרה כשהמרפק נוגע ברצפה"
+   ],
+   "mistakes": [
+    "להטיח את המרפק ברצפה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 2
+   },
+   "easier": "pushup-incline",
+   "harder": "bench-press",
+   "dose": "3 סטים של 8"
+  },
+  "bench-press": {
+   "key": "bench-press",
+   "name": "לחיצת חזה עם מוט",
+   "area": "push",
+   "needs": [
+    "barbell",
+    "bench"
+   ],
+   "tags": [
+    "shoulder-end-range"
+   ],
+   "cue": "מתחילים ממוט ריק, עם מעצורים או אדם לידכם",
+   "cues": [
+    "השכמות אסופות ומחוברות לספסל",
+    "המוט יורד לאמצע החזה בשליטה"
+   ],
+   "mistakes": [
+    "להקפיץ את המוט מהחזה",
+    "להתאמן לבד בלי מעצורים"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 20,
+    "medium": 30,
+    "strong": 50
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 8,
+    "step_kg": 5
+   },
+   "easier": "db-floor-press",
+   "harder": null,
+   "dose": "3 סטים של 6"
+  },
+  "chest-press-m": {
+   "key": "chest-press-m",
+   "name": "לחיצת חזה במכונה",
+   "area": "push",
+   "needs": [
+    "machines"
+   ],
+   "tags": [],
+   "cue": "הידיות בגובה אמצע החזה",
+   "cues": [
+    "הגב צמוד למשענת",
+    "חוזרים לאט, שלוש שניות"
+   ],
+   "mistakes": [
+    "לכוון את המושב נמוך מדי"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 10,
+    "medium": 25,
+    "strong": 45
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 5
+   },
+   "easier": "pushup-incline",
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "press": {
+   "key": "press",
+   "name": "לחיצה ביד אחת",
+   "area": "shoulders",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "overhead"
+   ],
+   "cue": "ישבן ובטן נעולים לפני שהפעמון זז",
+   "cues": [
+    "ישבן ובטן נעולים לפני שהפעמון זז",
+    "המרפק מתחת לפעמון כל הדרך, האמה אנכית",
+    "נשיפה בנעילה למעלה, הזרוע ליד האוזן"
+   ],
+   "mistakes": [
+    "קשת בגב התחתון כשהיד מתעייפת",
+    "דחיפה מהרגליים כדי לסגור חזרה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=zXG0BwEqNVs",
+    "title": "How To Fix Your Kettlebell Press Instantly",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 6,
+    "medium": 12,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 8,
+    "step_kg": 4
+   },
+   "easier": "press-half-kneel",
+   "harder": "press-2",
+   "dose": "3 סטים של 5 לכל יד"
+  },
+  "press-half-kneel": {
+   "key": "press-half-kneel",
+   "name": "לחיצה בחצי כריעה",
+   "area": "shoulders",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "overhead",
+    "floor"
+   ],
+   "cue": "ברך אחת על הרצפה. אי אפשר לרמות עם הגב",
+   "cues": [
+    "לוחצים ביד של הצד שהברך שלו למטה",
+    "הצלעות סגורות והישבן נעול"
+   ],
+   "mistakes": [
+    "להישען לצד"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 8,
+    "step_kg": 4
+   },
+   "easier": "raise-lateral",
+   "harder": "press",
+   "dose": "3 סטים של 6 לכל יד"
+  },
+  "press-db": {
+   "key": "press-db",
+   "name": "לחיצת כתפיים עם משקולות",
+   "area": "shoulders",
+   "needs": [
+    "dumbbells"
+   ],
+   "tags": [
+    "overhead"
+   ],
+   "cue": "עומדים זקוף, שתי משקולות",
+   "cues": [
+    "המרפקים קצת לפני הגוף",
+    "הצלעות סגורות למעלה"
+   ],
+   "mistakes": [
+    "לקשת את הגב כדי לסיים חזרה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 3,
+    "medium": 6,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 2
+   },
+   "easier": "raise-lateral",
+   "harder": null,
+   "dose": "3 סטים של 8"
+  },
+  "press-2": {
+   "key": "press-2",
+   "name": "לחיצה כפולה",
+   "area": "shoulders",
+   "needs": [
+    "kettlebell-pair"
+   ],
+   "tags": [
+    "overhead",
+    "spine-load"
+   ],
+   "cue": "שני פעמונים שווים. קלין אחד ואז הלחיצות",
+   "cues": [
+    "קלין אחד לראק בתחילת הסט",
+    "שני הפעמונים עולים יחד, האמות אנכיות",
+    "ישבן ובטן נעולים, נשיפה למעלה"
+   ],
+   "mistakes": [
+    "קשת בגב כדי לסיים חזרה",
+    "פעמונים שנחבטים באמות בקלין"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+    "title": "Two Kettlebells Will Transform Your Body",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 6,
+    "medium": 10,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 8,
+    "step_kg": 4
+   },
+   "easier": "press",
+   "harder": null,
+   "dose": "3 סטים של 5"
+  },
+  "bottoms-up": {
+   "key": "bottoms-up",
+   "name": "לחיצה הפוכה",
+   "area": "shoulders",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "overhead",
+    "grip"
+   ],
+   "cue": "הפעמון הפוך, התחתית למעלה. מתחילים קל מאוד",
+   "cues": [
+    "אחיזה חזקה, המרפק מתחת לפעמון",
+    "לאט ובשליטה, כל הגוף מגיב לפעמון"
+   ],
+   "mistakes": [
+    "להתחיל כבד מדי ולאבד את הפעמון בדרך למעלה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=bFx2Nqf_HtM",
+    "title": "Why I Swear By This Shoulder Exercise",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "press-half-kneel",
+   "harder": null,
+   "dose": "3 סטים של 5 לכל צד"
+  },
+  "halo": {
+   "key": "halo",
+   "name": "הלו",
+   "area": "shoulders",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "neck"
+   ],
+   "cue": "הפעמון מסתובב צמוד לראש, הגוף לא זז",
+   "cues": [
+    "הפעמון הפוך בשתי ידיים, מסובבים אותו צמוד לראש",
+    "הבטן והישבן נעולים, רק הכתפיים זזות",
+    "לאט, ומחליפים כיוון באמצע הסט"
+   ],
+   "mistakes": [
+    "להטות את הראש במקום להעביר את הפעמון סביבו",
+    "צלעות שנפתחות וגב שמתקשת"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=sPSg16ts9vo",
+    "title": "Do This Twice Weekly",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": null,
+   "harder": "halo-pullover",
+   "dose": "3 סטים של 8 לכל כיוון"
+  },
+  "raise-lateral": {
+   "key": "raise-lateral",
+   "name": "הרחקת ידיים לצדדים",
+   "area": "shoulders",
+   "needs": [
+    "dumbbells"
+   ],
+   "tags": [],
+   "cue": "קל. עד גובה הכתף ולא מעל",
+   "cues": [
+    "מרפק רך, מובילים עם המרפק",
+    "יורדים לאט"
+   ],
+   "mistakes": [
+    "להניף עם הגב",
+    "לעלות מעל קו הכתף בכאב"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 1,
+    "medium": 3,
+    "strong": 6
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 15,
+    "step_kg": 1
+   },
+   "easier": null,
+   "harder": "press-db",
+   "dose": "3 סטים של 12"
+  },
+  "windmill": {
+   "key": "windmill",
+   "name": "וינדמיל לסקוואט מעל הראש",
+   "area": "mobility",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "overhead",
+    "deep-knee"
+   ],
+   "cue": "קל ואיטי. דקה של טווח תנועה, לא של כוח",
+   "cues": [
+    "העיניים על הפעמון כל הזמן",
+    "בטן נעולה, הגב ישר, יורדים לאט",
+    "עולים ויורדים לסקוואט כשהפעמון נעול למעלה"
+   ],
+   "mistakes": [
+    "לכופף את המרפק של היד שמחזיקה את הפעמון"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=7rN82eBJRPs",
+    "title": "Kettlebell Beginner Flow",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 6,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "getup-half",
+   "harder": null,
+   "dose": "3 סטים של 5"
+  },
+  "row": {
+   "key": "row",
+   "name": "חתירה ביד אחת",
+   "area": "pull",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "spine-load"
+   ],
+   "cue": "היד השנייה נשענת על הברך או על ספסל",
+   "cues": [
+    "גב ישר, מושכים את המרפק לכיס",
+    "עצירה קצרה למעלה, השכמה נסגרת"
+   ],
+   "mistakes": [
+    "לסובב את הגו כדי לזרוק את הפעמון למעלה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=tmX3UZEQdoI",
+    "title": "One Kettlebell = An Entire Gym",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 4
+   },
+   "easier": "row-chair",
+   "harder": null,
+   "dose": "3 סטים של 8 לכל צד"
+  },
+  "row-supported": {
+   "key": "row-supported",
+   "name": "חתירה בתמיכה מלאה",
+   "area": "pull",
+   "needs": [
+    "dumbbells",
+    "bench"
+   ],
+   "tags": [],
+   "cue": "חזה או יד וברך על הספסל. הגב נח, השכמה עובדת",
+   "cues": [
+    "מושכים את המרפק לכיס",
+    "יורדים עד יישור מלא"
+   ],
+   "mistakes": [
+    "למשוך עם הכתף לאוזן"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 4,
+    "medium": 10,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 2
+   },
+   "easier": "band-row",
+   "harder": "row",
+   "dose": "3 סטים של 8 לכל צד"
+  },
+  "band-row": {
+   "key": "band-row",
+   "name": "חתירה עם גומייה",
+   "area": "pull",
+   "needs": [
+    "bands"
+   ],
+   "tags": [],
+   "cue": "גומייה סביב עמוד יציב בגובה הבטן",
+   "cues": [
+    "מתחילים מהשכמות ואז המרפקים",
+    "חוזרים לאט, שלוש שניות"
+   ],
+   "mistakes": [
+    "לקשור לידית של דלת שנפתחת אליכם",
+    "להישען אחורה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 20
+   },
+   "easier": "prone-w",
+   "harder": "row-supported",
+   "dose": "3 סטים של 12"
+  },
+  "band-apart": {
+   "key": "band-apart",
+   "name": "פתיחת גומייה",
+   "area": "pull",
+   "needs": [
+    "bands"
+   ],
+   "tags": [],
+   "cue": "ידיים ישרות בגובה החזה, פותחים עד שהגומייה נוגעת בחזה",
+   "cues": [
+    "השכמות נסגרות, הכתפיים למטה"
+   ],
+   "mistakes": [
+    "לקשת את הגב"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 25
+   },
+   "easier": null,
+   "harder": "band-row",
+   "dose": "3 סטים של 15"
+  },
+  "prone-w": {
+   "key": "prone-w",
+   "name": "הרמות W בשכיבה",
+   "area": "pull",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "שוכבים על הבטן, המרפקים כפופים. בלי שום ציוד",
+   "cues": [
+    "המצח על מגבת, הצוואר ארוך",
+    "מרימים את הידיים דרך השכמות ועוצרים שתי שניות"
+   ],
+   "mistakes": [
+    "להרים את החזה והגב התחתון"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": null,
+   "harder": "band-row",
+   "dose": "3 סטים של 10"
+  },
+  "inverted-row": {
+   "key": "inverted-row",
+   "name": "חתירה הפוכה בטבעות",
+   "area": "pull",
+   "needs": [
+    "rings"
+   ],
+   "tags": [],
+   "cue": "ככל שהגוף שוכב יותר, זה קשה יותר",
+   "cues": [
+    "הגוף קו ישר אחד",
+    "מושכים את החזה לידיות ועוצרים רגע"
+   ],
+   "mistakes": [
+    "אגן שצונח"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": "band-row",
+   "harder": "pullup-negative",
+   "dose": "3 סטים של 8"
+  },
+  "lat-pulldown": {
+   "key": "lat-pulldown",
+   "name": "משיכת פולי עליון",
+   "area": "pull",
+   "needs": [
+    "cable"
+   ],
+   "tags": [
+    "overhead"
+   ],
+   "cue": "מושכים לחזה העליון, לא מאחורי הראש",
+   "cues": [
+    "השכמות יורדות לפני שהמרפקים זזים",
+    "חוזרים לאט עד יישור"
+   ],
+   "mistakes": [
+    "להתנדנד אחורה עם כל הגוף"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 15,
+    "medium": 30,
+    "strong": 50
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 5
+   },
+   "easier": "band-row",
+   "harder": "pullup-negative",
+   "dose": "3 סטים של 10"
+  },
+  "cable-row": {
+   "key": "cable-row",
+   "name": "חתירה בכבל",
+   "area": "pull",
+   "needs": [
+    "cable"
+   ],
+   "tags": [],
+   "cue": "יושבים זקוף, מושכים לבטן",
+   "cues": [
+    "השכמות נסגרות בסוף",
+    "חוזרים לאט"
+   ],
+   "mistakes": [
+    "להתנדנד קדימה ואחורה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 15,
+    "medium": 30,
+    "strong": 50
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 5
+   },
+   "easier": "band-row",
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "dead-hang": {
+   "key": "dead-hang",
+   "name": "תלייה",
+   "area": "pull",
+   "needs": [
+    "pullup-bar"
+   ],
+   "tags": [
+    "hang",
+    "grip",
+    "overhead"
+   ],
+   "cue": "תלייה רפויה ונשימה. הרגליים יכולות להיעזר בכיסא",
+   "cues": [
+    "אחיזה מלאה עם האגודל",
+    "נותנים לכתפיים להיפתח"
+   ],
+   "mistakes": [
+    "להישאר כשיש כאב בכתף"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "none"
+   },
+   "easier": null,
+   "harder": "pullup-negative",
+   "dose": "3 תליות של 20 שניות"
+  },
+  "pullup-negative": {
+   "key": "pullup-negative",
+   "name": "ירידות ממתח",
+   "area": "pull",
+   "needs": [
+    "pullup-bar"
+   ],
+   "tags": [
+    "hang",
+    "grip",
+    "overhead"
+   ],
+   "cue": "עולים עם כיסא, יורדים חמש שניות. כך בונים את המתח הראשון",
+   "cues": [
+    "מתחילים עם הסנטר מעל המוט",
+    "יורדים בקצב אחד עד יישור מלא"
+   ],
+   "mistakes": [
+    "ליפול בחצי השני של הירידה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 6
+   },
+   "easier": "dead-hang",
+   "harder": "pullup",
+   "dose": "3 סטים של 3"
+  },
+  "pullup": {
+   "key": "pullup",
+   "name": "מתח במשקל גוף",
+   "area": "pull",
+   "needs": [
+    "pullup-bar"
+   ],
+   "tags": [
+    "hang",
+    "grip",
+    "overhead"
+   ],
+   "cue": "מהיר, נקי ורחוק מכשל",
+   "cues": [
+    "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+    "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+    "יורדים לאט עד יישור מלא"
+   ],
+   "mistakes": [
+    "חצי טווח בסוף הסט כדי לסגור מספר",
+    "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+    "title": "How To Build A Superhero Physique",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 12
+   },
+   "easier": "pullup-negative",
+   "harder": "pullup-weighted",
+   "dose": "5 סטים של 4"
+  },
+  "pullup-slow": {
+   "key": "pullup-slow",
+   "name": "מתח איטי",
+   "area": "pull",
+   "needs": [
+    "pullup-bar"
+   ],
+   "tags": [
+    "hang",
+    "grip",
+    "overhead"
+   ],
+   "cue": "שלוש שניות ירידה בכל חזרה",
+   "cues": [
+    "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+    "יורדים שלוש שניות עד יישור מלא",
+    "הרגליים יחד, הגוף לא מתנדנד"
+   ],
+   "mistakes": [
+    "לקצר את הירידה כשמתעייפים",
+    "להגיע לכשל"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+    "title": "I Built My Physique With Pull-Ups",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 10
+   },
+   "easier": "pullup-negative",
+   "harder": null,
+   "dose": "4 סטים של 5"
+  },
+  "pullup-weighted": {
+   "key": "pullup-weighted",
+   "name": "מתח עם משקל",
+   "area": "pull",
+   "needs": [
+    "pullup-bar",
+    "weight-belt"
+   ],
+   "tags": [
+    "hang",
+    "grip",
+    "overhead",
+    "heavy-pull"
+   ],
+   "cue": "משקל בחגורה. מתחילים רק אחרי 10 מתח נקיים במשקל גוף",
+   "cues": [
+    "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+    "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+    "יורדים לאט עד יישור מלא. הרגליים יחד והמשקל לא מתנדנד"
+   ],
+   "mistakes": [
+    "חצי טווח בסוף הסט כדי לסגור מספר",
+    "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+    "title": "I Built My Physique With Pull-Ups",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "pullup",
+   "harder": null,
+   "dose": "5 סטים של 3"
+  },
+  "curl-bu": {
+   "key": "curl-bu",
+   "name": "כפיפת מרפק, פעמון הפוך",
+   "area": "arms",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "grip"
+   ],
+   "cue": "אוחזים בידית, התחתית למעלה",
+   "cues": [
+    "שורש כף היד ישר",
+    "מכווצים למעלה, יורדים לאט"
+   ],
+   "mistakes": [
+    "להניף את הגוף כדי להרים",
+    "לתת לשורש כף היד להתקפל"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=iaW6q1bAmUI",
+    "title": "BUILD BIG ARMS w/ ONE KETTLEBELL",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 4
+   },
+   "easier": null,
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "curl-conc": {
+   "key": "curl-conc",
+   "name": "כפיפת ריכוז",
+   "area": "arms",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [],
+   "cue": "יושבים, המרפק על הירך הפנימית",
+   "cues": [
+    "המרפק נעוץ בירך ולא זז",
+    "מכווצים למעלה, יורדים לאט עד יישור"
+   ],
+   "mistakes": [
+    "להניף את הגב כדי להרים",
+    "חצי טווח למטה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=wBi_PG0THe4",
+    "title": "This Kettlebell Workout Builds Massive Arms",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 4
+   },
+   "easier": null,
+   "harder": null,
+   "dose": "3 סטים של 10 לכל יד"
+  },
+  "curl-db": {
+   "key": "curl-db",
+   "name": "כפיפת מרפקים עם משקולות",
+   "area": "arms",
+   "needs": [
+    "dumbbells"
+   ],
+   "tags": [],
+   "cue": "עומדים זקוף, המרפקים ליד הגוף",
+   "cues": [
+    "יורדים לאט, שלוש שניות"
+   ],
+   "mistakes": [
+    "להניף עם הגב"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 2,
+    "medium": 6,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 2
+   },
+   "easier": null,
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "helicopter": {
+   "key": "helicopter",
+   "name": "הליקופטר",
+   "area": "arms",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "grip",
+    "neck"
+   ],
+   "cue": "הפעמון מסתובב סביב הגוף, הבטן לא זזה",
+   "cues": [
+    "אוחזים בידיות, הפעמון מסתובב סביב הגוף בגובה החזה והראש",
+    "בטן נעולה, האגן לא זז"
+   ],
+   "mistakes": [
+    "להסתובב עם הגו במקום עם הפעמון"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=HBNAHwLoPiM",
+    "title": "Kettlebell Halo vs Helicopter Explained",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "halo",
+   "harder": null,
+   "dose": "3 סטים של 10 לכל כיוון"
+  },
+  "dead-bug": {
+   "key": "dead-bug",
+   "name": "חיפושית הפוכה",
+   "area": "core",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "הגב התחתון צמוד לרצפה כל הזמן",
+   "cues": [
+    "יד ורגל נגדיות יורדות לאט",
+    "נושפים בירידה",
+    "כשהגב מתנתק, מקצרים את הטווח"
+   ],
+   "mistakes": [
+    "למהר",
+    "לתת לגב להתקשת"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 12
+   },
+   "easier": null,
+   "harder": "plank",
+   "dose": "3 סטים של 6 לכל צד"
+  },
+  "bird-dog": {
+   "key": "bird-dog",
+   "name": "יד ורגל נגדיות על שש",
+   "area": "core",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor",
+    "wrist-load"
+   ],
+   "cue": "כוס מים דמיונית על הגב התחתון, לא נשפכת",
+   "cues": [
+    "מותחים את היד והרגל רחוק, לא גבוה",
+    "עוצרים שלוש שניות"
+   ],
+   "mistakes": [
+    "אגן שמסתובב"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 10
+   },
+   "easier": "dead-bug",
+   "harder": "side-plank",
+   "dose": "3 סטים של 6 לכל צד"
+  },
+  "plank": {
+   "key": "plank",
+   "name": "פלאנק",
+   "area": "core",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "איכות לפני זמן. כשהגב צונח, הסט נגמר",
+   "cues": [
+    "מרפקים מתחת לכתפיים",
+    "ישבן ובטן נעולים, ממשיכים לנשום"
+   ],
+   "mistakes": [
+    "אגן שצונח או קופץ למעלה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "none"
+   },
+   "easier": "dead-bug",
+   "harder": "hollow",
+   "dose": "3 החזקות של 25 שניות"
+  },
+  "side-plank": {
+   "key": "side-plank",
+   "name": "פלאנק צד",
+   "area": "core",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "מתחילים עם ברכיים כפופות אם צריך",
+   "cues": [
+    "המרפק מתחת לכתף",
+    "האגן גבוה, קו ישר"
+   ],
+   "mistakes": [
+    "אגן שצונח"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "none"
+   },
+   "easier": "bird-dog",
+   "harder": null,
+   "dose": "3 החזקות של 20 שניות לכל צד"
+  },
+  "hollow": {
+   "key": "hollow",
+   "name": "החזקת קערה",
+   "area": "core",
+   "needs": [
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "הגב התחתון דבוק לרצפה, הרגליים והכתפיים באוויר",
+   "cues": [
+    "רגליים גבוהות יותר אם הגב מתנתק",
+    "נושמים קצר"
+   ],
+   "mistakes": [
+    "גב תחתון שמתנתק מהרצפה"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "none"
+   },
+   "easier": "dead-bug",
+   "harder": null,
+   "dose": "3 החזקות של 20 שניות"
+  },
+  "pullover": {
+   "key": "pullover",
+   "name": "פולאובר נפיץ",
+   "area": "core",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "overhead",
+    "floor",
+    "ballistic"
+   ],
+   "cue": "הבטן תופסת את המשקל, לא הידיים",
+   "cues": [
+    "שוכבים על הגב, ברכיים כפופות, הפעמון בשתי ידיים מעל החזה",
+    "שולחים את המשקל אחורה מעל הראש ותופסים אותו עם הבטן",
+    "חוזרים בכוח קדימה"
+   ],
+   "mistakes": [
+    "לכופף מרפקים ולהפוך את זה לתרגיל ידיים",
+    "גב תחתון שמתרומם מהרצפה"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=6Xw3hR97tpA",
+    "title": "Want Better Abs? Do This Kettlebell Exercise",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "dead-bug",
+   "harder": null,
+   "dose": "3 סטים של 10"
+  },
+  "halo-pullover": {
+   "key": "halo-pullover",
+   "name": "הלו ופולאובר",
+   "area": "core",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "overhead",
+    "floor",
+    "neck"
+   ],
+   "cue": "הלו לכל כיוון ואז פולאובר. זו חזרה אחת",
+   "cues": [
+    "הלו צמוד לראש, ואז שכיבה ופולאובר",
+    "הבטן תופסת את הפעמון מאחור"
+   ],
+   "mistakes": [
+    "לאבד את הנעילה של הבטן בהלו"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=jXhCXuM-KQk",
+    "title": "The Simplest Upper Body Workout Ever",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "halo",
+   "harder": null,
+   "dose": "3 סטים של 8"
+  },
+  "knee-raise": {
+   "key": "knee-raise",
+   "name": "הרמות ברכיים בתלייה",
+   "area": "core",
+   "needs": [
+    "pullup-bar"
+   ],
+   "tags": [
+    "hang",
+    "grip"
+   ],
+   "cue": "הבטן מרימה, לא התנופה",
+   "cues": [
+    "תלייה פעילה, הכתפיים למטה",
+    "מגלגלים את האגן למעלה בסוף"
+   ],
+   "mistakes": [
+    "להתנדנד בין חזרות"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": "dead-bug",
+   "harder": "leg-raise",
+   "dose": "3 סטים של 8"
+  },
+  "leg-raise": {
+   "key": "leg-raise",
+   "name": "הרמות רגליים בתלייה",
+   "area": "core",
+   "needs": [
+    "pullup-bar"
+   ],
+   "tags": [
+    "hang",
+    "grip"
+   ],
+   "cue": "נקי? עוברים לבהונות למוט",
+   "cues": [
+    "תלייה פעילה, הכתפיים למטה",
+    "מרימים עם הבטן, האגן מתגלגל למעלה",
+    "יורדים לאט, בלי נדנוד"
+   ],
+   "mistakes": [
+    "להניף את הרגליים בתנופה מהגב",
+    "להתנדנד בין חזרות"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+    "title": "How To Build A Superhero Physique",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 15
+   },
+   "easier": "knee-raise",
+   "harder": "toes-to-bar",
+   "dose": "3 סטים של 8"
+  },
+  "toes-to-bar": {
+   "key": "toes-to-bar",
+   "name": "בהונות למוט",
+   "area": "core",
+   "needs": [
+    "pullup-bar"
+   ],
+   "tags": [
+    "hang",
+    "grip",
+    "spine-flexion"
+   ],
+   "cue": "לא יוצא נקי? הרמות רגליים ישרות, ואם גם זה קשה, הרמות ברכיים",
+   "cues": [
+    "תלייה פעילה, מושכים את המוט קצת למטה",
+    "מגלגלים את האגן ומביאים את הבהונות למוט",
+    "יורדים בשליטה"
+   ],
+   "mistakes": [
+    "תנופה מהגב",
+    "רגליים שנופלות ומשאירות נדנוד"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+    "title": "How To Build A Superhero Physique",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "reps",
+    "clean": 3,
+    "cap": 12
+   },
+   "easier": "leg-raise",
+   "harder": null,
+   "dose": "3 סטים של 6"
+  },
+  "l-sit": {
+   "key": "l-sit",
+   "name": "החזקת L במקבילים",
+   "area": "core",
+   "needs": [
+    "dip-bars"
+   ],
+   "tags": [
+    "shoulder-end-range"
+   ],
+   "cue": "לא מחזיקים? רגל אחת כפופה, ומחליפים",
+   "cues": [
+    "הכתפיים למטה, הידיים ישרות",
+    "הרגליים ישרות ומקבילות לרצפה"
+   ],
+   "mistakes": [
+    "כתפיים שעולות לאוזניים",
+    "גב עגול"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=9KIC0aASpgw",
+    "title": "This Is How I Built My Upper Body",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": null,
+   "progress": {
+    "kind": "none"
+   },
+   "easier": "hollow",
+   "harder": null,
+   "dose": "3 החזקות של 15 שניות"
+  },
+  "getup-half": {
+   "key": "getup-half",
+   "name": "גט-אפ חלקי",
+   "area": "core",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "overhead",
+    "floor"
+   ],
+   "cue": "רק עד ישיבה על כף היד, ובחזרה",
+   "cues": [
+    "העיניים על הפעמון כל הזמן, היד נעולה",
+    "מרפק, ואז יד. לאט"
+   ],
+   "mistakes": [
+    "להאיץ כדי לגמור"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=pO1OgmjhUYE",
+    "title": "The Turkish Get-Up In 5 Simple Steps",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "dead-bug",
+   "harder": "getup",
+   "dose": "3 סטים של 2 לכל צד"
+  },
+  "getup": {
+   "key": "getup",
+   "name": "גט-אפ טורקי",
+   "area": "full",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "overhead",
+    "floor",
+    "single-leg"
+   ],
+   "cue": "לאט ומושלם. לומדים קודם בלי משקל",
+   "cues": [
+    "העיניים על הפעמון כל הזמן, היד נעולה",
+    "מרפק, יד, גשר, ברך, עמידה. וחזרה באותו סדר"
+   ],
+   "mistakes": [
+    "להאיץ כדי לגמור",
+    "מרפק שמתכופף מתחת לפעמון"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=pO1OgmjhUYE",
+    "title": "The Turkish Get-Up In 5 Simple Steps",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "getup-half",
+   "harder": null,
+   "dose": "3 סטים של 1 לכל צד"
+  },
+  "suitcase": {
+   "key": "suitcase",
+   "name": "הליכת מזוודה",
+   "area": "carry",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "grip"
+   ],
+   "cue": "פעמון אחד בצד. הבטן לא נותנת לגוף ליפול לצד",
+   "cues": [
+    "עומדים זקוף, הכתף של הפעמון לא צונחת",
+    "נושמים מהאף, העיניים קדימה"
+   ],
+   "mistakes": [
+    "להיטות לצד של הפעמון",
+    "ללכת מהר כדי לגמור"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=0I2TxOj6080",
+    "title": "Take Your Kettlebell For A Walk",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 8,
+    "medium": 16,
+    "strong": 24
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": null,
+   "harder": null,
+   "dose": "3 הליכות של 40 צעדים לכל יד"
+  },
+  "farmer-db": {
+   "key": "farmer-db",
+   "name": "הליכת איכר",
+   "area": "carry",
+   "needs": [
+    "dumbbells"
+   ],
+   "tags": [
+    "grip"
+   ],
+   "cue": "משקולת בכל יד, הליכה זקופה ושקטה",
+   "cues": [
+    "כתפיים למטה, צעדים קצרים"
+   ],
+   "mistakes": [
+    "להתנדנד מצד לצד"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 4,
+    "medium": 10,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 2
+   },
+   "easier": null,
+   "harder": null,
+   "dose": "3 הליכות של 40 צעדים"
+  },
+  "row-chair": {
+   "key": "row-chair",
+   "name": "חתירה עם תמיכה בכיסא",
+   "area": "pull",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [],
+   "cue": "יד וברך על כיסא יציב או ספה. הגב נח, השכמה עובדת",
+   "cues": [
+    "הגב ישר ומקביל כמעט לרצפה",
+    "מושכים את המרפק לכיס, עצירה קצרה",
+    "יורדים לאט עד יישור מלא"
+   ],
+   "mistakes": [
+    "לסובב את הגו כדי להרים",
+    "כיסא עם גלגלים"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 6,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 4
+   },
+   "easier": "band-row",
+   "harder": "row",
+   "dose": "3 סטים של 8 לכל צד"
+  },
+  "floor-press-kb": {
+   "key": "floor-press-kb",
+   "name": "לחיצת חזה מהרצפה עם קטלבל",
+   "area": "push",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "floor"
+   ],
+   "cue": "שוכבים על הגב, פעמון אחד. הרצפה עוצרת את המרפק",
+   "cues": [
+    "מרימים את הפעמון לחזה בשתי ידיים",
+    "המרפק בזווית של חצי דרך מהגוף",
+    "שורש כף היד ישר"
+   ],
+   "mistakes": [
+    "להטיח את המרפק ברצפה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 6,
+    "medium": 12,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 4
+   },
+   "easier": "pushup-incline",
+   "harder": "press-half-kneel",
+   "dose": "3 סטים של 8 לכל יד"
+  },
+  "goblet-box": {
+   "key": "goblet-box",
+   "name": "גובלט סקוואט לכיסא",
+   "area": "legs",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [],
+   "cue": "יורדים עד שנוגעים בכיסא וקמים. הכיסא קובע את העומק",
+   "cues": [
+    "הפעמון צמוד לחזה",
+    "נוגעים בכיסא, לא נופלים עליו",
+    "הברכיים בכיוון הבהונות"
+   ],
+   "mistakes": [
+    "להתיישב ולהרפות",
+    "ברכיים שקורסות פנימה"
+   ],
+   "video": null,
+   "start_kg": {
+    "light": 6,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "reps_then_kg",
+    "clean": 3,
+    "cap": 12,
+    "step_kg": 4
+   },
+   "easier": "sit-to-stand",
+   "harder": "goblet",
+   "dose": "3 סטים של 8"
+  },
+  "thruster": {
+   "key": "thruster",
+   "name": "תראסטר",
+   "area": "full",
+   "needs": [
+    "kettlebell"
+   ],
+   "tags": [
+    "overhead",
+    "deep-knee"
+   ],
+   "cue": "סקוואט שעולה ישר לתוך הלחיצה, תנועה אחת",
+   "cues": [
+    "התנופה מהרגליים דוחפת את הפעמון למעלה",
+    "נשיפה בנעילה למעלה"
+   ],
+   "mistakes": [
+    "לעצור למעלה מהסקוואט ורק אז ללחוץ"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=rI2wX9ixS1k",
+    "title": "The 6 Main Kettlebell Movements",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 6,
+    "medium": 12,
+    "strong": 20
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "goblet",
+   "harder": null,
+   "dose": "3 סטים של 5 לכל צד"
+  },
+  "clean-squat-2": {
+   "key": "clean-squat-2",
+   "name": "סווינג, קלין וסקוואט כפול",
+   "area": "full",
+   "needs": [
+    "kettlebell-pair"
+   ],
+   "tags": [
+    "ballistic",
+    "deep-knee",
+    "spine-load",
+    "grip"
+   ],
+   "cue": "סווינג אחד, קלין לראק, סקוואט. זו חזרה אחת",
+   "cues": [
+    "בראק המרפקים צמודים לגוף והפעמונים נחים על האמות",
+    "נשיפה חדה בכל מאמץ"
+   ],
+   "mistakes": [
+    "פעמונים שנחבטים באמות, סימן שמושכים עם הידיים",
+    "לשבור את הבטן בראק כשמתעייפים"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=acPPS2jfhj4",
+    "title": "Bodybuilders Can't Complete This Workout",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 6,
+    "medium": 10,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "goblet",
+   "harder": null,
+   "dose": "3 סטים של 3"
+  },
+  "clean-thruster-2": {
+   "key": "clean-thruster-2",
+   "name": "סווינג, קלין ותראסטר כפול",
+   "area": "full",
+   "needs": [
+    "kettlebell-pair"
+   ],
+   "tags": [
+    "ballistic",
+    "overhead",
+    "deep-knee",
+    "spine-load",
+    "grip"
+   ],
+   "cue": "סווינג, קלין, ותראסטר אחד. זו חזרה אחת",
+   "cues": [
+    "הסקוואט עולה ישר לתוך הלחיצה",
+    "נשיפה חדה בכל מאמץ"
+   ],
+   "mistakes": [
+    "פעמונים שנחבטים באמות",
+    "לשבור את הבטן בראק כשמתעייפים"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=BJWpoB-l8jA",
+    "title": "You're neglecting one of these...",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 6,
+    "medium": 10,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "clean-squat-2",
+   "harder": null,
+   "dose": "3 סטים של 3"
+  },
+  "clean-press-2": {
+   "key": "clean-press-2",
+   "name": "קלין ולחיצה כפול",
+   "area": "full",
+   "needs": [
+    "kettlebell-pair"
+   ],
+   "tags": [
+    "ballistic",
+    "overhead",
+    "spine-load",
+    "grip"
+   ],
+   "cue": "קלין לפני כל לחיצה",
+   "cues": [
+    "הפעמונים נוחתים רך על האמות",
+    "ישבן ובטן נעולים בלחיצה"
+   ],
+   "mistakes": [
+    "פעמונים שנחבטים באמות",
+    "קשת בגב כדי לסיים"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+    "title": "Two Kettlebells Will Transform Your Body",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 6,
+    "medium": 10,
+    "strong": 16
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "press",
+   "harder": null,
+   "dose": "3 סטים של 5"
+  },
+  "flow-300": {
+   "key": "flow-300",
+   "name": "זרימת 300",
+   "area": "full",
+   "needs": [
+    "kettlebell",
+    "floor-space"
+   ],
+   "tags": [
+    "overhead",
+    "floor",
+    "neck",
+    "grip"
+   ],
+   "cue": "סבב: 10 הליקופטר לכל כיוון, 10 הלו לכל כיוון, 10 פולאובר. רושמים זמן",
+   "cues": [
+    "פעמון אחד, בלי להניח אותו בתוך הסבב",
+    "הבטן נעולה בכל הסיבובים",
+    "הפולאובר נפיץ, הבטן תופסת את הפעמון"
+   ],
+   "mistakes": [
+    "לרוץ ולאבד טווח בהלו",
+    "לנוח באמצע סבב"
+   ],
+   "video": {
+    "url": "https://www.youtube.com/watch?v=LP17xxZ1iRs",
+    "title": "This Kettlebell Flow Will Blow Up Your Upper Body",
+    "channel": "Trevorsinstinct"
+   },
+   "start_kg": {
+    "light": 4,
+    "medium": 8,
+    "strong": 12
+   },
+   "progress": {
+    "kind": "kg",
+    "clean": 3,
+    "step_kg": 4
+   },
+   "easier": "halo-pullover",
+   "harder": null,
+   "dose": "3 סבבים של 50"
+  },
+  "march": {
+   "key": "march",
+   "name": "צעידה במקום",
+   "area": "full",
+   "needs": [],
+   "tags": [],
+   "cue": "ברכיים גבוהות, קצב שאפשר לדבר בו",
+   "cues": [
+    "עומדים זקוף, הידיים עובדות"
+   ],
+   "mistakes": [
+    "להתנתק ולרוץ"
+   ],
+   "video": null,
+   "start_kg": null,
+   "progress": {
+    "kind": "none"
+   },
+   "easier": null,
+   "harder": null,
+   "dose": "3 דקות"
+  }
+ },
+ "workouts": [
+  {
+   "id": "kb-hundred",
+   "level": "medium",
+   "who": "מי שהסווינג שלו נקי ורוצה אימון קצר וקצבי",
+   "key": "kb-hundred",
+   "name": "סווינג, שכיבות וגובלט",
+   "focus": "סווינג · שכיבות · רגליים",
+   "accent": "clay",
+   "minutes": 33,
+   "tags": [
+    "כל הגוף",
+    "פעמון אחד"
+   ],
+   "source": "library:kb-hundred",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing",
+     "name": "סווינג דו-ידני",
+     "area": "hinge",
+     "dose": "10 סטים של 10",
+     "sets": 10,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "נקישה מהירכיים, לא הרמה בידיים. סט נגמר כשהמהירות יורדת",
+     "cues": [
+      "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+      "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+      "נשיפה חדה למעלה, שאיפה בירידה"
+     ],
+     "mistakes": [
+      "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+      "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+      "להמשיך סט כשהמהירות כבר ירדה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup-fast",
+     "name": "שכיבות סמיכה נפיצות",
+     "area": "push",
+     "dose": "10 סטים של 10",
+     "sets": 10,
+     "reps": 10,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor",
+      "ballistic"
+     ],
+     "cue": "מיד אחרי כל סט סווינג. קשה? שכיבות רגילות",
+     "cues": [
+      "גוף אחד ישר מהראש לעקב",
+      "דוחפים מהר, הידיים כמעט עוזבות את הרצפה"
+     ],
+     "mistakes": [
+      "אגן שצונח או קופץ למעלה",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 15
+     }
+    },
+    {
+     "key": "goblet",
+     "name": "גובלט סקוואט",
+     "area": "legs",
+     "dose": "10 דקות, 8 בכל דקה",
+     "sets": 10,
+     "reps": 8,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ],
+     "cue": "הפעמון צמוד לחזה, יורדים עמוק ולאט",
+     "cues": [
+      "הפעמון צמוד לחזה, המרפקים יורדים בין הברכיים",
+      "ברכיים החוצה, עמוק ולאט",
+      "קמים עם נשיפה, ישבן נעול למעלה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+      "title": "Skinny Legs? Start Doing This",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "100 ו-100",
+     "minutes": 18,
+     "format": "10 סבבים: 10 סווינג ומיד 10 שכיבות, 30 שניות מנוחה",
+     "exercises": [
+      "swing",
+      "pushup-fast"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       20,
+       30,
+       45
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 30
+     },
+     "for_time": false
+    },
+    {
+     "title": "גמר, גובלט",
+     "minutes": 10,
+     "format": "8 גובלט בתחילת כל דקה, 10 דקות",
+     "exercises": [
+      "goblet"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 10,
+      "stations": [
+       "goblet"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-opener",
+   "level": "medium",
+   "who": "מי שיש לו פעמון אחד וחצי שעה",
+   "key": "kb-opener",
+   "name": "פרוטוקול הפתיחה",
+   "focus": "סווינג · לחיצה · רגליים · שכיבות",
+   "accent": "tide",
+   "minutes": 33,
+   "tags": [
+    "כל הגוף",
+    "פעמון אחד"
+   ],
+   "source": "library:kb-opener",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing",
+     "name": "סווינג דו-ידני",
+     "area": "hinge",
+     "dose": "10 בכל סבב",
+     "sets": 6,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "נקישה מהירכיים, לא הרמה בידיים. סט נגמר כשהמהירות יורדת",
+     "cues": [
+      "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+      "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+      "נשיפה חדה למעלה, שאיפה בירידה"
+     ],
+     "mistakes": [
+      "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+      "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+      "להמשיך סט כשהמהירות כבר ירדה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "press",
+     "name": "לחיצה ביד אחת",
+     "area": "shoulders",
+     "dose": "5 לכל יד בכל סבב",
+     "sets": 6,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 12,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead"
+     ],
+     "cue": "ישבן ובטן נעולים לפני שהפעמון זז",
+     "cues": [
+      "ישבן ובטן נעולים לפני שהפעמון זז",
+      "המרפק מתחת לפעמון כל הדרך, האמה אנכית",
+      "נשיפה בנעילה למעלה, הזרוע ליד האוזן"
+     ],
+     "mistakes": [
+      "קשת בגב התחתון כשהיד מתעייפת",
+      "דחיפה מהרגליים כדי לסגור חזרה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=zXG0BwEqNVs",
+      "title": "How To Fix Your Kettlebell Press Instantly",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "rack-squat",
+     "name": "סקוואט בראק",
+     "area": "legs",
+     "dose": "5 לכל צד בכל סבב",
+     "sets": 6,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ],
+     "cue": "הפעמון בראק בצד אחד, הגוף נשאר ישר. מחליפים צד",
+     "cues": [
+      "המרפק צמוד לגוף והפעמון נח על האמה",
+      "ברכיים החוצה, יורדים לאט"
+     ],
+     "mistakes": [
+      "להיטות לצד של הפעמון",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=rI2wX9ixS1k",
+      "title": "The 6 Main Kettlebell Movements",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup",
+     "name": "שכיבות סמיכה",
+     "area": "push",
+     "dose": "חצי מהמקסימום שלכם",
+     "sets": 6,
+     "reps": 10,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor"
+     ],
+     "cue": "חצי ממה שאתם מסוגלים. לא לכשל",
+     "cues": [
+      "גוף אחד ישר, בטן וישבן נעולים",
+      "החזה כמעט נוגע ברצפה, יישור מלא למעלה"
+     ],
+     "mistakes": [
+      "אגן שצונח כשמתעייפים",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 20
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "סבבים",
+     "minutes": 28,
+     "format": "6 סבבים בקצב שלכם. יותר מ-6 נקיים? עולים משקל",
+     "exercises": [
+      "swing",
+      "press",
+      "rack-squat",
+      "pushup"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       30,
+       60,
+       90
+      ]
+     },
+     "rest": {
+      "between": 15,
+      "after": 60
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-twenty",
+   "level": "medium",
+   "who": "מי שיש לו פחות מחצי שעה",
+   "key": "kb-twenty",
+   "name": "נוסחת עשרים הדקות",
+   "focus": "סווינג · רגליים · לחיצה",
+   "accent": "umbra",
+   "minutes": 26,
+   "tags": [
+    "כל הגוף",
+    "פעמון אחד",
+    "קצר"
+   ],
+   "source": "library:kb-twenty",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing-1",
+     "name": "סווינג ביד אחת",
+     "area": "hinge",
+     "dose": "7 סבבים של 8 לכל יד",
+     "sets": 7,
+     "reps": 8,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "אותו סווינג, יד אחת. מחליפים יד בתוך אותו סט",
+     "cues": [
+      "הכתף ארוזה, הגו לא מסתובב אחרי הפעמון",
+      "היד החופשית זזה עם הגוף",
+      "נשיפה חדה למעלה"
+     ],
+     "mistakes": [
+      "לסובב את הגו אחרי הפעמון",
+      "כתף שנמשכת קדימה בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "goblet",
+     "name": "גובלט סקוואט",
+     "area": "legs",
+     "dose": "7 סטים של 10",
+     "sets": 7,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ],
+     "cue": "הפעמון צמוד לחזה, יורדים עמוק ולאט",
+     "cues": [
+      "הפעמון צמוד לחזה, המרפקים יורדים בין הברכיים",
+      "ברכיים החוצה, עמוק ולאט",
+      "קמים עם נשיפה, ישבן נעול למעלה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+      "title": "Skinny Legs? Start Doing This",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "press",
+     "name": "לחיצה ביד אחת",
+     "area": "shoulders",
+     "dose": "7 סטים של 5 לכל יד",
+     "sets": 7,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 12,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead"
+     ],
+     "cue": "ישבן ובטן נעולים לפני שהפעמון זז",
+     "cues": [
+      "ישבן ובטן נעולים לפני שהפעמון זז",
+      "המרפק מתחת לפעמון כל הדרך, האמה אנכית",
+      "נשיפה בנעילה למעלה, הזרוע ליד האוזן"
+     ],
+     "mistakes": [
+      "קשת בגב התחתון כשהיד מתעייפת",
+      "דחיפה מהרגליים כדי לסגור חזרה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=zXG0BwEqNVs",
+      "title": "How To Fix Your Kettlebell Press Instantly",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "21 דקות, שלוש תחנות",
+     "minutes": 21,
+     "format": "דקה 1 סווינג ביד אחת, דקה 2 גובלט, דקה 3 לחיצה. 7 סבבים",
+     "exercises": [
+      "swing-1",
+      "goblet",
+      "press"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 21,
+      "stations": [
+       "swing-1",
+       "goblet",
+       "press"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-one-bell",
+   "level": "medium",
+   "who": "מי שרוצה דחיפה, משיכה ורגליים עם פעמון אחד",
+   "key": "kb-one-bell",
+   "name": "קטלבל אחד הוא חדר כושר",
+   "focus": "סווינג · שכיבות · רגליים · גב",
+   "accent": "moss",
+   "minutes": 25,
+   "tags": [
+    "כל הגוף",
+    "פעמון אחד",
+    "קצר"
+   ],
+   "source": "library:kb-one-bell",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing-1",
+     "name": "סווינג ביד אחת",
+     "area": "hinge",
+     "dose": "5 סבבים של 8 לכל יד",
+     "sets": 5,
+     "reps": 8,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "אותו סווינג, יד אחת. מחליפים יד בתוך אותו סט",
+     "cues": [
+      "הכתף ארוזה, הגו לא מסתובב אחרי הפעמון",
+      "היד החופשית זזה עם הגוף",
+      "נשיפה חדה למעלה"
+     ],
+     "mistakes": [
+      "לסובב את הגו אחרי הפעמון",
+      "כתף שנמשכת קדימה בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup",
+     "name": "שכיבות סמיכה",
+     "area": "push",
+     "dose": "5 סטים של 12",
+     "sets": 5,
+     "reps": 12,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor"
+     ],
+     "cue": "מספר שאפשר להחזיק את כל 20 הדקות",
+     "cues": [
+      "גוף אחד ישר, בטן וישבן נעולים",
+      "החזה כמעט נוגע ברצפה, יישור מלא למעלה"
+     ],
+     "mistakes": [
+      "אגן שצונח כשמתעייפים",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 20
+     }
+    },
+    {
+     "key": "thruster",
+     "name": "תראסטר",
+     "area": "full",
+     "dose": "5 סטים של 5 לכל צד",
+     "sets": 5,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead",
+      "deep-knee"
+     ],
+     "cue": "סקוואט שעולה ישר לתוך הלחיצה, תנועה אחת",
+     "cues": [
+      "התנופה מהרגליים דוחפת את הפעמון למעלה",
+      "נשיפה בנעילה למעלה"
+     ],
+     "mistakes": [
+      "לעצור למעלה מהסקוואט ורק אז ללחוץ"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=rI2wX9ixS1k",
+      "title": "The 6 Main Kettlebell Movements",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "row",
+     "name": "חתירה ביד אחת",
+     "area": "pull",
+     "dose": "5 סטים של 5 לכל צד",
+     "sets": 5,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "spine-load"
+     ],
+     "cue": "היד השנייה נשענת על הברך או על ספסל",
+     "cues": [
+      "גב ישר, מושכים את המרפק לכיס",
+      "עצירה קצרה למעלה, השכמה נסגרת"
+     ],
+     "mistakes": [
+      "לסובב את הגו כדי לזרוק את הפעמון למעלה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=tmX3UZEQdoI",
+      "title": "One Kettlebell = An Entire Gym",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 12,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "20 דקות, ארבע תחנות",
+     "minutes": 20,
+     "format": "דקה 1 סווינג, דקה 2 שכיבות, דקה 3 תראסטר, דקה 4 חתירה. 5 סבבים",
+     "exercises": [
+      "swing-1",
+      "pushup",
+      "thruster",
+      "row"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 20,
+      "stations": [
+       "swing-1",
+       "pushup",
+       "thruster",
+       "row"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-ladder",
+   "level": "strong",
+   "who": "מי שהסווינג שלו חלק גם כשהוא עייף",
+   "key": "kb-ladder",
+   "name": "סולם הסווינג",
+   "focus": "סווינג · שכיבות · רגליים",
+   "accent": "clay",
+   "minutes": 30,
+   "tags": [
+    "סווינג",
+    "פעמון אחד"
+   ],
+   "source": "library:kb-ladder",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing",
+     "name": "סווינג דו-ידני",
+     "area": "hinge",
+     "dose": "5 בדקה, ומדקה 6 עולים בחזרה",
+     "sets": 15,
+     "reps": null,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "חמש הדקות הראשונות הן החימום. בין הסטים נושמים רק מהאף",
+     "cues": [
+      "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+      "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+      "נשיפה חדה למעלה, שאיפה בירידה"
+     ],
+     "mistakes": [
+      "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+      "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+      "להמשיך סט כשהמהירות כבר ירדה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup",
+     "name": "שכיבות סמיכה",
+     "area": "push",
+     "dose": "5 סטים של 15",
+     "sets": 5,
+     "reps": 15,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor"
+     ],
+     "cue": "אותו טווח בכל חזרה. עוצרים שתיים לפני הכשל",
+     "cues": [
+      "גוף אחד ישר, בטן וישבן נעולים",
+      "החזה כמעט נוגע ברצפה, יישור מלא למעלה"
+     ],
+     "mistakes": [
+      "אגן שצונח כשמתעייפים",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 20
+     }
+    },
+    {
+     "key": "goblet",
+     "name": "גובלט סקוואט",
+     "area": "legs",
+     "dose": "5 סטים של 10",
+     "sets": 5,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ],
+     "cue": "הפעמון צמוד לחזה, יורדים עמוק ולאט",
+     "cues": [
+      "הפעמון צמוד לחזה, המרפקים יורדים בין הברכיים",
+      "ברכיים החוצה, עמוק ולאט",
+      "קמים עם נשיפה, ישבן נעול למעלה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+      "title": "Skinny Legs? Start Doing This",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "סולם, 15 דקות",
+     "minutes": 15,
+     "format": "5 בכל דקה עד דקה 5, ומשם חזרה אחת יותר בכל דקה עד 15",
+     "exercises": [
+      "swing"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 15,
+      "stations": [
+       "swing"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "גמר, 10 דקות",
+     "minutes": 10,
+     "format": "דקה אי-זוגית שכיבות, דקה זוגית גובלט",
+     "exercises": [
+      "pushup",
+      "goblet"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 10,
+      "stations": [
+       "pushup",
+       "goblet"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-mass",
+   "level": "strong",
+   "who": "מי שיש לו שני פעמונים שווים ומוט מתח",
+   "key": "kb-mass",
+   "name": "מסה בעשרים וארבע דקות",
+   "focus": "רגליים · לחיצה · מתח",
+   "accent": "umbra",
+   "minutes": 29,
+   "tags": [
+    "שני פעמונים",
+    "מתח"
+   ],
+   "source": "library:kb-mass",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "front-squat-2",
+     "name": "סקוואט קדמי כפול",
+     "area": "legs",
+     "dose": "8 דקות, 5 בכל דקה",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "deep-knee",
+      "spine-load"
+     ],
+     "cue": "שני פעמונים שווים. קלין אחד ואז הסקוואטים",
+     "cues": [
+      "קלין אחד לראק בתחילת הסט",
+      "בטן נעולה, יורדים לאט ועמוק",
+      "קמים עם נשיפה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "press-2",
+     "name": "לחיצה כפולה",
+     "area": "shoulders",
+     "dose": "8 דקות, 5 בכל דקה",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 10,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "overhead",
+      "spine-load"
+     ],
+     "cue": "שני פעמונים שווים. קלין אחד ואז הלחיצות",
+     "cues": [
+      "קלין אחד לראק בתחילת הסט",
+      "שני הפעמונים עולים יחד, האמות אנכיות",
+      "ישבן ובטן נעולים, נשיפה למעלה"
+     ],
+     "mistakes": [
+      "קשת בגב כדי לסיים חזרה",
+      "פעמונים שנחבטים באמות בקלין"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pullup",
+     "name": "מתח במשקל גוף",
+     "area": "pull",
+     "dose": "8 דקות, 5 בכל דקה",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead"
+     ],
+     "cue": "במשקל גוף בלבד. לא יוצא נקי? 3 בדקה",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+      "יורדים לאט עד יישור מלא"
+     ],
+     "mistakes": [
+      "חצי טווח בסוף הסט כדי לסגור מספר",
+      "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+      "title": "How To Build A Superhero Physique",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 12
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "רגליים, 8 דקות",
+     "minutes": 8,
+     "format": "5 סקוואטים קדמיים בתחילת כל דקה",
+     "exercises": [
+      "front-squat-2"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 8,
+      "stations": [
+       "front-squat-2"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "לחיצה, 8 דקות",
+     "minutes": 8,
+     "format": "5 לחיצות כפולות בתחילת כל דקה",
+     "exercises": [
+      "press-2"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 8,
+      "stations": [
+       "press-2"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "מתח, 8 דקות",
+     "minutes": 8,
+     "format": "5 מתח בתחילת כל דקה",
+     "exercises": [
+      "pullup"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 8,
+      "stations": [
+       "pullup"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-breaker",
+   "level": "strong",
+   "who": "מי ששולט בקלין כפול",
+   "key": "kb-breaker",
+   "name": "האימון שמפיל בודיבילדרים",
+   "focus": "כתפיים · כל הגוף · רגליים",
+   "accent": "pulse",
+   "minutes": 30,
+   "tags": [
+    "שני פעמונים",
+    "כתפיים"
+   ],
+   "source": "library:kb-breaker",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "bottoms-up",
+     "name": "לחיצה הפוכה",
+     "area": "shoulders",
+     "dose": "4 סטים של 5 לכל צד",
+     "sets": 4,
+     "reps": 5,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead",
+      "grip"
+     ],
+     "cue": "הפעמון הפוך, התחתית למעלה. מתחילים קל מאוד",
+     "cues": [
+      "אחיזה חזקה, המרפק מתחת לפעמון",
+      "לאט ובשליטה, כל הגוף מגיב לפעמון"
+     ],
+     "mistakes": [
+      "להתחיל כבד מדי ולאבד את הפעמון בדרך למעלה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=bFx2Nqf_HtM",
+      "title": "Why I Swear By This Shoulder Exercise",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "clean-squat-2",
+     "name": "סווינג, קלין וסקוואט כפול",
+     "area": "full",
+     "dose": "דקות אי-זוגיות, 3 חזרות",
+     "sets": 10,
+     "reps": 3,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 10,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "ballistic",
+      "deep-knee",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "סווינג אחד, קלין לראק, סקוואט. זו חזרה אחת",
+     "cues": [
+      "בראק המרפקים צמודים לגוף והפעמונים נחים על האמות",
+      "נשיפה חדה בכל מאמץ"
+     ],
+     "mistakes": [
+      "פעמונים שנחבטים באמות, סימן שמושכים עם הידיים",
+      "לשבור את הבטן בראק כשמתעייפים"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=acPPS2jfhj4",
+      "title": "Bodybuilders Can't Complete This Workout",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "lunge-rack",
+     "name": "לאנג׳ בראק",
+     "area": "legs",
+     "dose": "דקות זוגיות, 5 לכל צד",
+     "sets": 10,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "single-leg"
+     ],
+     "cue": "פעמון אחד בראק, צעד ארוך. מחליפים צד",
+     "cues": [
+      "צעד ארוך, הברך האחורית כמעט נוגעת ברצפה",
+      "הגו זקוף, הפעמון צמוד"
+     ],
+     "mistakes": [
+      "ברך קדמית שקורסת פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=acPPS2jfhj4",
+      "title": "Bodybuilders Can't Complete This Workout",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "פתיחה, לחיצה הפוכה",
+     "minutes": 5,
+     "format": "4 סטים לכל צד, 30 שניות בין סטים",
+     "exercises": [
+      "bottoms-up"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       30,
+       45
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 30
+     },
+     "for_time": false
+    },
+    {
+     "title": "20 דקות, שתי תחנות",
+     "minutes": 20,
+     "format": "דקה אי-זוגית סווינג קלין וסקוואט, דקה זוגית לאנג׳",
+     "exercises": [
+      "clean-squat-2",
+      "lunge-rack"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 20,
+      "stations": [
+       "clean-squat-2",
+       "lunge-rack"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-ready",
+   "level": "strong",
+   "who": "מי שרוצה כוח, אוויר וטווח תנועה באימון אחד",
+   "key": "kb-ready",
+   "name": "מוכן לכל דבר",
+   "focus": "סווינג · כל הגוף · טווח תנועה",
+   "accent": "fathom",
+   "minutes": 31,
+   "tags": [
+    "שני פעמונים",
+    "טווח תנועה"
+   ],
+   "source": "library:kb-ready",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing-1",
+     "name": "סווינג ביד אחת",
+     "area": "hinge",
+     "dose": "10 סטים של 5 לכל יד",
+     "sets": 10,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "100 חזרות ביחד. כל סט הוא 5 לכל יד",
+     "cues": [
+      "הכתף ארוזה, הגו לא מסתובב אחרי הפעמון",
+      "היד החופשית זזה עם הגוף",
+      "נשיפה חדה למעלה"
+     ],
+     "mistakes": [
+      "לסובב את הגו אחרי הפעמון",
+      "כתף שנמשכת קדימה בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "clean-thruster-2",
+     "name": "סווינג, קלין ותראסטר כפול",
+     "area": "full",
+     "dose": "10 דקות, 3 בכל דקה",
+     "sets": 10,
+     "reps": 3,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 10,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "ballistic",
+      "overhead",
+      "deep-knee",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "סווינג, קלין, ותראסטר אחד. זו חזרה אחת",
+     "cues": [
+      "הסקוואט עולה ישר לתוך הלחיצה",
+      "נשיפה חדה בכל מאמץ"
+     ],
+     "mistakes": [
+      "פעמונים שנחבטים באמות",
+      "לשבור את הבטן בראק כשמתעייפים"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=BJWpoB-l8jA",
+      "title": "You're neglecting one of these...",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "windmill",
+     "name": "וינדמיל לסקוואט מעל הראש",
+     "area": "mobility",
+     "dose": "6 דקות, צד מתחלף",
+     "sets": 6,
+     "reps": 5,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 6,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead",
+      "deep-knee"
+     ],
+     "cue": "קל ואיטי. דקה של טווח תנועה, לא של כוח",
+     "cues": [
+      "העיניים על הפעמון כל הזמן",
+      "בטן נעולה, הגב ישר, יורדים לאט",
+      "עולים ויורדים לסקוואט כשהפעמון נעול למעלה"
+     ],
+     "mistakes": [
+      "לכופף את המרפק של היד שמחזיקה את הפעמון"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=7rN82eBJRPs",
+      "title": "Kettlebell Beginner Flow",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "100 סווינג ביד אחת",
+     "minutes": 10,
+     "format": "10 סטים של 5 לכל יד, נחים כמה שצריך. רושמים זמן",
+     "exercises": [
+      "swing-1"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       15,
+       30,
+       45
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 30
+     },
+     "for_time": true
+    },
+    {
+     "title": "10 דקות, כל הגוף",
+     "minutes": 10,
+     "format": "3 חזרות בתחילת כל דקה",
+     "exercises": [
+      "clean-thruster-2"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 10,
+      "stations": [
+       "clean-thruster-2"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "6 דקות, טווח תנועה",
+     "minutes": 6,
+     "format": "5 חזרות בכל דקה, צד מתחלף",
+     "exercises": [
+      "windmill"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 6,
+      "stations": [
+       "windmill"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-two-bells",
+   "level": "strong",
+   "who": "מי שיש לו שני פעמונים שווים ומעט זמן",
+   "key": "kb-two-bells",
+   "name": "שני פעמונים, 21 דקות",
+   "focus": "סווינג · רגליים · לחיצה",
+   "accent": "tide",
+   "minutes": 26,
+   "tags": [
+    "שני פעמונים",
+    "קצר"
+   ],
+   "source": "library:kb-two-bells",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing-1",
+     "name": "סווינג ביד אחת",
+     "area": "hinge",
+     "dose": "7 סבבים של 5 לכל יד",
+     "sets": 7,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "אותו סווינג, יד אחת. מחליפים יד בתוך אותו סט",
+     "cues": [
+      "הכתף ארוזה, הגו לא מסתובב אחרי הפעמון",
+      "היד החופשית זזה עם הגוף",
+      "נשיפה חדה למעלה"
+     ],
+     "mistakes": [
+      "לסובב את הגו אחרי הפעמון",
+      "כתף שנמשכת קדימה בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "front-squat-2",
+     "name": "סקוואט קדמי כפול",
+     "area": "legs",
+     "dose": "7 סטים של 5",
+     "sets": 7,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "deep-knee",
+      "spine-load"
+     ],
+     "cue": "שני פעמונים שווים. קלין אחד ואז הסקוואטים",
+     "cues": [
+      "קלין אחד לראק בתחילת הסט",
+      "בטן נעולה, יורדים לאט ועמוק",
+      "קמים עם נשיפה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "clean-press-2",
+     "name": "קלין ולחיצה כפול",
+     "area": "full",
+     "dose": "7 סטים של 5",
+     "sets": 7,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 10,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "ballistic",
+      "overhead",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "קלין לפני כל לחיצה",
+     "cues": [
+      "הפעמונים נוחתים רך על האמות",
+      "ישבן ובטן נעולים בלחיצה"
+     ],
+     "mistakes": [
+      "פעמונים שנחבטים באמות",
+      "קשת בגב כדי לסיים"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "21 דקות, שלוש תחנות",
+     "minutes": 21,
+     "format": "דקה 1 סווינג ביד אחת, דקה 2 סקוואט קדמי, דקה 3 קלין ולחיצה. 7 סבבים",
+     "exercises": [
+      "swing-1",
+      "front-squat-2",
+      "clean-press-2"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 21,
+      "stations": [
+       "swing-1",
+       "front-squat-2",
+       "clean-press-2"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "kb-weighted",
+   "level": "strong",
+   "who": "מי שעושה 10 מתח נקיים ו-12 מקבילים",
+   "key": "kb-weighted",
+   "name": "מתח ומקבילים עם משקל, קצר",
+   "focus": "סווינג · מתח · רגליים · מקבילים",
+   "accent": "umbra",
+   "minutes": 29,
+   "tags": [
+    "מתח עם משקל",
+    "מקבילים"
+   ],
+   "source": "library:kb-weighted",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ואגן",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+    },
+    {
+     "name": "קיפול ירכיים בלי משקל",
+     "seconds": 60,
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+    },
+    {
+     "name": "סקוואט איטי",
+     "seconds": 60,
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+    },
+    {
+     "name": "סט היכרות",
+     "seconds": 60,
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing",
+     "name": "סווינג דו-ידני",
+     "area": "hinge",
+     "dose": "6 סבבים של 10",
+     "sets": 6,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "נקישה מהירכיים, לא הרמה בידיים. סט נגמר כשהמהירות יורדת",
+     "cues": [
+      "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+      "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+      "נשיפה חדה למעלה, שאיפה בירידה"
+     ],
+     "mistakes": [
+      "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+      "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+      "להמשיך סט כשהמהירות כבר ירדה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pullup-weighted",
+     "name": "מתח עם משקל",
+     "area": "pull",
+     "dose": "6 סטים של 3",
+     "sets": 6,
+     "reps": 3,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 16
+     },
+     "needs": [
+      "pullup-bar",
+      "weight-belt"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "heavy-pull"
+     ],
+     "cue": "משקל בחגורה. מתחילים רק אחרי 10 מתח נקיים במשקל גוף",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+      "יורדים לאט עד יישור מלא. הרגליים יחד והמשקל לא מתנדנד"
+     ],
+     "mistakes": [
+      "חצי טווח בסוף הסט כדי לסגור מספר",
+      "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+      "title": "I Built My Physique With Pull-Ups",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "goblet",
+     "name": "גובלט סקוואט",
+     "area": "legs",
+     "dose": "6 סטים של 8",
+     "sets": 6,
+     "reps": 8,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ],
+     "cue": "הפעמון צמוד לחזה, יורדים עמוק ולאט",
+     "cues": [
+      "הפעמון צמוד לחזה, המרפקים יורדים בין הברכיים",
+      "ברכיים החוצה, עמוק ולאט",
+      "קמים עם נשיפה, ישבן נעול למעלה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+      "title": "Skinny Legs? Start Doing This",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "dip-weighted",
+     "name": "מקבילים עם משקל",
+     "area": "push",
+     "dose": "6 סטים של 5",
+     "sets": 6,
+     "reps": 5,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "dip-bars",
+      "weight-belt"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "משקל בחגורה. מתחילים רק אחרי 12 מקבילים נקיים במשקל גוף",
+     "cues": [
+      "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+      "יורדים לאט עד שהכתף קצת מתחת למרפק",
+      "הגו נוטה קצת קדימה, דוחפים דרך כפות הידיים"
+     ],
+     "mistakes": [
+      "ליפול לתחתית ולקפוץ ממנה",
+      "כתפיים שעולות לאוזניים בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+      "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "24 דקות, ארבע תחנות",
+     "minutes": 24,
+     "format": "דקה 1 סווינג, דקה 2 מתח, דקה 3 גובלט, דקה 4 מקבילים. 6 סבבים",
+     "exercises": [
+      "swing",
+      "pullup-weighted",
+      "goblet",
+      "dip-weighted"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 24,
+      "stations": [
+       "swing",
+       "pullup-weighted",
+       "goblet",
+       "dip-weighted"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "short"
+  },
+  {
+   "id": "v2-heavy",
+   "level": "strong",
+   "who": "מי שבונה מתח כבד",
+   "key": "v2-heavy",
+   "name": "מתח ומקבילים, כבד",
+   "focus": "מתח עם משקל · מקבילים · בטן",
+   "accent": "umbra",
+   "minutes": 40,
+   "tags": [
+    "מתח עם משקל",
+    "מקבילים",
+    "בטן"
+   ],
+   "source": "library:v2-heavy",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ונשימה",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד. בסוף 5 נשיפות חדות"
+    },
+    {
+     "name": "חתול פרה והליכת ידיים",
+     "seconds": 60,
+     "detail": "5 חתול פרה, ואז 3 הליכות ידיים לפלאנק"
+    },
+    {
+     "name": "תלייה ומשיכות שכמה",
+     "seconds": 90,
+     "detail": "30 שניות תלייה רפויה, מנוחה קצרה, ואז 8 משיכות שכמה בידיים ישרות"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 90,
+     "detail": "2 סטים של 10 עם פעמון קל. נושמים מהאף בין הסטים"
+    },
+    {
+     "name": "שכיבות שכמה ומקבילים קלים",
+     "seconds": 60,
+     "detail": "8 שכיבות שכמה, ואז 5 מקבילים איטיים במשקל גוף"
+    },
+    {
+     "name": "סטי עלייה למתח",
+     "seconds": 120,
+     "detail": "3 מתח במשקל גוף, מנוחה, ואז 2 עם חצי מהמשקל של היום"
+    },
+    {
+     "name": "סט עלייה למקבילים",
+     "seconds": 60,
+     "detail": "3 מקבילים עם חצי מהמשקל של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "pullup-weighted",
+     "name": "מתח עם משקל",
+     "area": "pull",
+     "dose": "5 סטים של 3",
+     "sets": 5,
+     "reps": 3,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 16
+     },
+     "needs": [
+      "pullup-bar",
+      "weight-belt"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "heavy-pull"
+     ],
+     "cue": "משקל בחגורה. מתחילים רק אחרי 10 מתח נקיים במשקל גוף",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+      "יורדים לאט עד יישור מלא. הרגליים יחד והמשקל לא מתנדנד"
+     ],
+     "mistakes": [
+      "חצי טווח בסוף הסט כדי לסגור מספר",
+      "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+      "title": "I Built My Physique With Pull-Ups",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "dip-weighted",
+     "name": "מקבילים עם משקל",
+     "area": "push",
+     "dose": "5 סטים של 5",
+     "sets": 5,
+     "reps": 5,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "dip-bars",
+      "weight-belt"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "משקל בחגורה. מתחילים רק אחרי 12 מקבילים נקיים במשקל גוף",
+     "cues": [
+      "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+      "יורדים לאט עד שהכתף קצת מתחת למרפק",
+      "הגו נוטה קצת קדימה, דוחפים דרך כפות הידיים"
+     ],
+     "mistakes": [
+      "ליפול לתחתית ולקפוץ ממנה",
+      "כתפיים שעולות לאוזניים בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+      "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "swing",
+     "name": "סווינג דו-ידני",
+     "area": "hinge",
+     "dose": "5 סטים של 15",
+     "sets": 5,
+     "reps": 15,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "נקישה מהירכיים, לא הרמה בידיים. סט נגמר כשהמהירות יורדת",
+     "cues": [
+      "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+      "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+      "נשיפה חדה למעלה, שאיפה בירידה"
+     ],
+     "mistakes": [
+      "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+      "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+      "להמשיך סט כשהמהירות כבר ירדה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "press",
+     "name": "לחיצה ביד אחת",
+     "area": "shoulders",
+     "dose": "5 סטים של 5 לכל יד",
+     "sets": 5,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 12,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead"
+     ],
+     "cue": "ישבן ובטן נעולים לפני שהפעמון זז",
+     "cues": [
+      "ישבן ובטן נעולים לפני שהפעמון זז",
+      "המרפק מתחת לפעמון כל הדרך, האמה אנכית",
+      "נשיפה בנעילה למעלה, הזרוע ליד האוזן"
+     ],
+     "mistakes": [
+      "קשת בגב התחתון כשהיד מתעייפת",
+      "דחיפה מהרגליים כדי לסגור חזרה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=zXG0BwEqNVs",
+      "title": "How To Fix Your Kettlebell Press Instantly",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "leg-raise",
+     "name": "הרמות רגליים בתלייה",
+     "area": "core",
+     "dose": "3 סטים של 10",
+     "sets": 3,
+     "reps": 10,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip"
+     ],
+     "cue": "נקי? עוברים לבהונות למוט",
+     "cues": [
+      "תלייה פעילה, הכתפיים למטה",
+      "מרימים עם הבטן, האגן מתגלגל למעלה",
+      "יורדים לאט, בלי נדנוד"
+     ],
+     "mistakes": [
+      "להניף את הרגליים בתנופה מהגב",
+      "להתנדנד בין חזרות"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+      "title": "How To Build A Superhero Physique",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 15
+     }
+    },
+    {
+     "key": "pullover",
+     "name": "פולאובר נפיץ",
+     "area": "core",
+     "dose": "3 סטים של 12",
+     "sets": 3,
+     "reps": 12,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell",
+      "floor-space"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "ballistic"
+     ],
+     "cue": "הבטן תופסת את המשקל, לא הידיים",
+     "cues": [
+      "שוכבים על הגב, ברכיים כפופות, הפעמון בשתי ידיים מעל החזה",
+      "שולחים את המשקל אחורה מעל הראש ותופסים אותו עם הבטן",
+      "חוזרים בכוח קדימה"
+     ],
+     "mistakes": [
+      "לכופף מרפקים ולהפוך את זה לתרגיל ידיים",
+      "גב תחתון שמתרומם מהרצפה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=6Xw3hR97tpA",
+      "title": "Want Better Abs? Do This Kettlebell Exercise",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "כוח",
+     "minutes": 14,
+     "format": "5 סבבים. מתח, 60 שניות, מקבילים, 90 שניות",
+     "exercises": [
+      "pullup-weighted",
+      "dip-weighted"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       60,
+       90,
+       120
+      ]
+     },
+     "rest": {
+      "between": 60,
+      "after": 90
+     },
+     "for_time": false
+    },
+    {
+     "title": "10 דקות",
+     "minutes": 10,
+     "format": "דקה אי-זוגית סווינג, דקה זוגית לחיצה",
+     "exercises": [
+      "swing",
+      "press"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 10,
+      "stations": [
+       "swing",
+       "press"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "בטן, 6 דקות",
+     "minutes": 6,
+     "format": "דקה אי-זוגית הרמות רגליים, דקה זוגית פולאובר",
+     "exercises": [
+      "leg-raise",
+      "pullover"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 6,
+      "stations": [
+       "leg-raise",
+       "pullover"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "pull_push"
+  },
+  {
+   "id": "v2-press-row",
+   "level": "strong",
+   "who": "מי שיש לו שני פעמונים שווים",
+   "key": "v2-press-row",
+   "name": "כתפיים, גב וידיים",
+   "focus": "לחיצה · חתירה · ידיים · בטן",
+   "accent": "tide",
+   "minutes": 40,
+   "tags": [
+    "כתפיים",
+    "גב",
+    "ידיים",
+    "בטן"
+   ],
+   "source": "library:v2-press-row",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ושורש כף יד",
+     "seconds": 60,
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 10 סיבובים של שורשי כפות הידיים"
+    },
+    {
+     "name": "חתול פרה ופתיחת חזה",
+     "seconds": 60,
+     "detail": "5 חתול פרה, ואז 5 השחלות יד מתחת לגוף לכל צד"
+    },
+    {
+     "name": "הלו והליקופטר קלים",
+     "seconds": 90,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון מכל אחד. לאט"
+    },
+    {
+     "name": "גט-אפ חלקי",
+     "seconds": 90,
+     "detail": "2 לכל צד עם פעמון קל, רק עד ישיבה על המרפק"
+    },
+    {
+     "name": "פתיחת כתפיים",
+     "seconds": 60,
+     "detail": "תלייה רפויה של 30 שניות. אין מוט? ידיים גבוה על הקיר ונשימה"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל. נשיפה חדה בכל חזרה"
+    },
+    {
+     "name": "סטי עלייה ללחיצה",
+     "seconds": 120,
+     "detail": "5 לכל יד עם פעמון קל, ואז 3 לכל יד במשקל אחד מתחת לזה של היום"
+    },
+    {
+     "name": "סט עלייה לחתירה",
+     "seconds": 60,
+     "detail": "6 לכל צד עם פעמון קל, עצירה קצרה למעלה"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "press-2",
+     "name": "לחיצה כפולה",
+     "area": "shoulders",
+     "dose": "8 סטים של 5",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 10,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "overhead",
+      "spine-load"
+     ],
+     "cue": "שני פעמונים שווים. קלין אחד ואז הלחיצות",
+     "cues": [
+      "קלין אחד לראק בתחילת הסט",
+      "שני הפעמונים עולים יחד, האמות אנכיות",
+      "ישבן ובטן נעולים, נשיפה למעלה"
+     ],
+     "mistakes": [
+      "קשת בגב כדי לסיים חזרה",
+      "פעמונים שנחבטים באמות בקלין"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "row",
+     "name": "חתירה ביד אחת",
+     "area": "pull",
+     "dose": "8 סטים של 6 לכל יד",
+     "sets": 8,
+     "reps": 6,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "spine-load"
+     ],
+     "cue": "היד השנייה נשענת על הברך או על ספסל",
+     "cues": [
+      "גב ישר, מושכים את המרפק לכיס",
+      "עצירה קצרה למעלה, השכמה נסגרת"
+     ],
+     "mistakes": [
+      "לסובב את הגו כדי לזרוק את הפעמון למעלה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=tmX3UZEQdoI",
+      "title": "One Kettlebell = An Entire Gym",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 12,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "curl-bu",
+     "name": "כפיפת מרפק, פעמון הפוך",
+     "area": "arms",
+     "dose": "4 סטים של 10",
+     "sets": 4,
+     "reps": 10,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "grip"
+     ],
+     "cue": "אוחזים בידית, התחתית למעלה",
+     "cues": [
+      "שורש כף היד ישר",
+      "מכווצים למעלה, יורדים לאט"
+     ],
+     "mistakes": [
+      "להניף את הגוף כדי להרים",
+      "לתת לשורש כף היד להתקפל"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=iaW6q1bAmUI",
+      "title": "BUILD BIG ARMS w/ ONE KETTLEBELL",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 12,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup-close",
+     "name": "שכיבות סמיכה, מרפקים צמודים",
+     "area": "push",
+     "dose": "4 סטים של 15",
+     "sets": 4,
+     "reps": 15,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor"
+     ],
+     "cue": "מיד אחרי הכפיפות",
+     "cues": [
+      "גוף אחד ישר, בטן וישבן נעולים",
+      "המרפקים צמודים לצלעות",
+      "יישור מלא למעלה בכל חזרה"
+     ],
+     "mistakes": [
+      "אגן שצונח כשמתעייפים",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 20
+     }
+    },
+    {
+     "key": "halo",
+     "name": "הלו",
+     "area": "shoulders",
+     "dose": "3 סטים של 8 לכל כיוון",
+     "sets": 3,
+     "reps": 8,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "neck"
+     ],
+     "cue": "הפעמון מסתובב צמוד לראש, הגוף לא זז",
+     "cues": [
+      "הפעמון הפוך בשתי ידיים, מסובבים אותו צמוד לראש",
+      "הבטן והישבן נעולים, רק הכתפיים זזות",
+      "לאט, ומחליפים כיוון באמצע הסט"
+     ],
+     "mistakes": [
+      "להטות את הראש במקום להעביר את הפעמון סביבו",
+      "צלעות שנפתחות וגב שמתקשת"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=sPSg16ts9vo",
+      "title": "Do This Twice Weekly",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "suitcase",
+     "name": "הליכת מזוודה",
+     "area": "carry",
+     "dose": "3 הליכות של 40 צעדים לכל יד",
+     "sets": 3,
+     "reps": null,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "grip"
+     ],
+     "cue": "פעמון אחד בצד. הבטן לא נותנת לגוף ליפול לצד",
+     "cues": [
+      "עומדים זקוף, הכתף של הפעמון לא צונחת",
+      "נושמים מהאף, העיניים קדימה"
+     ],
+     "mistakes": [
+      "להיטות לצד של הפעמון",
+      "ללכת מהר כדי לגמור"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=0I2TxOj6080",
+      "title": "Take Your Kettlebell For A Walk",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "16 דקות",
+     "minutes": 16,
+     "format": "דקה אי-זוגית לחיצה כפולה, דקה זוגית חתירה",
+     "exercises": [
+      "press-2",
+      "row"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 16,
+      "stations": [
+       "press-2",
+       "row"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "ידיים",
+     "minutes": 8,
+     "format": "4 סבבים, 60 שניות בין סבבים",
+     "exercises": [
+      "curl-bu",
+      "pushup-close"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       45,
+       60,
+       90
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 60
+     },
+     "for_time": false
+    },
+    {
+     "title": "בטן וכתפיים",
+     "minutes": 6,
+     "format": "3 סבבים. הלו ואז הליכה, 45 שניות בין סבבים",
+     "exercises": [
+      "halo",
+      "suitcase"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       45,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 45
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "press_row"
+  },
+  {
+   "id": "v2-hundred",
+   "level": "strong",
+   "who": "מי שעושה 6 מתח נקיים",
+   "key": "v2-hundred",
+   "name": "100 ו-100, ומתח עם בטן",
+   "focus": "סווינג · שכיבות · מתח · בטן",
+   "accent": "clay",
+   "minutes": 38,
+   "tags": [
+    "סווינג",
+    "שכיבות",
+    "מתח",
+    "בטן"
+   ],
+   "source": "library:v2-hundred",
+   "warmup": [
+    {
+     "name": "סיבובי מפרקים ונשימה",
+     "seconds": 60,
+     "detail": "כתפיים, אגן וקרסוליים, 5 לכל כיוון. בסוף 5 נשיפות חדות"
+    },
+    {
+     "name": "מעברי 90/90",
+     "seconds": 60,
+     "detail": "6 מעברים לכל צד בישיבה על הרצפה, הגו זקוף"
+    },
+    {
+     "name": "סקוואט לצדדים",
+     "seconds": 60,
+     "detail": "10 מתחלפים, העקב של הרגל הכפופה על הרצפה"
+    },
+    {
+     "name": "גשר וקיפול ירכיים",
+     "seconds": 60,
+     "detail": "10 גשרים עם עצירה למעלה, ואז 10 קיפולי ירכיים"
+    },
+    {
+     "name": "דדליפט קטלבל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל, לאט. מוצאים את הציר לפני שהוא נהיה מהיר"
+    },
+    {
+     "name": "סווינג מדורג",
+     "seconds": 120,
+     "detail": "2 סטים של 10 עם פעמון קל, ואז 5 במשקל של היום"
+    },
+    {
+     "name": "ידיים ושכמות",
+     "seconds": 60,
+     "detail": "8 משיכות שכמה בתלייה. אין מוט? 10 שכיבות שכמה"
+    },
+    {
+     "name": "שכיבות ובטן",
+     "seconds": 120,
+     "detail": "8 שכיבות איטיות, ואז 5 חיפושיות הפוכות לכל צד"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing",
+     "name": "סווינג דו-ידני",
+     "area": "hinge",
+     "dose": "10 סטים של 10",
+     "sets": 10,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "נקישה מהירכיים, לא הרמה בידיים. סט נגמר כשהמהירות יורדת",
+     "cues": [
+      "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+      "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+      "נשיפה חדה למעלה, שאיפה בירידה"
+     ],
+     "mistakes": [
+      "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+      "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+      "להמשיך סט כשהמהירות כבר ירדה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup-fast",
+     "name": "שכיבות סמיכה נפיצות",
+     "area": "push",
+     "dose": "10 סטים של 10",
+     "sets": 10,
+     "reps": 10,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor",
+      "ballistic"
+     ],
+     "cue": "מיד אחרי כל סט סווינג",
+     "cues": [
+      "גוף אחד ישר מהראש לעקב",
+      "דוחפים מהר, הידיים כמעט עוזבות את הרצפה"
+     ],
+     "mistakes": [
+      "אגן שצונח או קופץ למעלה",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 15
+     }
+    },
+    {
+     "key": "pullup",
+     "name": "מתח במשקל גוף",
+     "area": "pull",
+     "dose": "7 סטים של 6",
+     "sets": 7,
+     "reps": 6,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead"
+     ],
+     "cue": "מהיר, נקי ורחוק מכשל",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+      "יורדים לאט עד יישור מלא"
+     ],
+     "mistakes": [
+      "חצי טווח בסוף הסט כדי לסגור מספר",
+      "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+      "title": "How To Build A Superhero Physique",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 12
+     }
+    },
+    {
+     "key": "toes-to-bar",
+     "name": "בהונות למוט",
+     "area": "core",
+     "dose": "7 סטים של 8",
+     "sets": 7,
+     "reps": 8,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "spine-flexion"
+     ],
+     "cue": "לא יוצא נקי? הרמות רגליים ישרות, ואם גם זה קשה, הרמות ברכיים",
+     "cues": [
+      "תלייה פעילה, מושכים את המוט קצת למטה",
+      "מגלגלים את האגן ומביאים את הבהונות למוט",
+      "יורדים בשליטה"
+     ],
+     "mistakes": [
+      "תנופה מהגב",
+      "רגליים שנופלות ומשאירות נדנוד"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+      "title": "How To Build A Superhero Physique",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 12
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "100 ו-100",
+     "minutes": 14,
+     "format": "10 סבבים של 10 סווינג ו-10 שכיבות, 30 שניות מנוחה",
+     "exercises": [
+      "swing",
+      "pushup-fast"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       20,
+       30,
+       45
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 30
+     },
+     "for_time": false
+    },
+    {
+     "title": "14 דקות, מתח ובטן",
+     "minutes": 14,
+     "format": "דקה אי-זוגית מתח, דקה זוגית בהונות למוט",
+     "exercises": [
+      "pullup",
+      "toes-to-bar"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 14,
+      "stations": [
+       "pullup",
+       "toes-to-bar"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "swing_pull"
+  },
+  {
+   "id": "v2-legs-pull",
+   "level": "strong",
+   "who": "מי שמחזיק שני פעמונים בראק",
+   "key": "v2-legs-pull",
+   "name": "רגליים, ומתח ומקבילים בנפח",
+   "focus": "רגליים · מתח · מקבילים · בטן",
+   "accent": "moss",
+   "minutes": 38,
+   "tags": [
+    "רגליים",
+    "מתח עם משקל",
+    "מקבילים",
+    "בטן"
+   ],
+   "source": "library:v2-legs-pull",
+   "warmup": [
+    {
+     "name": "קרסוליים מול קיר",
+     "seconds": 60,
+     "detail": "10 נדנודי ברך לקיר לכל צד, העקב לא עוזב את הרצפה"
+    },
+    {
+     "name": "ישיבת סקוואט עם פעמון",
+     "seconds": 90,
+     "detail": "פעמון קל כגובלט, יושבים בתחתית ופותחים את הברכיים עם המרפקים"
+    },
+    {
+     "name": "סקוואט לצדדים",
+     "seconds": 60,
+     "detail": "10 מתחלפים, לאט"
+    },
+    {
+     "name": "לאנג׳ אחורי",
+     "seconds": 60,
+     "detail": "6 לכל צד במשקל גוף, הברך האחורית כמעט נוגעת"
+    },
+    {
+     "name": "סיבובי כתפיים ותלייה",
+     "seconds": 90,
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 30 שניות תלייה"
+    },
+    {
+     "name": "סטי עלייה לסקוואט קדמי",
+     "seconds": 120,
+     "detail": "5 עם שני פעמונים קלים, ואז 3 במשקל אחד מתחת לזה של היום"
+    },
+    {
+     "name": "מתח ומקבילים קלים",
+     "seconds": 120,
+     "detail": "4 מתח ו-5 מקבילים במשקל גוף, בלי למהר"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "front-squat-2",
+     "name": "סקוואט קדמי כפול",
+     "area": "legs",
+     "dose": "8 דקות, 5 בכל דקה",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "deep-knee",
+      "spine-load"
+     ],
+     "cue": "שני פעמונים שווים. קלין אחד ואז הסקוואטים",
+     "cues": [
+      "קלין אחד לראק בתחילת הסט",
+      "בטן נעולה, יורדים לאט ועמוק",
+      "קמים עם נשיפה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pullup-weighted",
+     "name": "מתח עם משקל",
+     "area": "pull",
+     "dose": "4 סטים של 6",
+     "sets": 4,
+     "reps": 6,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 16
+     },
+     "needs": [
+      "pullup-bar",
+      "weight-belt"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "heavy-pull"
+     ],
+     "cue": "קל בכוונה, בערך 60 אחוז מהמשקל הכבד",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+      "יורדים לאט עד יישור מלא. הרגליים יחד והמשקל לא מתנדנד"
+     ],
+     "mistakes": [
+      "חצי טווח בסוף הסט כדי לסגור מספר",
+      "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+      "title": "I Built My Physique With Pull-Ups",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "dip-weighted",
+     "name": "מקבילים עם משקל",
+     "area": "push",
+     "dose": "4 סטים של 8",
+     "sets": 4,
+     "reps": 8,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "dip-bars",
+      "weight-belt"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "קל מהאימון הכבד, כל החזרות באותה מהירות",
+     "cues": [
+      "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+      "יורדים לאט עד שהכתף קצת מתחת למרפק",
+      "הגו נוטה קצת קדימה, דוחפים דרך כפות הידיים"
+     ],
+     "mistakes": [
+      "ליפול לתחתית ולקפוץ ממנה",
+      "כתפיים שעולות לאוזניים בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+      "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "getup",
+     "name": "גט-אפ טורקי",
+     "area": "full",
+     "dose": "3 סבבים, אחד לכל צד",
+     "sets": 3,
+     "reps": 2,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell",
+      "floor-space"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "single-leg"
+     ],
+     "cue": "לאט ומושלם. לומדים קודם בלי משקל",
+     "cues": [
+      "העיניים על הפעמון כל הזמן, היד נעולה",
+      "מרפק, יד, גשר, ברך, עמידה. וחזרה באותו סדר"
+     ],
+     "mistakes": [
+      "להאיץ כדי לגמור",
+      "מרפק שמתכופף מתחת לפעמון"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=pO1OgmjhUYE",
+      "title": "The Turkish Get-Up In 5 Simple Steps",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "l-sit",
+     "name": "החזקת L במקבילים",
+     "area": "core",
+     "dose": "3 החזקות של 20 שניות",
+     "sets": 3,
+     "reps": null,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "dip-bars"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "לא מחזיקים? רגל אחת כפופה, ומחליפים",
+     "cues": [
+      "הכתפיים למטה, הידיים ישרות",
+      "הרגליים ישרות ומקבילות לרצפה"
+     ],
+     "mistakes": [
+      "כתפיים שעולות לאוזניים",
+      "גב עגול"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=9KIC0aASpgw",
+      "title": "This Is How I Built My Upper Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "none"
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "רגליים, 8 דקות",
+     "minutes": 8,
+     "format": "5 סקוואטים קדמיים בתחילת כל דקה",
+     "exercises": [
+      "front-squat-2"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 8,
+      "stations": [
+       "front-squat-2"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "נפח",
+     "minutes": 12,
+     "format": "4 סבבים. 60 שניות בין התרגילים",
+     "exercises": [
+      "pullup-weighted",
+      "dip-weighted"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       60,
+       90
+      ]
+     },
+     "rest": {
+      "between": 60,
+      "after": 60
+     },
+     "for_time": false
+    },
+    {
+     "title": "בטן ותנועה",
+     "minutes": 8,
+     "format": "3 סבבים. גט-אפ לכל צד ואז החזקת L, 60 שניות בין סבבים",
+     "exercises": [
+      "getup",
+      "l-sit"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       30,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 60
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "legs_pull"
+  },
+  {
+   "id": "v2-flow",
+   "level": "medium",
+   "who": "מי שרוצה יום קל יותר על הרגליים",
+   "key": "v2-flow",
+   "name": "זרימה, כתפיים ובטן",
+   "focus": "כתפיים · ידיים · מקבילים · בטן",
+   "accent": "fathom",
+   "minutes": 37,
+   "tags": [
+    "כתפיים",
+    "ידיים",
+    "מקבילים",
+    "בטן"
+   ],
+   "source": "library:v2-flow",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים מלאים",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד, הבטן נעולה"
+    },
+    {
+     "name": "חתול פרה והליכת ידיים",
+     "seconds": 60,
+     "detail": "5 חתול פרה ו-3 הליכות ידיים לפלאנק"
+    },
+    {
+     "name": "החזקת פעמון הפוך",
+     "seconds": 60,
+     "detail": "20 שניות לכל יד עם פעמון קל מאוד. המרפק מתחת לפעמון"
+    },
+    {
+     "name": "הלו איטי",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+    },
+    {
+     "name": "גט-אפ קל",
+     "seconds": 120,
+     "detail": "אחד מלא לכל צד עם פעמון קל, לאט מאוד"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל"
+    },
+    {
+     "name": "גובלט סקוואט קל",
+     "seconds": 60,
+     "detail": "8 עם פעמון קל, עצירה של שנייה בתחתית"
+    },
+    {
+     "name": "הליקופטר ומקבילים קלים",
+     "seconds": 120,
+     "detail": "5 הליקופטר לכל כיוון עם פעמון קל, ואז 5 מקבילים איטיים"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "bottoms-up",
+     "name": "לחיצה הפוכה",
+     "area": "shoulders",
+     "dose": "4 סטים של 5 לכל צד",
+     "sets": 4,
+     "reps": 5,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead",
+      "grip"
+     ],
+     "cue": "הפעמון הפוך, התחתית למעלה. מתחילים קל מאוד",
+     "cues": [
+      "אחיזה חזקה, המרפק מתחת לפעמון",
+      "לאט ובשליטה, כל הגוף מגיב לפעמון"
+     ],
+     "mistakes": [
+      "להתחיל כבד מדי ולאבד את הפעמון בדרך למעלה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=bFx2Nqf_HtM",
+      "title": "Why I Swear By This Shoulder Exercise",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "helicopter",
+     "name": "הליקופטר",
+     "area": "arms",
+     "dose": "5 סטים של 10 לכל כיוון",
+     "sets": 5,
+     "reps": 10,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "grip",
+      "neck"
+     ],
+     "cue": "הפעמון מסתובב סביב הגוף, הבטן לא זזה",
+     "cues": [
+      "אוחזים בידיות, הפעמון מסתובב סביב הגוף בגובה החזה והראש",
+      "בטן נעולה, האגן לא זז"
+     ],
+     "mistakes": [
+      "להסתובב עם הגו במקום עם הפעמון"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=HBNAHwLoPiM",
+      "title": "Kettlebell Halo vs Helicopter Explained",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "goblet",
+     "name": "גובלט סקוואט",
+     "area": "legs",
+     "dose": "5 סטים של 10",
+     "sets": 5,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ],
+     "cue": "הפעמון צמוד לחזה, יורדים עמוק ולאט",
+     "cues": [
+      "הפעמון צמוד לחזה, המרפקים יורדים בין הברכיים",
+      "ברכיים החוצה, עמוק ולאט",
+      "קמים עם נשיפה, ישבן נעול למעלה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+      "title": "Skinny Legs? Start Doing This",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "dip",
+     "name": "מקבילים במשקל גוף",
+     "area": "push",
+     "dose": "5 סטים של 10",
+     "sets": 5,
+     "reps": 10,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "dip-bars"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "מהיר למעלה, לאט למטה",
+     "cues": [
+      "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+      "יורדים לאט עד שהכתף קצת מתחת למרפק",
+      "הגו נוטה קצת קדימה"
+     ],
+     "mistakes": [
+      "ליפול לתחתית ולקפוץ ממנה",
+      "כתפיים שעולות לאוזניים"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+      "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 15
+     }
+    },
+    {
+     "key": "halo-pullover",
+     "name": "הלו ופולאובר",
+     "area": "core",
+     "dose": "3 סטים של 10",
+     "sets": 3,
+     "reps": 10,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell",
+      "floor-space"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "neck"
+     ],
+     "cue": "הלו לכל כיוון ואז פולאובר. זו חזרה אחת",
+     "cues": [
+      "הלו צמוד לראש, ואז שכיבה ופולאובר",
+      "הבטן תופסת את הפעמון מאחור"
+     ],
+     "mistakes": [
+      "לאבד את הנעילה של הבטן בהלו"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=jXhCXuM-KQk",
+      "title": "The Simplest Upper Body Workout Ever",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "כתפיים",
+     "minutes": 6,
+     "format": "4 סטים לכל צד, 45 שניות בין סטים",
+     "exercises": [
+      "bottoms-up"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       45,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 45
+     },
+     "for_time": false
+    },
+    {
+     "title": "15 דקות, שלוש תחנות",
+     "minutes": 15,
+     "format": "דקה 1 הליקופטר, דקה 2 גובלט, דקה 3 מקבילים. 5 סבבים",
+     "exercises": [
+      "helicopter",
+      "goblet",
+      "dip"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 15,
+      "stations": [
+       "helicopter",
+       "goblet",
+       "dip"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "בטן",
+     "minutes": 6,
+     "format": "3 סטים, 60 שניות מנוחה",
+     "exercises": [
+      "halo-pullover"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       45,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 60
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "shoulder_flow"
+  },
+  {
+   "id": "v2-emom-pull",
+   "level": "strong",
+   "who": "יום שני בשבוע למי שבונה מתח כבד",
+   "key": "v2-emom-pull",
+   "name": "מתח ומקבילים, דקה דקה",
+   "focus": "מתח עם משקל · מקבילים · בטן · סווינג",
+   "accent": "umbra",
+   "minutes": 40,
+   "tags": [
+    "מתח עם משקל",
+    "מקבילים",
+    "בטן",
+    "סווינג"
+   ],
+   "source": "library:v2-emom-pull",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ונשימה",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד. בסוף 5 נשיפות חדות"
+    },
+    {
+     "name": "חתול פרה והליכת ידיים",
+     "seconds": 60,
+     "detail": "5 חתול פרה, ואז 3 הליכות ידיים לפלאנק"
+    },
+    {
+     "name": "תלייה ומשיכות שכמה",
+     "seconds": 90,
+     "detail": "30 שניות תלייה רפויה, מנוחה קצרה, ואז 8 משיכות שכמה בידיים ישרות"
+    },
+    {
+     "name": "הלו קל",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 90,
+     "detail": "2 סטים של 10 עם פעמון קל. נושמים מהאף בין הסטים"
+    },
+    {
+     "name": "שכיבות שכמה ומקבילים קלים",
+     "seconds": 60,
+     "detail": "8 שכיבות שכמה, ואז 5 מקבילים איטיים במשקל גוף"
+    },
+    {
+     "name": "סטי עלייה למתח",
+     "seconds": 120,
+     "detail": "3 מתח במשקל גוף, מנוחה, ואז 2 עם חצי מהמשקל של היום"
+    },
+    {
+     "name": "סט עלייה למקבילים",
+     "seconds": 60,
+     "detail": "3 מקבילים עם חצי מהמשקל של היום"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "pullup-weighted",
+     "name": "מתח עם משקל",
+     "area": "pull",
+     "dose": "8 סטים של 3",
+     "sets": 8,
+     "reps": 3,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 16
+     },
+     "needs": [
+      "pullup-bar",
+      "weight-belt"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "heavy-pull"
+     ],
+     "cue": "קל מהיום הכבד. כל חזרה מהירה ונקייה",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+      "יורדים לאט עד יישור מלא. הרגליים יחד והמשקל לא מתנדנד"
+     ],
+     "mistakes": [
+      "חצי טווח בסוף הסט כדי לסגור מספר",
+      "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+      "title": "I Built My Physique With Pull-Ups",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "dip-weighted",
+     "name": "מקבילים עם משקל",
+     "area": "push",
+     "dose": "8 סטים של 5",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "dip-bars",
+      "weight-belt"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "הדקה נגמרת לפני שנחתם? יורדים ל-4",
+     "cues": [
+      "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+      "יורדים לאט עד שהכתף קצת מתחת למרפק",
+      "הגו נוטה קצת קדימה, דוחפים דרך כפות הידיים"
+     ],
+     "mistakes": [
+      "ליפול לתחתית ולקפוץ ממנה",
+      "כתפיים שעולות לאוזניים בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+      "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "leg-raise",
+     "name": "הרמות רגליים בתלייה",
+     "area": "core",
+     "dose": "4 סטים של 10",
+     "sets": 4,
+     "reps": 10,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip"
+     ],
+     "cue": "נקי? עוברים לבהונות למוט",
+     "cues": [
+      "תלייה פעילה, הכתפיים למטה",
+      "מרימים עם הבטן, האגן מתגלגל למעלה",
+      "יורדים לאט, בלי נדנוד"
+     ],
+     "mistakes": [
+      "להניף את הרגליים בתנופה מהגב",
+      "להתנדנד בין חזרות"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+      "title": "How To Build A Superhero Physique",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 15
+     }
+    },
+    {
+     "key": "pullover",
+     "name": "פולאובר נפיץ",
+     "area": "core",
+     "dose": "4 סטים של 12",
+     "sets": 4,
+     "reps": 12,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell",
+      "floor-space"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "ballistic"
+     ],
+     "cue": "הבטן תופסת את המשקל, לא הידיים",
+     "cues": [
+      "שוכבים על הגב, ברכיים כפופות, הפעמון בשתי ידיים מעל החזה",
+      "שולחים את המשקל אחורה מעל הראש ותופסים אותו עם הבטן",
+      "חוזרים בכוח קדימה"
+     ],
+     "mistakes": [
+      "לכופף מרפקים ולהפוך את זה לתרגיל ידיים",
+      "גב תחתון שמתרומם מהרצפה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=6Xw3hR97tpA",
+      "title": "Want Better Abs? Do This Kettlebell Exercise",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "swing",
+     "name": "סווינג דו-ידני",
+     "area": "hinge",
+     "dose": "5 סטים של 15",
+     "sets": 5,
+     "reps": 15,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "כל סט באותה מהירות",
+     "cues": [
+      "נקישה לפלאנק עמידה: אוזניים, כתפיים, אגן וברכיים בקו אחד",
+      "הידיים רפויות והאחיזה חזקה. הפעמון מרחף רגע בגובה החזה",
+      "נשיפה חדה למעלה, שאיפה בירידה"
+     ],
+     "mistakes": [
+      "להרים את הפעמון בכתפיים או להישען אחורה למעלה",
+      "לבלום את הפעמון בירידה במקום לרכוב על התאוצה",
+      "להמשיך סט כשהמהירות כבר ירדה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "16 דקות",
+     "minutes": 16,
+     "format": "דקה אי-זוגית מתח, דקה זוגית מקבילים",
+     "exercises": [
+      "pullup-weighted",
+      "dip-weighted"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 16,
+      "stations": [
+       "pullup-weighted",
+       "dip-weighted"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "בטן, 8 דקות",
+     "minutes": 8,
+     "format": "דקה אי-זוגית הרמות רגליים, דקה זוגית פולאובר",
+     "exercises": [
+      "leg-raise",
+      "pullover"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 8,
+      "stations": [
+       "leg-raise",
+       "pullover"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "גמר",
+     "minutes": 6,
+     "format": "5 סטים של 15 סווינג, 45 שניות בין סטים",
+     "exercises": [
+      "swing"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       30,
+       45,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 45
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "pull_push"
+  },
+  {
+   "id": "v2-one-bell",
+   "level": "medium",
+   "who": "מי שיש לו פעמון אחד ו-40 דקות",
+   "key": "v2-one-bell",
+   "name": "פעמון אחד, כל הגוף",
+   "focus": "סווינג · שכיבות · רגליים · גב · בטן",
+   "accent": "clay",
+   "minutes": 38,
+   "tags": [
+    "כל הגוף",
+    "פעמון אחד",
+    "בטן"
+   ],
+   "source": "library:v2-one-bell",
+   "warmup": [
+    {
+     "name": "סיבובי מפרקים ונשימה",
+     "seconds": 60,
+     "detail": "כתפיים, אגן וקרסוליים, 5 לכל כיוון. בסוף 5 נשיפות חדות"
+    },
+    {
+     "name": "מעברי 90/90",
+     "seconds": 60,
+     "detail": "6 מעברים לכל צד בישיבה על הרצפה, הגו זקוף"
+    },
+    {
+     "name": "סקוואט לצדדים",
+     "seconds": 60,
+     "detail": "10 מתחלפים, העקב של הרגל הכפופה על הרצפה"
+    },
+    {
+     "name": "גשר וקיפול ירכיים",
+     "seconds": 60,
+     "detail": "10 גשרים עם עצירה למעלה, ואז 10 קיפולי ירכיים"
+    },
+    {
+     "name": "דדליפט קטלבל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל, לאט. מוצאים את הציר לפני שהוא נהיה מהיר"
+    },
+    {
+     "name": "סווינג מדורג",
+     "seconds": 120,
+     "detail": "2 סטים של 10 עם פעמון קל, ואז 5 במשקל של היום"
+    },
+    {
+     "name": "ידיים ושכמות",
+     "seconds": 60,
+     "detail": "8 משיכות שכמה בתלייה. אין מוט? 10 שכיבות שכמה"
+    },
+    {
+     "name": "שכיבות ובטן",
+     "seconds": 120,
+     "detail": "8 שכיבות איטיות, ואז 5 חיפושיות הפוכות לכל צד"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "swing-1",
+     "name": "סווינג ביד אחת",
+     "area": "hinge",
+     "dose": "5 סטים של 8 לכל יד",
+     "sets": 5,
+     "reps": 8,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip"
+     ],
+     "cue": "אותו סווינג, יד אחת. מחליפים יד בתוך אותו סט",
+     "cues": [
+      "הכתף ארוזה, הגו לא מסתובב אחרי הפעמון",
+      "היד החופשית זזה עם הגוף",
+      "נשיפה חדה למעלה"
+     ],
+     "mistakes": [
+      "לסובב את הגו אחרי הפעמון",
+      "כתף שנמשכת קדימה בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=cQYaYVauotE",
+      "title": "The #1 Kettlebell Swing Mistake",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup",
+     "name": "שכיבות סמיכה",
+     "area": "push",
+     "dose": "5 סטים של 15",
+     "sets": 5,
+     "reps": 15,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor"
+     ],
+     "cue": "אותו טווח בכל חזרה. עוצרים שתיים לפני הכשל",
+     "cues": [
+      "גוף אחד ישר, בטן וישבן נעולים",
+      "החזה כמעט נוגע ברצפה, יישור מלא למעלה"
+     ],
+     "mistakes": [
+      "אגן שצונח כשמתעייפים",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 20
+     }
+    },
+    {
+     "key": "goblet",
+     "name": "גובלט סקוואט",
+     "area": "legs",
+     "dose": "5 סטים של 10",
+     "sets": 5,
+     "reps": 10,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ],
+     "cue": "הפעמון צמוד לחזה, יורדים עמוק ולאט",
+     "cues": [
+      "הפעמון צמוד לחזה, המרפקים יורדים בין הברכיים",
+      "ברכיים החוצה, עמוק ולאט",
+      "קמים עם נשיפה, ישבן נעול למעלה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=PwYnHgZOWLc",
+      "title": "Skinny Legs? Start Doing This",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "row",
+     "name": "חתירה ביד אחת",
+     "area": "pull",
+     "dose": "5 סטים של 8 לכל יד",
+     "sets": 5,
+     "reps": 8,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "spine-load"
+     ],
+     "cue": "היד השנייה נשענת על הברך או על ספסל",
+     "cues": [
+      "גב ישר, מושכים את המרפק לכיס",
+      "עצירה קצרה למעלה, השכמה נסגרת"
+     ],
+     "mistakes": [
+      "לסובב את הגו כדי לזרוק את הפעמון למעלה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=tmX3UZEQdoI",
+      "title": "One Kettlebell = An Entire Gym",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 12,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "halo-pullover",
+     "name": "הלו ופולאובר",
+     "area": "core",
+     "dose": "3 סטים של 10",
+     "sets": 3,
+     "reps": 10,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell",
+      "floor-space"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "neck"
+     ],
+     "cue": "הלו לכל כיוון ואז פולאובר. זו חזרה אחת",
+     "cues": [
+      "הלו צמוד לראש, ואז שכיבה ופולאובר",
+      "הבטן תופסת את הפעמון מאחור"
+     ],
+     "mistakes": [
+      "לאבד את הנעילה של הבטן בהלו"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=jXhCXuM-KQk",
+      "title": "The Simplest Upper Body Workout Ever",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "hollow",
+     "name": "החזקת קערה",
+     "area": "core",
+     "dose": "3 החזקות של 20 שניות",
+     "sets": 3,
+     "reps": null,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "floor"
+     ],
+     "cue": "הגב התחתון דבוק לרצפה, הרגליים והכתפיים באוויר",
+     "cues": [
+      "רגליים גבוהות יותר אם הגב מתנתק",
+      "נושמים קצר"
+     ],
+     "mistakes": [
+      "גב תחתון שמתנתק מהרצפה"
+     ],
+     "video": null,
+     "progress": {
+      "kind": "none"
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "20 דקות, ארבע תחנות",
+     "minutes": 20,
+     "format": "דקה 1 סווינג ביד אחת, דקה 2 שכיבות, דקה 3 גובלט, דקה 4 חתירה. 5 סבבים",
+     "exercises": [
+      "swing-1",
+      "pushup",
+      "goblet",
+      "row"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 20,
+      "stations": [
+       "swing-1",
+       "pushup",
+       "goblet",
+       "row"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "בטן",
+     "minutes": 8,
+     "format": "3 סבבים: הלו ופולאובר, ואז החזקת קערה. 45 שניות בין סבבים",
+     "exercises": [
+      "halo-pullover",
+      "hollow"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       45,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 45
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "swing_pull"
+  },
+  {
+   "id": "v2-mass",
+   "level": "strong",
+   "who": "מי שיש לו שני פעמונים, מוט מתח וחגורה",
+   "key": "v2-mass",
+   "name": "שני פעמונים, מסה",
+   "focus": "רגליים · לחיצה · מתח · בטן",
+   "accent": "tide",
+   "minutes": 40,
+   "tags": [
+    "רגליים",
+    "לחיצה",
+    "מתח עם משקל",
+    "בטן"
+   ],
+   "source": "library:v2-mass",
+   "warmup": [
+    {
+     "name": "קרסוליים מול קיר",
+     "seconds": 60,
+     "detail": "10 נדנודי ברך לקיר לכל צד, העקב לא עוזב את הרצפה"
+    },
+    {
+     "name": "ישיבת סקוואט עם פעמון",
+     "seconds": 90,
+     "detail": "פעמון קל כגובלט, יושבים בתחתית ופותחים את הברכיים עם המרפקים"
+    },
+    {
+     "name": "סקוואט לצדדים",
+     "seconds": 60,
+     "detail": "10 מתחלפים, לאט"
+    },
+    {
+     "name": "לאנג׳ אחורי",
+     "seconds": 60,
+     "detail": "6 לכל צד במשקל גוף, הברך האחורית כמעט נוגעת"
+    },
+    {
+     "name": "סיבובי כתפיים ותלייה",
+     "seconds": 90,
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 30 שניות תלייה"
+    },
+    {
+     "name": "סטי עלייה לסקוואט קדמי",
+     "seconds": 120,
+     "detail": "5 עם שני פעמונים קלים, ואז 3 במשקל אחד מתחת לזה של היום"
+    },
+    {
+     "name": "מתח ומקבילים קלים",
+     "seconds": 120,
+     "detail": "4 מתח ו-5 מקבילים במשקל גוף, בלי למהר"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "front-squat-2",
+     "name": "סקוואט קדמי כפול",
+     "area": "legs",
+     "dose": "8 סטים של 5",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 12,
+      "strong": 20
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "deep-knee",
+      "spine-load"
+     ],
+     "cue": "שני פעמונים שווים. קלין אחד ואז הסקוואטים",
+     "cues": [
+      "קלין אחד לראק בתחילת הסט",
+      "בטן נעולה, יורדים לאט ועמוק",
+      "קמים עם נשיפה"
+     ],
+     "mistakes": [
+      "גב שמתעגל בתחתית",
+      "ברכיים שקורסות פנימה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "press-2",
+     "name": "לחיצה כפולה",
+     "area": "shoulders",
+     "dose": "8 סטים של 5",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": 6,
+     "start_kg": {
+      "light": 6,
+      "medium": 10,
+      "strong": 16
+     },
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "overhead",
+      "spine-load"
+     ],
+     "cue": "שני פעמונים שווים. קלין אחד ואז הלחיצות",
+     "cues": [
+      "קלין אחד לראק בתחילת הסט",
+      "שני הפעמונים עולים יחד, האמות אנכיות",
+      "ישבן ובטן נעולים, נשיפה למעלה"
+     ],
+     "mistakes": [
+      "קשת בגב כדי לסיים חזרה",
+      "פעמונים שנחבטים באמות בקלין"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=NB5cLXRMELM",
+      "title": "Two Kettlebells Will Transform Your Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 8,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pullup-weighted",
+     "name": "מתח עם משקל",
+     "area": "pull",
+     "dose": "8 סטים של 4",
+     "sets": 8,
+     "reps": 4,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 16
+     },
+     "needs": [
+      "pullup-bar",
+      "weight-belt"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "heavy-pull"
+     ],
+     "cue": "קל בכוונה. מהיר ונקי",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "עולים מהר, החזה למוט, מחזיקים רגע למעלה",
+      "יורדים לאט עד יישור מלא. הרגליים יחד והמשקל לא מתנדנד"
+     ],
+     "mistakes": [
+      "חצי טווח בסוף הסט כדי לסגור מספר",
+      "להגיע לכשל. עוצרים חזרה אחת או שתיים לפני"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+      "title": "I Built My Physique With Pull-Ups",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "toes-to-bar",
+     "name": "בהונות למוט",
+     "area": "core",
+     "dose": "3 סטים של 8",
+     "sets": 3,
+     "reps": 8,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "spine-flexion"
+     ],
+     "cue": "לא יוצא נקי? הרמות רגליים ישרות, ואם גם זה קשה, הרמות ברכיים",
+     "cues": [
+      "תלייה פעילה, מושכים את המוט קצת למטה",
+      "מגלגלים את האגן ומביאים את הבהונות למוט",
+      "יורדים בשליטה"
+     ],
+     "mistakes": [
+      "תנופה מהגב",
+      "רגליים שנופלות ומשאירות נדנוד"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=83Jklmt8NEA",
+      "title": "How To Build A Superhero Physique",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 12
+     }
+    },
+    {
+     "key": "suitcase",
+     "name": "הליכת מזוודה",
+     "area": "carry",
+     "dose": "3 הליכות של 40 צעדים לכל יד",
+     "sets": 3,
+     "reps": null,
+     "weight_kg": 8,
+     "start_kg": {
+      "light": 8,
+      "medium": 16,
+      "strong": 24
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "grip"
+     ],
+     "cue": "פעמון אחד בצד. הבטן לא נותנת לגוף ליפול לצד",
+     "cues": [
+      "עומדים זקוף, הכתף של הפעמון לא צונחת",
+      "נושמים מהאף, העיניים קדימה"
+     ],
+     "mistakes": [
+      "להיטות לצד של הפעמון",
+      "ללכת מהר כדי לגמור"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=0I2TxOj6080",
+      "title": "Take Your Kettlebell For A Walk",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "24 דקות, שלוש תחנות",
+     "minutes": 24,
+     "format": "דקה 1 סקוואט קדמי, דקה 2 לחיצה כפולה, דקה 3 מתח. 8 סבבים",
+     "exercises": [
+      "front-squat-2",
+      "press-2",
+      "pullup-weighted"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 24,
+      "stations": [
+       "front-squat-2",
+       "press-2",
+       "pullup-weighted"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "בטן",
+     "minutes": 6,
+     "format": "3 סבבים: בהונות למוט ואז הליכת מזוודה. 45 שניות בין סבבים",
+     "exercises": [
+      "toes-to-bar",
+      "suitcase"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       45,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 45
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "legs_pull"
+  },
+  {
+   "id": "v2-arms",
+   "level": "strong",
+   "who": "יום ידיים, אחרי שהשבוע כבר מכוסה",
+   "key": "v2-arms",
+   "name": "ידיים וכתפיים",
+   "focus": "ידיים · כתפיים · מקבילים · בטן",
+   "accent": "pulse",
+   "minutes": 40,
+   "tags": [
+    "ידיים",
+    "כתפיים",
+    "מקבילים",
+    "בטן"
+   ],
+   "source": "library:v2-arms",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים ושורש כף יד",
+     "seconds": 60,
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 10 סיבובים של שורשי כפות הידיים"
+    },
+    {
+     "name": "חתול פרה ופתיחת חזה",
+     "seconds": 60,
+     "detail": "5 חתול פרה, ואז 5 השחלות יד מתחת לגוף לכל צד"
+    },
+    {
+     "name": "הלו והליקופטר קלים",
+     "seconds": 90,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון מכל אחד. לאט"
+    },
+    {
+     "name": "גט-אפ חלקי",
+     "seconds": 90,
+     "detail": "2 לכל צד עם פעמון קל, רק עד ישיבה על המרפק"
+    },
+    {
+     "name": "פתיחת כתפיים",
+     "seconds": 60,
+     "detail": "תלייה רפויה של 30 שניות. אין מוט? ידיים גבוה על הקיר ונשימה"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל. נשיפה חדה בכל חזרה"
+    },
+    {
+     "name": "סטי עלייה ללחיצה",
+     "seconds": 120,
+     "detail": "5 לכל יד עם פעמון קל, ואז 3 לכל יד במשקל אחד מתחת לזה של היום"
+    },
+    {
+     "name": "סט עלייה לחתירה",
+     "seconds": 60,
+     "detail": "6 לכל צד עם פעמון קל, עצירה קצרה למעלה"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "helicopter",
+     "name": "הליקופטר",
+     "area": "arms",
+     "dose": "6 סטים של 10 לכל כיוון",
+     "sets": 6,
+     "reps": 10,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "grip",
+      "neck"
+     ],
+     "cue": "הפעמון מסתובב סביב הגוף, הבטן לא זזה",
+     "cues": [
+      "אוחזים בידיות, הפעמון מסתובב סביב הגוף בגובה החזה והראש",
+      "בטן נעולה, האגן לא זז"
+     ],
+     "mistakes": [
+      "להסתובב עם הגו במקום עם הפעמון"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=HBNAHwLoPiM",
+      "title": "Kettlebell Halo vs Helicopter Explained",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "curl-conc",
+     "name": "כפיפת ריכוז",
+     "area": "arms",
+     "dose": "6 סטים של 10 לכל יד",
+     "sets": 6,
+     "reps": 10,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [],
+     "cue": "יושבים, המרפק על הירך הפנימית",
+     "cues": [
+      "המרפק נעוץ בירך ולא זז",
+      "מכווצים למעלה, יורדים לאט עד יישור"
+     ],
+     "mistakes": [
+      "להניף את הגב כדי להרים",
+      "חצי טווח למטה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=wBi_PG0THe4",
+      "title": "This Kettlebell Workout Builds Massive Arms",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps_then_kg",
+      "clean": 3,
+      "cap": 12,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "bottoms-up",
+     "name": "לחיצה הפוכה",
+     "area": "shoulders",
+     "dose": "6 סטים של 6 לכל צד",
+     "sets": 6,
+     "reps": 6,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead",
+      "grip"
+     ],
+     "cue": "הפעמון הפוך, התחתית למעלה. מתחילים קל מאוד",
+     "cues": [
+      "אחיזה חזקה, המרפק מתחת לפעמון",
+      "לאט ובשליטה, כל הגוף מגיב לפעמון"
+     ],
+     "mistakes": [
+      "להתחיל כבד מדי ולאבד את הפעמון בדרך למעלה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=bFx2Nqf_HtM",
+      "title": "Why I Swear By This Shoulder Exercise",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "dip-weighted",
+     "name": "מקבילים עם משקל",
+     "area": "push",
+     "dose": "3 סטים של 8",
+     "sets": 3,
+     "reps": 8,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "dip-bars",
+      "weight-belt"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "משקל בחגורה. מתחילים רק אחרי 12 מקבילים נקיים במשקל גוף",
+     "cues": [
+      "נעילה מלאה למעלה, הכתפיים רחוקות מהאוזניים",
+      "יורדים לאט עד שהכתף קצת מתחת למרפק",
+      "הגו נוטה קצת קדימה, דוחפים דרך כפות הידיים"
+     ],
+     "mistakes": [
+      "ליפול לתחתית ולקפוץ ממנה",
+      "כתפיים שעולות לאוזניים בתחתית"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=xp-peJ48V9Q",
+      "title": "Build A Bigger Chest w/ Just Your Bodyweight",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pushup-close",
+     "name": "שכיבות סמיכה, מרפקים צמודים",
+     "area": "push",
+     "dose": "3 סטים של 15",
+     "sets": 3,
+     "reps": 15,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "floor-space"
+     ],
+     "tags": [
+      "wrist-load",
+      "floor"
+     ],
+     "cue": "מיד אחרי המקבילים",
+     "cues": [
+      "גוף אחד ישר, בטן וישבן נעולים",
+      "המרפקים צמודים לצלעות",
+      "יישור מלא למעלה בכל חזרה"
+     ],
+     "mistakes": [
+      "אגן שצונח כשמתעייפים",
+      "חצי טווח בסוף הסט"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=Kdua_9p5z3k",
+      "title": "Build Your Chest In Just 10 Minutes",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 20
+     }
+    },
+    {
+     "key": "pullover",
+     "name": "פולאובר נפיץ",
+     "area": "core",
+     "dose": "2 סטים של 60 שניות",
+     "sets": 2,
+     "reps": null,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell",
+      "floor-space"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "ballistic"
+     ],
+     "cue": "כמה שיותר חזרות נקיות בדקה. רושמים את המספר בהערות",
+     "cues": [
+      "שוכבים על הגב, ברכיים כפופות, הפעמון בשתי ידיים מעל החזה",
+      "שולחים את המשקל אחורה מעל הראש ותופסים אותו עם הבטן",
+      "חוזרים בכוח קדימה"
+     ],
+     "mistakes": [
+      "לכופף מרפקים ולהפוך את זה לתרגיל ידיים",
+      "גב תחתון שמתרומם מהרצפה"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=6Xw3hR97tpA",
+      "title": "Want Better Abs? Do This Kettlebell Exercise",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "18 דקות, ידיים",
+     "minutes": 18,
+     "format": "דקה 1 הליקופטר, דקה 2 כפיפת ריכוז, דקה 3 לחיצה הפוכה. 6 סבבים",
+     "exercises": [
+      "helicopter",
+      "curl-conc",
+      "bottoms-up"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 18,
+      "stations": [
+       "helicopter",
+       "curl-conc",
+       "bottoms-up"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    },
+    {
+     "title": "דחיפה",
+     "minutes": 8,
+     "format": "3 סבבים: מקבילים ומיד שכיבות צמודות. 60 שניות בין סבבים",
+     "exercises": [
+      "dip-weighted",
+      "pushup-close"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       45,
+       60,
+       90
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 60
+     },
+     "for_time": false
+    },
+    {
+     "title": "בטן",
+     "minutes": 4,
+     "format": "2 סטים של דקה, דקה מנוחה ביניהם",
+     "exercises": [
+      "pullover"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 60
+     },
+     "for_time": false
+    }
+   ],
+   "warmup_name": "press_row"
+  },
+  {
+   "id": "v2-300",
+   "level": "strong",
+   "who": "מי שאוהב לשבור זמן של עצמו",
+   "key": "v2-300",
+   "name": "שלוש מאות, מתח ובטן",
+   "focus": "זרימה · מתח · בטן",
+   "accent": "fathom",
+   "minutes": 40,
+   "tags": [
+    "זרימה",
+    "מתח",
+    "בטן"
+   ],
+   "source": "library:v2-300",
+   "warmup": [
+    {
+     "name": "סיבובי כתפיים מלאים",
+     "seconds": 60,
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד, הבטן נעולה"
+    },
+    {
+     "name": "חתול פרה והליכת ידיים",
+     "seconds": 60,
+     "detail": "5 חתול פרה ו-3 הליכות ידיים לפלאנק"
+    },
+    {
+     "name": "החזקת פעמון הפוך",
+     "seconds": 60,
+     "detail": "20 שניות לכל יד עם פעמון קל מאוד. המרפק מתחת לפעמון"
+    },
+    {
+     "name": "הלו איטי",
+     "seconds": 60,
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+    },
+    {
+     "name": "גט-אפ קל",
+     "seconds": 120,
+     "detail": "אחד מלא לכל צד עם פעמון קל, לאט מאוד"
+    },
+    {
+     "name": "סווינג קל",
+     "seconds": 60,
+     "detail": "10 עם פעמון קל"
+    },
+    {
+     "name": "גובלט סקוואט קל",
+     "seconds": 60,
+     "detail": "8 עם פעמון קל, עצירה של שנייה בתחתית"
+    },
+    {
+     "name": "הליקופטר ומקבילים קלים",
+     "seconds": 120,
+     "detail": "5 הליקופטר לכל כיוון עם פעמון קל, ואז 5 מקבילים איטיים"
+    }
+   ],
+   "exercises": [
+    {
+     "key": "flow-300",
+     "name": "זרימת 300",
+     "area": "full",
+     "dose": "6 סבבים של 50",
+     "sets": 6,
+     "reps": 50,
+     "weight_kg": 4,
+     "start_kg": {
+      "light": 4,
+      "medium": 8,
+      "strong": 12
+     },
+     "needs": [
+      "kettlebell",
+      "floor-space"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "neck",
+      "grip"
+     ],
+     "cue": "סבב: 10 הליקופטר לכל כיוון, 10 הלו לכל כיוון, 10 פולאובר. רושמים זמן",
+     "cues": [
+      "פעמון אחד, בלי להניח אותו בתוך הסבב",
+      "הבטן נעולה בכל הסיבובים",
+      "הפולאובר נפיץ, הבטן תופסת את הפעמון"
+     ],
+     "mistakes": [
+      "לרוץ ולאבד טווח בהלו",
+      "לנוח באמצע סבב"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=LP17xxZ1iRs",
+      "title": "This Kettlebell Flow Will Blow Up Your Upper Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "kg",
+      "clean": 3,
+      "step_kg": 4
+     }
+    },
+    {
+     "key": "pullup-slow",
+     "name": "מתח איטי",
+     "area": "pull",
+     "dose": "8 סטים של 5",
+     "sets": 8,
+     "reps": 5,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead"
+     ],
+     "cue": "שלוש שניות ירידה בכל חזרה",
+     "cues": [
+      "יוצאים מתלייה מלאה, הכתפיים למטה לפני שמושכים",
+      "יורדים שלוש שניות עד יישור מלא",
+      "הרגליים יחד, הגוף לא מתנדנד"
+     ],
+     "mistakes": [
+      "לקצר את הירידה כשמתעייפים",
+      "להגיע לכשל"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=ctmIpemJcfY",
+      "title": "I Built My Physique With Pull-Ups",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "reps",
+      "clean": 3,
+      "cap": 10
+     }
+    },
+    {
+     "key": "l-sit",
+     "name": "החזקת L במקבילים",
+     "area": "core",
+     "dose": "8 החזקות של 20 שניות",
+     "sets": 8,
+     "reps": null,
+     "weight_kg": null,
+     "start_kg": null,
+     "needs": [
+      "dip-bars"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ],
+     "cue": "לא מחזיקים? רגל אחת כפופה, ומחליפים",
+     "cues": [
+      "הכתפיים למטה, הידיים ישרות",
+      "הרגליים ישרות ומקבילות לרצפה"
+     ],
+     "mistakes": [
+      "כתפיים שעולות לאוזניים",
+      "גב עגול"
+     ],
+     "video": {
+      "url": "https://www.youtube.com/watch?v=9KIC0aASpgw",
+      "title": "This Is How I Built My Upper Body",
+      "channel": "Trevorsinstinct"
+     },
+     "progress": {
+      "kind": "none"
+     }
+    }
+   ],
+   "blocks": [
+    {
+     "title": "300",
+     "minutes": 14,
+     "format": "6 סבבים של 50 חזרות, על זמן. נחים רק בין סבבים",
+     "exercises": [
+      "flow-300"
+     ],
+     "clock": {
+      "kind": "rest",
+      "seconds": [
+       30,
+       60
+      ]
+     },
+     "rest": {
+      "between": 0,
+      "after": 30
+     },
+     "for_time": true
+    },
+    {
+     "title": "16 דקות",
+     "minutes": 16,
+     "format": "דקה אי-זוגית מתח איטי, דקה זוגית החזקת L",
+     "exercises": [
+      "pullup-slow",
+      "l-sit"
+     ],
+     "clock": {
+      "kind": "emom",
+      "minutes": 16,
+      "stations": [
+       "pullup-slow",
+       "l-sit"
+      ]
+     },
+     "rest": null,
+     "for_time": false
+    }
+   ],
+   "warmup_name": "shoulder_flow"
+  }
+ ]
+}
