@@ -102,7 +102,10 @@ export function LoginForm() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      toast.error("התחברות נכשלה", { description: error.message });
+      const wrong = error.code === "invalid_credentials";
+      toast.error(wrong ? "המייל או הסיסמה לא נכונים" : "הכניסה נכשלה", {
+        description: wrong ? "אפשר גם להיכנס פעם אחת דרך המייל, ולבחור סיסמה חדשה." : "כדאי לבדוק שיש אינטרנט, ולנסות שוב.",
+      });
       return;
     }
     router.push("/");
