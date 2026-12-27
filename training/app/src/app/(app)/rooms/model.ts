@@ -105,15 +105,16 @@ function stationsOf({ block, exercises }: Group): TrainingExercise[] | null {
   return list.every((e): e is TrainingExercise => !!e) ? list : null;
 }
 
-function signOf(group: Group, stations: TrainingExercise[] | null, names: string[]): Sign {
+function signOf(group: Group, stations: TrainingExercise[] | null): Sign {
   const { block, title, exercises } = group;
   const minutes = block ? `${block.minutes} דקות` : "";
   if (stations && block?.clock?.kind === "emom") {
-    const rest = title.replace(/,?\s*EMOM \d+,?\s*/, "");
+    // The number is already the biggest thing on the wall, so the title does not say it again.
+    const rest = title.replace(/,?\s*(EMOM \d+|\d+ דקות),?\s*/, "");
     return {
       n: String(block.clock.minutes),
       unit: "דקות",
-      title: rest || [...new Set(names.map((n) => (n.startsWith("החזקת L") ? "החזקת L" : n.split(" ")[0])))].join(" ו"),
+      title: rest || "עבודה לפי דקות",
       note: "בכל דקה מתחיל סט חדש",
     };
   }
@@ -152,7 +153,7 @@ export function roomOf(
     group,
     world: roomWorld(list.map((e) => lookOf(e).world)),
     layout,
-    sign: signOf(group, stations, lifts.map((l) => l.name)),
+    sign: signOf(group, stations),
     lifts,
     between: group.block ? restSeconds(group, "between") : 0,
     done: lifts.reduce((n, l) => n + l.done, 0),

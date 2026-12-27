@@ -57,7 +57,7 @@ block() { local f; f="$(grep -l -- "$2" "$B"/*-step"$1".sh | head -1)"; [ -n "$f
 fill() {
   local f="$1"; shift
   while [ $# -gt 1 ]; do sed -i "s|$1|$2|g" "$f"; shift 2; done
-  grep -q '<[^>]*[א-ת][^>]*>' "$f" && fail "$(basename "$f"): a placeholder was left: $(grep -o '<[^>]*[א-ת][^>]*>' "$f" | head -1)"
+  grep -qP '<[^>]*\p{Hebrew}[^>]*>' "$f" && fail "$(basename "$f"): a placeholder was left: $(grep -oP '<[^>]*\p{Hebrew}[^>]*>' "$f" | head -1)"
   return 0
 }
 run() { echo "=== $(basename "$1")" >> "$LOG"; ( cd "$V" && PATH="${2:+$2:}$PATH" bash "$1" ) 2>&1 | tee "$1.out" | redact >> "$LOG"; }

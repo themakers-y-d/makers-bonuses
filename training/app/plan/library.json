@@ -552,7 +552,7 @@
    ]
   }
  },
- "credit": "האימונים נבנו מהפרוטוקולים של ערוץ היוטיוב Trevorsinstinct, וקישורי ההדגמה הם לסרטונים שלו. הטקסטים שלנו.",
+ "credit": "האימונים נבנו מהפרוטוקולים של ערוץ היוטיוב Trevorsinstinct, וקישורי ההדגמה באימונים הם לסרטונים שלו. בתרגילי הבסיס הקישור הוא לסרטון הדרכה של ערוץ אחר, ושם הערוץ כתוב ליד כל קישור. הטקסטים שלנו.",
  "tags": {
   "ballistic": "תנועה נפיצה",
   "deep-knee": "כיפוף ברך עמוק",
@@ -587,7 +587,11 @@
     "לכופף ברכיים במקום לזוז מהירך",
     "הגב מתעגל והמקל מתרחק"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=gwN_nXKVXXI",
+    "title": "Basic Hip Hinge Exercise with Dowel",
+    "channel": "Black Bear Physical Therapy"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -616,7 +620,11 @@
    "mistakes": [
     "לקשת את הגב התחתון כדי לעלות גבוה יותר"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=wPM8icPu6H8",
+    "title": "How To Do A Glute Bridge | The Right Way | Well+Good",
+    "channel": "Well+Good"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -646,7 +654,11 @@
    "mistakes": [
     "להאיץ ולאבד את העצירה למעלה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=_K_di6h2-Wg",
+    "title": "How to do a Single-Leg Glute Bridge | The Right Way | Well+Good",
+    "channel": "Well+Good"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -678,7 +690,11 @@
     "לעגל את הגב כדי להגיע לפעמון",
     "להישען אחורה למעלה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=hinonqqzatk",
+    "title": "How To Do a Kettlebell Deadlift | The Right Way | Well+Good",
+    "channel": "Well+Good"
+   },
    "start_kg": {
     "light": 8,
     "medium": 16,
@@ -713,7 +729,11 @@
     "לרדת נמוך יותר ממה שהגב מחזיק ישר",
     "המשקולות מתרחקות מהרגליים"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=aa57T45iFSE",
+    "title": "How to do a Dumbbell Romanian Deadlift | Proper Form & Technique | NASM",
+    "channel": "National Academy of Sports Medicine (NASM)"
+   },
    "start_kg": {
     "light": 5,
     "medium": 10,
@@ -749,7 +769,11 @@
     "להוסיף משקל לפני שהתנועה חלקה",
     "לעגל את הגב בתחתית"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=3VXmecChYYM",
+    "title": "How to do the ROMANIAN DEADLIFT! | 2 Minute Tutorial",
+    "channel": "Max Euceda"
+   },
    "start_kg": {
     "light": 20,
     "medium": 40,
@@ -864,7 +888,11 @@
     "ליפול לכיסא במקום לשבת",
     "ברכיים שקורסות פנימה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=qveKmiXEkIQ",
+    "title": "How to Do a Sit to Stand: A Guide from Physical Therapists",
+    "channel": "Hinge Health"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -893,7 +921,11 @@
     "עקבים שמתרוממים",
     "ברכיים שקורסות פנימה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=P-yaD24bUE8",
+    "title": "Bodyweight Squat Tutorial - Proper Form and Technique",
+    "channel": "Runna"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -962,7 +994,11 @@
     "גב שמתעגל בתחתית",
     "ברכיים שקורסות פנימה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=CkFzgR55gho",
+    "title": "How to Perform Dumbbell Goblet Squat",
+    "channel": "Physique Development"
+   },
    "start_kg": {
     "light": 6,
     "medium": 12,
@@ -1076,7 +1112,11 @@
     "צעד קצר מדי שדוחף את הברך קדימה בכאב",
     "ברך קדמית שקורסת פנימה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=SGHnCftrZkA",
+    "title": "Beginner's Guide: Split Squat",
+    "channel": "SilverSneakers"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -1105,7 +1145,11 @@
     "לדחוף מהרגל האחורית",
     "למהר ולאבד שיווי משקל"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=Ry-wqegeKlE",
+    "title": "How To Perform The Reverse Lunge",
+    "channel": "Dr. Carl Baird"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -1173,7 +1217,11 @@
     "לקפוץ מהרגל שעל הרצפה",
     "מדרגה גבוהה מדי"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=WCFCdxzFBa4",
+    "title": "How to do the STEP UP: technique and common mistakes",
+    "channel": "Get Exercise Confident"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -1200,7 +1248,11 @@
    "mistakes": [
     "לעצור את הנשימה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=cWTZ8Am1Ee0",
+    "title": "How to Do a Wall Sit Exercise | 30 Seconds | MedBridge",
+    "channel": "Medbridge"
+   },
    "start_kg": null,
    "progress": {
     "kind": "none"
@@ -1230,7 +1282,11 @@
     "להוסיף משקל לפני שהעומק אחיד",
     "ברכיים שקורסות פנימה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=aOzrA4FgnM0",
+    "title": "How to do the BARBELL BACK SQUAT! | 2 Minute Tutorial",
+    "channel": "Max Euceda"
+   },
    "start_kg": {
     "light": 20,
     "medium": 40,
@@ -1265,7 +1321,11 @@
     "לנעול ברכיים בכוח למעלה",
     "אגן שמתגלגל מהמושב"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=p5dCqF7wWUw",
+    "title": "How To Use The Leg Press Machine",
+    "channel": "PureGym"
+   },
    "start_kg": {
     "light": 30,
     "medium": 60,
@@ -1297,7 +1357,11 @@
    "mistakes": [
     "להניף את המשקל"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=t9sTSr-JYSs",
+    "title": "Beginner's Guide: Seated Leg Curl",
+    "channel": "SilverSneakers"
+   },
    "start_kg": {
     "light": 10,
     "medium": 20,
@@ -1327,7 +1391,11 @@
    "mistakes": [
     "אגן שנשאר מאחור"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=wIPJvBQs7RA",
+    "title": "How to Do Wall Push Ups: A Guide from Physical Therapists",
+    "channel": "Hinge Health"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -1355,7 +1423,11 @@
     "אגן שצונח כשמתעייפים",
     "שולחן שזז"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=cfns5VDVVvk",
+    "title": "How To Do An Incline Push Up",
+    "channel": "Train With Adby - Personal Training Gym"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -1567,7 +1639,11 @@
    "mistakes": [
     "להטיח את המרפק ברצפה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=uUGDRwge4F8",
+    "title": "How To: Dumbbell Floor Press",
+    "channel": "ScottHermanFitness"
+   },
    "start_kg": {
     "light": 4,
     "medium": 8,
@@ -1603,7 +1679,11 @@
     "להקפיץ את המוט מהחזה",
     "להתאמן לבד בלי מעצורים"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=lWFknlOTbyM",
+    "title": "How to do the BARBELL BENCH PRESS! | 2 Minute Tutorial",
+    "channel": "Max Euceda"
+   },
    "start_kg": {
     "light": 20,
     "medium": 30,
@@ -1635,7 +1715,11 @@
    "mistakes": [
     "לכוון את המושב נמוך מדי"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=sqNwDkUU_Ps",
+    "title": "How To Use The Chest Press Machine",
+    "channel": "PureGym"
+   },
    "start_kg": {
     "light": 10,
     "medium": 25,
@@ -1711,7 +1795,11 @@
    "mistakes": [
     "להישען לצד"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=-YRtKyJ0t90",
+    "title": "How to Do the Half Kneeling Press | Dan John Teaches",
+    "channel": "Dan John"
+   },
    "start_kg": {
     "light": 4,
     "medium": 8,
@@ -1745,7 +1833,11 @@
    "mistakes": [
     "לקשת את הגב כדי לסיים חזרה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=Did01dFR3Lk",
+    "title": "Dumbbell Overhead Press - How To",
+    "channel": "Bobby Maximus"
+   },
    "start_kg": {
     "light": 3,
     "medium": 6,
@@ -1896,7 +1988,11 @@
     "להניף עם הגב",
     "לעלות מעל קו הכתף בכאב"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=3VcKaXpzqRo",
+    "title": "How To: Dumbbell Side Lateral Raise",
+    "channel": "ScottHermanFitness"
+   },
    "start_kg": {
     "light": 1,
     "medium": 3,
@@ -2007,7 +2103,11 @@
    "mistakes": [
     "למשוך עם הכתף לאוזן"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=nl2MnK1i504",
+    "title": "Thibaudeau Coaches the Chest Supported Dumbbell Row",
+    "channel": "Testosterone Nation"
+   },
    "start_kg": {
     "light": 4,
     "medium": 10,
@@ -2040,7 +2140,11 @@
     "לקשור לידית של דלת שנפתחת אליכם",
     "להישען אחורה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=LSkyinhmA8k",
+    "title": "How To Do A Resistance Band Row",
+    "channel": "Get Healthy U - with Chris Freytag"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -2066,7 +2170,11 @@
    "mistakes": [
     "לקשת את הגב"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=3OYSIWaJJk4",
+    "title": "The Band Pull-Apart for a Stronger Back",
+    "channel": "Men's Health"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -2095,7 +2203,11 @@
    "mistakes": [
     "להרים את החזה והגב התחתון"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=CgYUs74-j60",
+    "title": "Prone Ws for Shoulder - Ask Doctor Jo",
+    "channel": "AskDoctorJo"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -2122,7 +2234,11 @@
    "mistakes": [
     "אגן שצונח"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=an43LeqmegI",
+    "title": "Inverted Ring Row",
+    "channel": "Testosterone Nation"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -2151,7 +2267,11 @@
    "mistakes": [
     "להתנדנד אחורה עם כל הגוף"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=AOpi-p0cJkc",
+    "title": "Beginner's Guide: Lat Pulldown",
+    "channel": "SilverSneakers"
+   },
    "start_kg": {
     "light": 15,
     "medium": 30,
@@ -2183,7 +2303,11 @@
    "mistakes": [
     "להתנדנד קדימה ואחורה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=vwHG9Jfu4sw",
+    "title": "How to do the SEATED CABLE ROW! | 2 Minute Tutorial",
+    "channel": "Max Euceda"
+   },
    "start_kg": {
     "light": 15,
     "medium": 30,
@@ -2219,7 +2343,11 @@
    "mistakes": [
     "להישאר כשיש כאב בכתף"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=3CEmHJXbNpc",
+    "title": "How to dead hang",
+    "channel": "Adam McCubbin"
+   },
    "start_kg": null,
    "progress": {
     "kind": "none"
@@ -2248,7 +2376,11 @@
    "mistakes": [
     "ליפול בחצי השני של הירידה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=gbPURTSxQLY",
+    "title": "How To Do a Negative Pull-Up | Exercise Guide",
+    "channel": "Bodybuilding.com"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -2472,7 +2604,11 @@
    "mistakes": [
     "להניף עם הגב"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=av7-8igSXTs",
+    "title": "How to Do Standing Dumbbell Curls",
+    "channel": "LIVESTRONG"
+   },
    "start_kg": {
     "light": 2,
     "medium": 6,
@@ -2546,7 +2682,11 @@
     "למהר",
     "לתת לגב להתקשת"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=GbSC02oU3To",
+    "title": "How to Do a Dead Bug: A Guide from Physical Therapists",
+    "channel": "Hinge Health"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -2576,7 +2716,11 @@
    "mistakes": [
     "אגן שמסתובב"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=xEDnlOxeJH4",
+    "title": "How to Do the Bird Dog Exercise: A Guide from Physical Therapists",
+    "channel": "Hinge Health"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -2605,7 +2749,11 @@
    "mistakes": [
     "אגן שצונח או קופץ למעלה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=mH5Sfb_KTGg",
+    "title": "How to do a Forearm Plank | The Right Way | Well+Good",
+    "channel": "Well+Good"
+   },
    "start_kg": null,
    "progress": {
     "kind": "none"
@@ -2632,7 +2780,11 @@
    "mistakes": [
     "אגן שצונח"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=XeN4pEZZJNI",
+    "title": "How To Do A Side Plank | The Right Way | Well+Good",
+    "channel": "Well+Good"
+   },
    "start_kg": null,
    "progress": {
     "kind": "none"
@@ -2660,7 +2812,11 @@
    "mistakes": [
     "גב תחתון שמתנתק מהרצפה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=BQCdzRPE9Ao",
+    "title": "Hollow Body Holds",
+    "channel": "Men's Health"
+   },
    "start_kg": null,
    "progress": {
     "kind": "none"
@@ -2771,7 +2927,11 @@
    "mistakes": [
     "להתנדנד בין חזרות"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=l7OroezzX9k",
+    "title": "Hanging Knee Raise Tutorial - Proper Form and Technique",
+    "channel": "Runna"
+   },
    "start_kg": null,
    "progress": {
     "kind": "reps",
@@ -3025,7 +3185,11 @@
    "mistakes": [
     "להתנדנד מצד לצד"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=lLAw6fUccKA",
+    "title": "Farmer's Carry Tutorial - Proper Form and Technique",
+    "channel": "Runna"
+   },
    "start_kg": {
     "light": 4,
     "medium": 10,
@@ -3058,7 +3222,11 @@
     "לסובב את הגו כדי להרים",
     "כיסא עם גלגלים"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=tWyilKXPDbI",
+    "title": "Kettlebell 1-Arm Row (bench) Demo",
+    "channel": "Fit Squad Training Gym"
+   },
    "start_kg": {
     "light": 6,
     "medium": 12,
@@ -3094,7 +3262,11 @@
    "mistakes": [
     "להטיח את המרפק ברצפה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=i_URJN83nys",
+    "title": "The Kettlebell Floor Press",
+    "channel": "CrossFit"
+   },
    "start_kg": {
     "light": 6,
     "medium": 12,
@@ -3128,7 +3300,11 @@
     "להתיישב ולהרפות",
     "ברכיים שקורסות פנימה"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=uzjfcTvgpoc",
+    "title": "Box Goblet Squat",
+    "channel": "OPEX Fitness"
+   },
    "start_kg": {
     "light": 6,
     "medium": 12,
@@ -3362,7 +3538,11 @@
    "mistakes": [
     "להתנתק ולרוץ"
    ],
-   "video": null,
+   "video": {
+    "url": "https://www.youtube.com/watch?v=Ac8M_Osjy6s",
+    "title": "Marching in Place",
+    "channel": "A Pocket Full of Exercise"
+   },
    "start_kg": null,
    "progress": {
     "kind": "none"
@@ -7769,7 +7949,11 @@
      "mistakes": [
       "גב תחתון שמתנתק מהרצפה"
      ],
-     "video": null,
+     "video": {
+      "url": "https://www.youtube.com/watch?v=BQCdzRPE9Ao",
+      "title": "Hollow Body Holds",
+      "channel": "Men's Health"
+     },
      "progress": {
       "kind": "none"
      }

@@ -26,7 +26,7 @@ const open = async (path = "/") => {
 const login = async () => {
   await page.locator("#email").fill(EMAIL);
   await page.locator("#password").fill(PASSWORD);
-  await page.getByRole("button", { name: "התחבר", exact: true }).click();
+  await page.getByRole("button", { name: "להיכנס", exact: true }).click();
 };
 const first = plan.days[0];
 const blockWith = first.blocks.find((b) => b.exercises.length > 1) ?? first.blocks[0];
