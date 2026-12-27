@@ -17,11 +17,11 @@ Everything the owner reads is Hebrew: short, direct, warm, no blame. Address the
 - What the app shows: `plan/plan.json` in the code folder. A command writes it. Never edit it by hand.
 - What happened: `3-work/now/training/log.md`, one dated line for every change or check-in, with the reason.
 
-Every command block starts with these two lines, run from the vault:
+Every command block starts with these two lines, run from the vault. Never `cd` into the code folder outside parentheses, or the next block looks for the vault in the wrong place:
 
 ```bash
 VAULT="$(pwd)"; T="$VAULT/3-work/now/training"; APP="$(dirname "$VAULT")/MAKERS-code/training"
-for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done; cd "$APP"
+for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
 ```
 
 ## The interview
@@ -92,7 +92,7 @@ Then the summary, in their words, five lines at most: the goal, what hurts and w
 
 > הבנתי נכון? אם כן, אני בונה.
 
-Write `profile.json` only after a yes, with today's date in `confirmed_on`. The safety questions answered with "כלום" are `"doctor": { "flag": false }`. After a doctor's yes, keep the flag and add `cleared_on` and what the doctor said to avoid.
+Write `profile.json` only after a yes, with today's date in `confirmed_on`. The safety questions answered with "כלום" are `"doctor": { "flag": false }`. After a doctor's yes, keep the flag and add `cleared_on`, the date they were told yes, and what the doctor said to avoid.
 
 ```json
 { "v": 1, "name": "", "goal": "", "why_stopped": "", "level": "returning", "minutes": 30, "days_week": 3, "when": "",
@@ -113,9 +113,9 @@ Write `profile.json` only after a yes, with today's date in `confirmed_on`. The 
 |---|---|
 | Lower back | `spine-load`, `spine-flexion`. Sharp pain when bending: also `ballistic` |
 | Shoulder | `overhead`, `shoulder-end-range`. Pain when hanging: also `hang` |
-| Knee | `deep-knee`, `jump`. Pain on stairs: also `single-leg` |
+| Knee | `deep-knee`, `jump`. Pain on stairs: also `single-leg`. What stays: `goblet-box`, `sit-to-stand`, and the hinges |
 | Wrist | `wrist-load`. Pain when gripping: also `grip` |
-| Elbow | `grip`, `hang` |
+| Elbow | `elbow-load`, `grip`, `hang` |
 | Neck | `neck`, `overhead` |
 | Cannot get down to the floor and back up | `floor` |
 
@@ -126,7 +126,7 @@ This is what to leave out while it hurts. It is not a diagnosis and it does not 
 See what fits this person before choosing:
 
 ```bash
-node scripts/build-plan.mjs --profile "$T/profile.json" --bank
+node "$APP/scripts/build-plan.mjs" --profile "$T/profile.json" --bank
 ```
 
 Rules, strongest first:
@@ -156,12 +156,13 @@ Write `recipe.json`. The builder adds the Hebrew instructions, the demo links an
 - `clock: "emom"` is one exercise each minute, in turn. Every exercise in it has the same number of sets, and the minutes are counted for you. Without it, a block is rounds with rests, and needs `minutes`.
 - A hold or a walk has no `reps`, and has its own `dose`: `"3 החזקות של 20 שניות"`.
 - `week_target` is the floor they said. `goal` stays out unless they are `trained` and want one lift to grow by a date. Its shape is in `docs/PLAN-CONTRACT.md`.
-- An exercise the bank does not have goes in as `{ "custom": { the whole exercise, shape in docs/PLAN-CONTRACT.md } }`, only when the owner asked for it by name, with honest movement tags and no invented link.
+- An exercise the bank does not have goes in as `{ "custom": { the whole exercise, shape in docs/PLAN-CONTRACT.md } }`, only when the owner asked for it by name, with honest movement tags and no invented link. With a weight, ask what they lift in it now and write it in the profile, `"lifts": { "<key>": 40 }`. The same field raises the starting weight of a bank exercise, only with a number they gave you.
+- A `NOTE` that a warm up step is out is fine. A warm up you write by hand is checked only by its words, so prefer the ones in the bank.
 
 Build:
 
 ```bash
-node scripts/build-plan.mjs --profile "$T/profile.json" --recipe "$T/recipe.json"
+node "$APP/scripts/build-plan.mjs" --profile "$T/profile.json" --recipe "$T/recipe.json"
 ```
 
 Every `FIX` line is fixed in the recipe, never by changing what the owner said and never by removing a movement tag. Read every `NOTE`. Only `PLAN OK` means there is a program. Then show it in the chat: each workout in one line with its exercises and minutes, and one sentence on why it fits **them**, tied to their goal and to what stopped them last time. Not a list of everything you considered.
@@ -171,7 +172,7 @@ Every `FIX` line is fixed in the recipe, never by changing what the owner said a
 Twenty kettlebell and pull up workouts that Daniel from MAKERS built for himself and trains with, on the protocols of the YouTube channel Trevorsinstinct. Always on offer: once right after their program is ready, and any time they ask.
 
 ```bash
-node scripts/build-plan.mjs --profile "$T/profile.json" --library
+node "$APP/scripts/build-plan.mjs" --profile "$T/profile.json" --library
 ```
 
 Offer at most three, only from `FITS` or `FITS AFTER CHANGES`, and say for each what changed for them. After the first program say it once:
@@ -197,7 +198,7 @@ For someone starting, lower the sets of a library workout too. It replaces a wor
 5. Put it in the app:
 
 ```bash
-git add plan/plan.json && git commit -qm "program: <what changed, no health details>" && npx vercel deploy --prod --yes 2>&1 | tail -3
+(cd "$APP" && git add plan/plan.json && git commit -qm "program: <what changed, no health details>" && npx vercel deploy --prod --yes 2>&1 | tail -3)
 ```
 
 6. Add the dated line to `log.md`, and tell them what changed and where to look:

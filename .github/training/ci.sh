@@ -30,8 +30,10 @@ for f in "$B"/*.sh; do
   case "$f" in *step5.sh) grep -q "makers-training-paste" "$f" && [ -n "${CI:-}" ] || continue ;; esac
   if [ -z "$SEEDED" ] && case "$f" in *step3.sh) true ;; *) false ;; esac; then
     cp "$HERE/profile.json" "$HERE/recipe.json" "$T/"; SEEDED=1
-    # the opening line of the guide, then the skill's own build command
-    { grep -m1 '^VAULT=.*makers-node' "$f"; echo 'cd "$APP"'; grep -m1 'build-plan.mjs --profile .* --recipe' "$REPO/skills/training-coach/SKILL.md"; } > "$BASE/build.sh"
+    # the skill's own opening lines and build command, twice in one shell: the second time must still find the vault
+    K="$REPO/skills/training-coach/SKILL.md"
+    { grep -m1 -A1 '^VAULT="$(pwd)"' "$K"; grep -m1 'build-plan.mjs" --profile .* --recipe' "$K"; } > "$BASE/once.sh"
+    cat "$BASE/once.sh" "$BASE/once.sh" > "$BASE/build.sh"
     echo "=== build (from the skill)" | tee -a "$LOG"; ( cd "$V" && bash "$BASE/build.sh" ) 2>&1 | tee -a "$LOG"
   fi
   echo "=== $(basename "$f")" | tee -a "$LOG"
@@ -52,7 +54,7 @@ N="$(ls "$APP"/scripts/*-test.mts | wc -l | tr -d ' ')"
 grep -q '^FAIL ' "$LOG" && fail "a test failed"
 grep -Eq "^[0-9]+ passed" "$LOG" || fail "the plan checker's own tests"
 grep -q "types ok" "$LOG" || fail "tsc"
-grep -q "PLAN OK" "$LOG" || fail "the program was not built"
+[ "$(grep -c "^PLAN OK" "$LOG")" -eq 2 ] || fail "the program was not built twice in a row"
 grep -q "program: first one" "$LOG" || fail "the program was not saved"
 grep -q "^עולה" "$LOG" || { tail -30 "$BASE/dev.txt"; fail "local preview did not answer"; }
 PAGE="$(curl -s http://localhost:3927/preview)"

@@ -10,7 +10,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { adapt, buildPlan, whyNot } from "../plan/build.mjs";
-import { checkFit, checkProfile } from "../plan/fit.mjs";
+import { checkFit, checkProfile, stepWhyNot } from "../plan/fit.mjs";
 import { checkShape } from "../plan/shape.mjs";
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -38,8 +38,10 @@ function main() {
       else console.log(`${e.area} | ${e.key} | ${e.name} | ${e.dose}${e.start_kg ? ` | start ${e.start_kg.light}, ${e.start_kg.medium}, ${e.start_kg.strong} kg` : ""}${e.easier ? ` | easier ${e.easier}` : ""}${e.harder ? ` | harder ${e.harder}` : ""}`);
     }
     for (const [why, keys] of out) console.log(`OUT (${why}): ${keys.join(", ")}`);
-    const warm = Object.entries(library.warmups).filter(([k, w]) => !whyNot({ key: k, needs: w.needs, tags: w.tags }, { ...profile, level: "trained" })).map(([k]) => k);
-    console.log(`warm ups that fit: ${warm.join(", ")}`);
+    for (const [k, w] of Object.entries(library.warmups)) {
+      const out = w.steps.filter((x) => stepWhyNot(x, profile)).length;
+      console.log(`warm up ${k} | ${w.for} | ${out ? `${w.steps.length - out} of ${w.steps.length} steps fit, the builder takes the others out` : "fits"}`);
+    }
     return 0;
   }
 

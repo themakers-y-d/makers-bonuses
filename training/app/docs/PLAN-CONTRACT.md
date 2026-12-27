@@ -89,4 +89,4 @@ The app syncs the file into `training_days` / `training_exercises` under the own
 
 ## library.json
 
-`{ "v": 1, "credit": "", "tags": { id: Hebrew }, "exercises": { key: Exercise + start_kg, easier, harder }, "workouts": [ Day + id, level, who ] }`. `start_kg` is `{ light, medium, strong }` or null, and `weight_kg` in a library workout is always the light one: the coach sets the real weight. The app ignores the extra fields.
+`{ "v": 1, "credit": "", "tags": { id: Hebrew }, "exercises": { key: Exercise + start_kg, easier, harder }, "workouts": [ Day + id, level, who ] }`. `start_kg` is `{ light, medium, strong }` or null, and `weight_kg` in a library workout is always the light one: the coach sets the real weight. The app ignores the extra fields. `"warmups": { name: { for, steps: [step + needs, tags] } }`: the tags of a step say what it loads, `swing` means only for someone who knows swings. The builder takes out the steps that do not fit the person.

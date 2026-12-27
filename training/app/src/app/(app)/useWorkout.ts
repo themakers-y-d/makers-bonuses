@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { type TrainingDay, type TrainingExercise, addDays, exercisesOf, localDateKey } from "@/lib/training";
 import { type DayPlan, stationName } from "@/lib/program";
 import { doseOf, loadText } from "@/lib/coach";
+import { doubleTap } from "@/lib/double-tap";
 import {
   type RestKind,
   type Slot,
@@ -455,7 +456,7 @@ export function useWorkout(
         const stage = stageNow();
         if (stage?.kind !== "sets") return;
         const k = currentSlot(stage);
-        if (k < 0) return;
+        if (k < 0 || doubleTap()) return;
         const { exercise, set } = stage.slots[k];
         log.mark(exercise, set);
         touchWorkout();

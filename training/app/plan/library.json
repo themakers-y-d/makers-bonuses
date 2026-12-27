@@ -3,344 +3,551 @@
  "warmups": {
   "body": {
    "for": "כל אחד, בלי ציוד",
-   "needs": [],
-   "tags": [],
    "steps": [
     {
      "name": "סיבובי מפרקים",
      "seconds": 60,
-     "detail": "קרסוליים, אגן וכתפיים, 5 סיבובים איטיים לכל כיוון"
+     "detail": "קרסוליים, אגן וכתפיים, 5 סיבובים איטיים לכל כיוון",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "קיפול ירכיים בלי משקל",
      "seconds": 60,
-     "detail": "10 לאט, הידיים על הירכיים"
+     "detail": "10 לאט, הידיים על הירכיים",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "קימה מכיסא",
      "seconds": 60,
-     "detail": "8 לאט, יורדים שלוש שניות"
+     "detail": "8 לאט, יורדים שלוש שניות",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "ידיים על הקיר",
      "seconds": 60,
-     "detail": "10 שכיבות על קיר, רכות ומלאות"
+     "detail": "10 שכיבות על קיר, רכות ומלאות",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "סט היכרות",
      "seconds": 60,
-     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום",
+     "needs": [],
+     "tags": []
     }
    ]
   },
   "short": {
    "for": "אימון קצר עם קטלבל",
-   "needs": [
-    "kettlebell"
-   ],
-   "tags": [
-    "neck"
-   ],
    "steps": [
     {
      "name": "סיבובי כתפיים ואגן",
      "seconds": 60,
-     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן"
+     "detail": "5 סיבובים איטיים לכל כיוון. בסוף 5 נשיפות חדות שמדליקות את הבטן",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "קיפול ירכיים בלי משקל",
      "seconds": 60,
-     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר"
+     "detail": "10 לאט, הידיים על הירכיים. מוצאים את הציר",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "סקוואט איטי",
      "seconds": 60,
-     "detail": "6 במשקל גוף, עצירה של שנייה למטה"
+     "detail": "6 במשקל גוף, עצירה של שנייה למטה",
+     "needs": [],
+     "tags": [
+      "deep-knee"
+     ]
     },
     {
      "name": "הלו קל",
      "seconds": 60,
-     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות"
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון, רק הכתפיים זזות",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "neck"
+     ]
     },
     {
      "name": "סט היכרות",
      "seconds": 60,
-     "detail": "5 חזרות קלות מהתרגיל הראשון של היום"
+     "detail": "5 חזרות קלות מהתרגיל הראשון של היום",
+     "needs": [],
+     "tags": []
     }
    ]
   },
   "pull_push": {
    "for": "יום מתח ומקבילים",
-   "needs": [
-    "kettlebell",
-    "pullup-bar",
-    "dip-bars"
-   ],
-   "tags": [
-    "hang",
-    "ballistic",
-    "neck",
-    "shoulder-end-range",
-    "overhead"
-   ],
    "steps": [
     {
      "name": "סיבובי כתפיים ונשימה",
      "seconds": 60,
-     "detail": "5 סיבובים איטיים לכל כיוון בכל יד. בסוף 5 נשיפות חדות"
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד. בסוף 5 נשיפות חדות",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "חתול פרה והליכת ידיים",
      "seconds": 60,
-     "detail": "5 חתול פרה, ואז 3 הליכות ידיים לפלאנק"
+     "detail": "5 חתול פרה, ואז 3 הליכות ידיים לפלאנק",
+     "needs": [],
+     "tags": [
+      "floor",
+      "wrist-load"
+     ]
     },
     {
      "name": "תלייה ומשיכות שכמה",
      "seconds": 90,
-     "detail": "30 שניות תלייה רפויה, מנוחה קצרה, ואז 8 משיכות שכמה בידיים ישרות"
+     "detail": "30 שניות תלייה רפויה, מנוחה קצרה, ואז 8 משיכות שכמה בידיים ישרות",
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "shoulder-end-range"
+     ]
     },
     {
      "name": "הלו קל",
      "seconds": 60,
-     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "neck"
+     ]
     },
     {
      "name": "סווינג קל",
      "seconds": 90,
-     "detail": "2 סטים של 10 עם פעמון קל. נושמים מהאף בין הסטים"
+     "detail": "2 סטים של 10 עם פעמון קל. נושמים מהאף בין הסטים",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip",
+      "swing"
+     ]
     },
     {
      "name": "שכיבות שכמה ומקבילים קלים",
      "seconds": 60,
-     "detail": "8 שכיבות שכמה, ואז 5 מקבילים איטיים במשקל גוף"
+     "detail": "8 שכיבות שכמה, ואז 5 מקבילים איטיים במשקל גוף",
+     "needs": [
+      "dip-bars"
+     ],
+     "tags": [
+      "floor",
+      "wrist-load",
+      "shoulder-end-range"
+     ]
     },
     {
      "name": "סטי עלייה למתח",
      "seconds": 120,
-     "detail": "3 מתח במשקל גוף, מנוחה, ואז 2 עם חצי מהמשקל של היום"
+     "detail": "3 מתח במשקל גוף, מנוחה, ואז 2 עם חצי מהמשקל של היום",
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "shoulder-end-range",
+      "heavy-pull"
+     ]
     },
     {
      "name": "סט עלייה למקבילים",
      "seconds": 60,
-     "detail": "3 מקבילים עם חצי מהמשקל של היום"
+     "detail": "3 מקבילים עם חצי מהמשקל של היום",
+     "needs": [
+      "dip-bars"
+     ],
+     "tags": [
+      "shoulder-end-range"
+     ]
     }
    ]
   },
   "press_row": {
    "for": "יום לחיצות וחתירה",
-   "needs": [
-    "kettlebell",
-    "floor-space"
-   ],
-   "tags": [
-    "overhead",
-    "ballistic",
-    "neck",
-    "floor"
-   ],
    "steps": [
     {
      "name": "סיבובי כתפיים ושורש כף יד",
      "seconds": 60,
-     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 10 סיבובים של שורשי כפות הידיים"
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 10 סיבובים של שורשי כפות הידיים",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "חתול פרה ופתיחת חזה",
      "seconds": 60,
-     "detail": "5 חתול פרה, ואז 5 השחלות יד מתחת לגוף לכל צד"
+     "detail": "5 חתול פרה, ואז 5 השחלות יד מתחת לגוף לכל צד",
+     "needs": [],
+     "tags": [
+      "floor",
+      "wrist-load"
+     ]
     },
     {
      "name": "הלו והליקופטר קלים",
      "seconds": 90,
-     "detail": "הפעמון הקל שלכם, 5 לכל כיוון מכל אחד. לאט"
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון מכל אחד. לאט",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "neck",
+      "grip"
+     ]
     },
     {
      "name": "גט-אפ חלקי",
      "seconds": 90,
-     "detail": "2 לכל צד עם פעמון קל, רק עד ישיבה על המרפק"
+     "detail": "2 לכל צד עם פעמון קל, רק עד ישיבה על המרפק",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead",
+      "floor"
+     ]
     },
     {
      "name": "פתיחת כתפיים",
      "seconds": 60,
-     "detail": "תלייה רפויה של 30 שניות. אין מוט? ידיים גבוה על הקיר ונשימה"
+     "detail": "תלייה רפויה של 30 שניות. אין מוט? ידיים גבוה על הקיר ונשימה",
+     "needs": [],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "shoulder-end-range"
+     ]
     },
     {
      "name": "סווינג קל",
      "seconds": 60,
-     "detail": "10 עם פעמון קל. נשיפה חדה בכל חזרה"
+     "detail": "10 עם פעמון קל. נשיפה חדה בכל חזרה",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip",
+      "swing"
+     ]
     },
     {
      "name": "סטי עלייה ללחיצה",
      "seconds": 120,
-     "detail": "5 לכל יד עם פעמון קל, ואז 3 לכל יד במשקל אחד מתחת לזה של היום"
+     "detail": "5 לכל יד עם פעמון קל, ואז 3 לכל יד במשקל אחד מתחת לזה של היום",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead"
+     ]
     },
     {
      "name": "סט עלייה לחתירה",
      "seconds": 60,
-     "detail": "6 לכל צד עם פעמון קל, עצירה קצרה למעלה"
+     "detail": "6 לכל צד עם פעמון קל, עצירה קצרה למעלה",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "spine-load"
+     ]
     }
    ]
   },
   "swing_pull": {
    "for": "יום סווינג",
-   "needs": [
-    "kettlebell",
-    "floor-space"
-   ],
-   "tags": [
-    "ballistic",
-    "floor",
-    "spine-load",
-    "wrist-load"
-   ],
    "steps": [
     {
      "name": "סיבובי מפרקים ונשימה",
      "seconds": 60,
-     "detail": "כתפיים, אגן וקרסוליים, 5 לכל כיוון. בסוף 5 נשיפות חדות"
+     "detail": "כתפיים, אגן וקרסוליים, 5 לכל כיוון. בסוף 5 נשיפות חדות",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "מעברי 90/90",
      "seconds": 60,
-     "detail": "6 מעברים לכל צד בישיבה על הרצפה, הגו זקוף"
+     "detail": "6 מעברים לכל צד בישיבה על הרצפה, הגו זקוף",
+     "needs": [],
+     "tags": [
+      "floor"
+     ]
     },
     {
      "name": "סקוואט לצדדים",
      "seconds": 60,
-     "detail": "10 מתחלפים, העקב של הרגל הכפופה על הרצפה"
+     "detail": "10 מתחלפים, העקב של הרגל הכפופה על הרצפה",
+     "needs": [],
+     "tags": [
+      "deep-knee",
+      "single-leg"
+     ]
     },
     {
      "name": "גשר וקיפול ירכיים",
      "seconds": 60,
-     "detail": "10 גשרים עם עצירה למעלה, ואז 10 קיפולי ירכיים"
+     "detail": "10 גשרים עם עצירה למעלה, ואז 10 קיפולי ירכיים",
+     "needs": [],
+     "tags": [
+      "floor"
+     ]
     },
     {
      "name": "דדליפט קטלבל",
      "seconds": 60,
-     "detail": "10 עם פעמון קל, לאט. מוצאים את הציר לפני שהוא נהיה מהיר"
+     "detail": "10 עם פעמון קל, לאט. מוצאים את הציר לפני שהוא נהיה מהיר",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "spine-load",
+      "grip"
+     ]
     },
     {
      "name": "סווינג מדורג",
      "seconds": 120,
-     "detail": "2 סטים של 10 עם פעמון קל, ואז 5 במשקל של היום"
+     "detail": "2 סטים של 10 עם פעמון קל, ואז 5 במשקל של היום",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip",
+      "swing"
+     ]
     },
     {
      "name": "ידיים ושכמות",
      "seconds": 60,
-     "detail": "8 משיכות שכמה בתלייה. אין מוט? 10 שכיבות שכמה"
+     "detail": "8 משיכות שכמה בתלייה. אין מוט? 10 שכיבות שכמה",
+     "needs": [],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "shoulder-end-range",
+      "floor",
+      "wrist-load"
+     ]
     },
     {
      "name": "שכיבות ובטן",
      "seconds": 120,
-     "detail": "8 שכיבות איטיות, ואז 5 חיפושיות הפוכות לכל צד"
+     "detail": "8 שכיבות איטיות, ואז 5 חיפושיות הפוכות לכל צד",
+     "needs": [],
+     "tags": [
+      "floor",
+      "wrist-load"
+     ]
     }
    ]
   },
   "legs_pull": {
    "for": "יום רגליים עם שני פעמונים",
-   "needs": [
-    "kettlebell-pair",
-    "pullup-bar",
-    "dip-bars"
-   ],
-   "tags": [
-    "deep-knee",
-    "single-leg",
-    "hang",
-    "shoulder-end-range"
-   ],
    "steps": [
     {
      "name": "קרסוליים מול קיר",
      "seconds": 60,
-     "detail": "10 נדנודי ברך לקיר לכל צד, העקב לא עוזב את הרצפה"
+     "detail": "10 נדנודי ברך לקיר לכל צד, העקב לא עוזב את הרצפה",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "ישיבת סקוואט עם פעמון",
      "seconds": 90,
-     "detail": "פעמון קל כגובלט, יושבים בתחתית ופותחים את הברכיים עם המרפקים"
+     "detail": "פעמון קל כגובלט, יושבים בתחתית ופותחים את הברכיים עם המרפקים",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ]
     },
     {
      "name": "סקוואט לצדדים",
      "seconds": 60,
-     "detail": "10 מתחלפים, לאט"
+     "detail": "10 מתחלפים, לאט",
+     "needs": [],
+     "tags": [
+      "deep-knee",
+      "single-leg"
+     ]
     },
     {
      "name": "לאנג׳ אחורי",
      "seconds": 60,
-     "detail": "6 לכל צד במשקל גוף, הברך האחורית כמעט נוגעת"
+     "detail": "6 לכל צד במשקל גוף, הברך האחורית כמעט נוגעת",
+     "needs": [],
+     "tags": [
+      "deep-knee",
+      "single-leg"
+     ]
     },
     {
      "name": "סיבובי כתפיים ותלייה",
      "seconds": 90,
-     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 30 שניות תלייה"
+     "detail": "5 סיבובים לכל כיוון בכל יד, ואז 30 שניות תלייה",
+     "needs": [
+      "pullup-bar"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "shoulder-end-range"
+     ]
     },
     {
      "name": "סטי עלייה לסקוואט קדמי",
      "seconds": 120,
-     "detail": "5 עם שני פעמונים קלים, ואז 3 במשקל אחד מתחת לזה של היום"
+     "detail": "5 עם שני פעמונים קלים, ואז 3 במשקל אחד מתחת לזה של היום",
+     "needs": [
+      "kettlebell-pair"
+     ],
+     "tags": [
+      "deep-knee",
+      "spine-load"
+     ]
     },
     {
      "name": "מתח ומקבילים קלים",
      "seconds": 120,
-     "detail": "4 מתח ו-5 מקבילים במשקל גוף, בלי למהר"
+     "detail": "4 מתח ו-5 מקבילים במשקל גוף, בלי למהר",
+     "needs": [
+      "pullup-bar",
+      "dip-bars"
+     ],
+     "tags": [
+      "hang",
+      "grip",
+      "overhead",
+      "shoulder-end-range"
+     ]
     }
    ]
   },
   "shoulder_flow": {
    "for": "יום כתפיים",
-   "needs": [
-    "kettlebell",
-    "floor-space",
-    "dip-bars"
-   ],
-   "tags": [
-    "overhead",
-    "floor",
-    "ballistic",
-    "deep-knee",
-    "neck"
-   ],
    "steps": [
     {
      "name": "סיבובי כתפיים מלאים",
      "seconds": 60,
-     "detail": "5 סיבובים איטיים לכל כיוון בכל יד, הבטן נעולה"
+     "detail": "5 סיבובים איטיים לכל כיוון בכל יד, הבטן נעולה",
+     "needs": [],
+     "tags": []
     },
     {
      "name": "חתול פרה והליכת ידיים",
      "seconds": 60,
-     "detail": "5 חתול פרה ו-3 הליכות ידיים לפלאנק"
+     "detail": "5 חתול פרה ו-3 הליכות ידיים לפלאנק",
+     "needs": [],
+     "tags": [
+      "floor",
+      "wrist-load"
+     ]
     },
     {
      "name": "החזקת פעמון הפוך",
      "seconds": 60,
-     "detail": "20 שניות לכל יד עם פעמון קל מאוד. המרפק מתחת לפעמון"
+     "detail": "20 שניות לכל יד עם פעמון קל מאוד. המרפק מתחת לפעמון",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "grip"
+     ]
     },
     {
      "name": "הלו איטי",
      "seconds": 60,
-     "detail": "הפעמון הקל שלכם, 5 לכל כיוון"
+     "detail": "הפעמון הקל שלכם, 5 לכל כיוון",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "neck"
+     ]
     },
     {
      "name": "גט-אפ קל",
      "seconds": 120,
-     "detail": "אחד מלא לכל צד עם פעמון קל, לאט מאוד"
+     "detail": "אחד מלא לכל צד עם פעמון קל, לאט מאוד",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "overhead",
+      "floor",
+      "single-leg"
+     ]
     },
     {
      "name": "סווינג קל",
      "seconds": 60,
-     "detail": "10 עם פעמון קל"
+     "detail": "10 עם פעמון קל",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "ballistic",
+      "spine-load",
+      "grip",
+      "swing"
+     ]
     },
     {
      "name": "גובלט סקוואט קל",
      "seconds": 60,
-     "detail": "8 עם פעמון קל, עצירה של שנייה בתחתית"
+     "detail": "8 עם פעמון קל, עצירה של שנייה בתחתית",
+     "needs": [
+      "kettlebell"
+     ],
+     "tags": [
+      "deep-knee"
+     ]
     },
     {
      "name": "הליקופטר ומקבילים קלים",
      "seconds": 120,
-     "detail": "5 הליקופטר לכל כיוון עם פעמון קל, ואז 5 מקבילים איטיים"
+     "detail": "5 הליקופטר לכל כיוון עם פעמון קל, ואז 5 מקבילים איטיים",
+     "needs": [
+      "kettlebell",
+      "dip-bars"
+     ],
+     "tags": [
+      "grip",
+      "neck",
+      "shoulder-end-range"
+     ]
     }
    ]
   }
@@ -360,7 +567,8 @@
   "spine-flexion": "כיפוף גב בעומס",
   "spine-load": "עומס על הגב התחתון",
   "wrist-load": "משקל על שורש כף היד",
-  "jump": "קפיצה"
+  "jump": "קפיצה",
+  "elbow-load": "כפיפת מרפק עם משקל"
  },
  "exercises": {
   "hip-hinge": {
@@ -457,7 +665,8 @@
     "kettlebell"
    ],
    "tags": [
-    "spine-load"
+    "spine-load",
+    "grip"
    ],
    "cue": "הפעמון בין הקרסוליים. מכאן מתחילים לפני סווינג",
    "cues": [
@@ -854,7 +1063,8 @@
    "area": "legs",
    "needs": [],
    "tags": [
-    "single-leg"
+    "single-leg",
+    "deep-knee"
    ],
    "cue": "צעד ארוך ונשארים בו. יורדים ישר למטה",
    "cues": [
@@ -883,7 +1093,8 @@
    "area": "legs",
    "needs": [],
    "tags": [
-    "single-leg"
+    "single-leg",
+    "deep-knee"
    ],
    "cue": "צעד אחורה, לא קדימה. נוח יותר לברך",
    "cues": [
@@ -913,7 +1124,8 @@
     "kettlebell"
    ],
    "tags": [
-    "single-leg"
+    "single-leg",
+    "deep-knee"
    ],
    "cue": "פעמון אחד בראק, צעד ארוך. מחליפים צד",
    "cues": [
@@ -977,7 +1189,9 @@
    "name": "ישיבה על קיר",
    "area": "legs",
    "needs": [],
-   "tags": [],
+   "tags": [
+    "deep-knee"
+   ],
    "cue": "גב על הקיר, יורדים לגובה שאפשר להחזיק ונושמים",
    "cues": [
     "כל הגב נוגע בקיר",
@@ -1707,7 +1921,8 @@
    ],
    "tags": [
     "overhead",
-    "deep-knee"
+    "deep-knee",
+    "spine-load"
    ],
    "cue": "קל ואיטי. דקה של טווח תנועה, לא של כוח",
    "cues": [
@@ -2169,7 +2384,8 @@
     "kettlebell"
    ],
    "tags": [
-    "grip"
+    "grip",
+    "elbow-load"
    ],
    "cue": "אוחזים בידית, התחתית למעלה",
    "cues": [
@@ -2207,7 +2423,9 @@
    "needs": [
     "kettlebell"
    ],
-   "tags": [],
+   "tags": [
+    "elbow-load"
+   ],
    "cue": "יושבים, המרפק על הירך הפנימית",
    "cues": [
     "המרפק נעוץ בירך ולא זז",
@@ -2244,7 +2462,9 @@
    "needs": [
     "dumbbells"
    ],
-   "tags": [],
+   "tags": [
+    "elbow-load"
+   ],
    "cue": "עומדים זקוף, המרפקים ליד הגוף",
    "cues": [
     "יורדים לאט, שלוש שניות"
@@ -2429,7 +2649,8 @@
     "floor-space"
    ],
    "tags": [
-    "floor"
+    "floor",
+    "spine-flexion"
    ],
    "cue": "הגב התחתון דבוק לרצפה, הרגליים והכתפיים באוויר",
    "cues": [
@@ -2539,7 +2760,8 @@
    ],
    "tags": [
     "hang",
-    "grip"
+    "grip",
+    "overhead"
    ],
    "cue": "הבטן מרימה, לא התנופה",
    "cues": [
@@ -2569,7 +2791,9 @@
    ],
    "tags": [
     "hang",
-    "grip"
+    "grip",
+    "overhead",
+    "spine-flexion"
    ],
    "cue": "נקי? עוברים לבהונות למוט",
    "cues": [
@@ -2606,6 +2830,7 @@
    "tags": [
     "hang",
     "grip",
+    "overhead",
     "spine-flexion"
    ],
    "cue": "לא יוצא נקי? הרמות רגליים ישרות, ואם גם זה קשה, הרמות ברכיים",
@@ -4565,7 +4790,8 @@
       "kettlebell"
      ],
      "tags": [
-      "single-leg"
+      "single-leg",
+      "deep-knee"
      ],
      "cue": "פעמון אחד בראק, צעד ארוך. מחליפים צד",
      "cues": [
@@ -4775,7 +5001,8 @@
      ],
      "tags": [
       "overhead",
-      "deep-knee"
+      "deep-knee",
+      "spine-load"
      ],
      "cue": "קל ואיטי. דקה של טווח תנועה, לא של כוח",
      "cues": [
@@ -5530,7 +5757,9 @@
      ],
      "tags": [
       "hang",
-      "grip"
+      "grip",
+      "overhead",
+      "spine-flexion"
      ],
      "cue": "נקי? עוברים לבהונות למוט",
      "cues": [
@@ -5818,7 +6047,8 @@
       "kettlebell"
      ],
      "tags": [
-      "grip"
+      "grip",
+      "elbow-load"
      ],
      "cue": "אוחזים בידית, התחתית למעלה",
      "cues": [
@@ -6216,6 +6446,7 @@
      "tags": [
       "hang",
       "grip",
+      "overhead",
       "spine-flexion"
      ],
      "cue": "לא יוצא נקי? הרמות רגליים ישרות, ואם גם זה קשה, הרמות ברכיים",
@@ -7083,7 +7314,9 @@
      ],
      "tags": [
       "hang",
-      "grip"
+      "grip",
+      "overhead",
+      "spine-flexion"
      ],
      "cue": "נקי? עוברים לבהונות למוט",
      "cues": [
@@ -7525,7 +7758,8 @@
       "floor-space"
      ],
      "tags": [
-      "floor"
+      "floor",
+      "spine-flexion"
      ],
      "cue": "הגב התחתון דבוק לרצפה, הרגליים והכתפיים באוויר",
      "cues": [
@@ -7786,6 +8020,7 @@
      "tags": [
       "hang",
       "grip",
+      "overhead",
       "spine-flexion"
      ],
      "cue": "לא יוצא נקי? הרמות רגליים ישרות, ואם גם זה קשה, הרמות ברכיים",
@@ -8009,7 +8244,9 @@
      "needs": [
       "kettlebell"
      ],
-     "tags": [],
+     "tags": [
+      "elbow-load"
+     ],
      "cue": "יושבים, המרפק על הירך הפנימית",
      "cues": [
       "המרפק נעוץ בירך ולא זז",

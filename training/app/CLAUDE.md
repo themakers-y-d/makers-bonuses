@@ -8,7 +8,7 @@ The whole program is one file, `plan/plan.json`. The contract is `docs/PLAN-CONT
 
 1. Edit `plan/plan.json`.
 2. `node scripts/plan-check.mjs --profile <the owner's profile.json>` must pass. The profile holds health answers and lives outside this folder.
-3. Look at it: `npx next dev`, then `/preview`. It shows the real plan with made up history, without any account, and saves nothing.
+3. Look at it: `npx next dev -H localhost`, then `/preview`. It shows the real plan with made up history, without any account, and saves nothing.
 4. Commit, then `npx vercel deploy --prod --yes`.
 5. The new plan enters the database by itself, the first time the owner opens the app after the deploy.
 
@@ -21,6 +21,7 @@ Never edit or reuse a `key` (workout or exercise) that was already logged on: th
 - Checks, all of them, before every commit: `npm test`, `npx tsc --noEmit`, `npx eslint src`, `npx next build`.
 - `src/lib` is pure logic, used by the server, the screens and the tests. `plan-sync.ts` decides what a new plan changes, `week-plan.ts` is the weekly proposal, `coach.ts` is what the log says about the next set.
 - Imports between files of `src/lib` that the tests run are relative and end in `.ts`, because node runs them as they are.
+- `supabase/undo.sql` takes everything of this app out of the database, for good. Run it only when the owner asks to delete their workouts, after they say so in words.
 - A change to the database is a new numbered file in `supabase/migrations`, safe to run twice, every object named `training_*`, with RLS on and forced. The owner runs it in the Supabase SQL editor.
 
 ## Never

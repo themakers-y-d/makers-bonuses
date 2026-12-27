@@ -6,7 +6,7 @@
 
 ```
 npm ci
-npx next dev
+npx next dev -H localhost
 ```
 
 ואז לפתוח http://localhost:3000/preview. זאת התוכנית האמיתית עם היסטוריה מומצאת, ושום דבר לא נשמר.

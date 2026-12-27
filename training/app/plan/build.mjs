@@ -3,6 +3,8 @@
 // movement tags and the way up come from the bank, so nobody retypes them.
 // Pure, no files. The command is scripts/build-plan.mjs. Shape: docs/PLAN-CONTRACT.md.
 
+import { stepWhyNot, topKg } from "./fit.mjs";
+
 const list = (v) => (Array.isArray(v) ? v : []);
 const side = (dose) => (/לכל (יד|צד|רגל|כיוון)/.exec(dose ?? "") ?? [""])[0];
 const TIER = { beginner: "light", returning: "light", trained: "medium" };
@@ -16,6 +18,8 @@ export function whyNot(e, profile) {
   if (profile.level !== "trained" && (e.tags.includes("ballistic") || e.tags.includes("heavy-pull")) && !list(profile.knows).includes(e.key)) return "fast or heavy, and they did not say they know it";
   const owned = ownedFor(e, profile);
   if (owned && !owned.length) return "no two bells of the same weight";
+  const top = topKg(e, profile);
+  if (owned && top !== null && owned[0] > top) return `the lightest at home is ${owned[0]} kg, over ${top}, the most to start with`;
   return "";
 }
 
@@ -79,11 +83,17 @@ function warmup(want, profile, library, notes, at) {
   const name = want ?? "body";
   const w = library.warmups[name];
   if (!w) throw new Error(`${at}: there is no warm up named ${name}. There is: ${Object.keys(library.warmups).join(", ")}`);
-  const why = whyNot({ key: `warmup-${name}`, needs: w.needs, tags: w.tags }, { ...profile, level: "trained" });
-  if (!why) return w.steps;
-  notes.push(`${at}: the warm up ${name} does not fit (${why}), the one without equipment is in`);
-  return library.warmups.body.steps;
+  const kept = [];
+  for (const step of w.steps) {
+    const why = stepWhyNot(step, profile);
+    if (why) notes.push(`${at}: the warm up step ${step.name} is out (${why})`);
+    else kept.push(plain(step));
+  }
+  if (kept.reduce((n, s) => n + s.seconds, 0) >= 240) return kept;
+  if (name !== "body") notes.push(`${at}: not enough of the warm up ${name} fits, the one without equipment is in`);
+  return library.warmups.body.steps.map(plain);
 }
+const plain = ({ name, seconds, detail }) => ({ name, seconds, detail });
 
 const roundsText = (names, rounds, emom) =>
   emom ? `${names.map((n, i) => (names.length > 1 ? `דקה ${i + 1} ${n}` : n)).join(", ")}. ${rounds} סבבים` : `${rounds} סבבים: ${names.join(", ")}`;

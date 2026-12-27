@@ -129,7 +129,7 @@ cd "$APP" && git add plan/plan.json && git commit -qm "program: first one" && gi
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && npx next dev -p 3927
+cd "$APP" && npx next dev -H localhost -p 3927
 ```
 
 ובבלוק נפרד:

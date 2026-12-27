@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type ReactNode, memo } from "react";
 import { CheckCheck, ChevronDown, Play, Plus, SkipForward, SlidersHorizontal, Timer, Undo2, X } from "lucide-react";
+import { doubleTap } from "@/lib/double-tap";
 import { type TrainingExercise, youtubeVideo } from "@/lib/training";
 import { type Lift, type RoomModel, type Sign as SignText, type StepUp, askedFor } from "./model";
 import { Equipment } from "./Equipment";
@@ -259,7 +260,7 @@ function Tool({ lift, on }: { lift: Lift; on: RoomActions }) {
       level={lift.done / Math.max(1, lift.off ? lift.values.length : askedFor(lift))}
       label={lift.next ? `${lift.name}, לסמן סט ${lift.next}` : `${lift.name}, ${lift.off ? lift.last : "כל הסטים סומנו"}`}
       onTap={() => {
-        if (lift.next) on.mark(lift.exercise, lift.next);
+        if (lift.next && !doubleTap()) on.mark(lift.exercise, lift.next);
       }}
     />
   );

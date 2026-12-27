@@ -99,4 +99,29 @@ for (const w of library.workouts) {
     assert.deepEqual(checkFit(p, profile, library).problems.filter((l) => /needs |kept out|does not have it|the owner has 16$/.test(l)), []);
   });
 }
+// ── Romi's findings of 27.12.2026, each by the way it got through ──
+const lib = (k) => library.warmups[k].steps.map(({ name, seconds, detail }) => ({ name, seconds, detail }));
+caught("a swing in the warm up of a sore back", /warm up, סווינג קל: .*גב תחתון/, (p) => { p.days[0].warmup = lib("shoulder_flow"); });
+caught("a squat in the warm up of a sore knee", /warm up, סקוואט איטי: deep-knee.*ברך/, (p, o) => { o.pain = [{ where: "ברך", score: 3, avoid: ["deep-knee"] }]; p.days[0].warmup = lib("short"); });
+caught("a swing in the warm up of someone never taught", /a swing, and they did not say/, (p, o) => { o.pain = []; p.days[0].warmup = lib("shoulder_flow"); });
+caught("a swing in a warm up written by hand", /warm up, הכנה: .*גב תחתון/, (p) => { p.days[0].warmup = [{ name: "הכנה", seconds: 300, detail: "20 סווינגים קלים" }]; });
+ok("plain words are not a pull up", () => assert.deepEqual(run((p, o) => { o.pain = [{ where: "כתף", score: 3, avoid: ["hang", "overhead"] }]; p.days[0].warmup = [{ name: "מתחילים לאט", seconds: 300, detail: "מתחלפים בין הצדדים, מתיחה קלה מתחת לברך" }]; }), []));
+for (const w of library.workouts) ok(`the warm up of ${w.id} keeps out what hurts`, () => {
+  for (const [where, avoid] of [["גב", ["spine-load", "spine-flexion", "ballistic"]], ["ברך", ["deep-knee", "single-leg", "jump"]], ["כתף", ["overhead", "shoulder-end-range", "hang"]]]) {
+    const who = { ...profile, level: "beginner", pain: [{ where, score: 3, avoid }] };
+    const { plan: made } = buildPlan({ title: "x", made_on: "2026-12-27", week_target: 1, days: [{ library: w.id, key: "a" }] }, { ...who, equipment: ["kettlebell", "kettlebell-pair", "pullup-bar", "dip-bars", "weight-belt", "floor-space", "mat"], weights_kg: { kettlebell: [8, 8, 16, 16] } }, library);
+    assert.ok(made.days[0].warmup.reduce((s, x) => s + x.seconds, 0) >= 180);
+    const got = checkFit(made, { ...who, equipment: ["kettlebell", "kettlebell-pair", "pullup-bar", "dip-bars", "weight-belt", "floor-space", "mat"], weights_kg: { kettlebell: [8, 8, 16, 16] } }, library).problems.filter((l) => /warm up/.test(l));
+    assert.deepEqual(got, []);
+  }
+});
+caught("two hundred kilos for a beginner", /200 kg is over 60/, (p, o) => { o.level = "beginner"; o.pain = []; o.equipment.push("barbell"); p.days[0].exercises[0] = pick("back-squat", 3, 5, { weight_kg: 200 }); p.days[0].blocks[0].exercises[0] = "back-squat"; });
+ok("what they really lift opens the weight", () => assert.ok(!run((p, o) => { o.pain = []; o.equipment.push("barbell"); o.lifts = { "back-squat": 90 }; p.days[0].exercises[0] = pick("back-squat", 3, 5, { weight_kg: 90 }); p.days[0].blocks[0].exercises[0] = "back-squat"; }).some((l) => /is over/.test(l))));
+const morning = (over) => (p) => { p.days[0].exercises[0] = pick("goblet-box", 3, 8, { key: "good-morning", name: "גוד מורנינג", needs: [], tags: [], weight_kg: 100, progress: { kind: "none" }, ...over }); p.days[0].blocks[0].exercises[0] = "good-morning"; };
+caught("an exercise from outside, no tags, with pain", /has no movement tags, and something hurts/, morning());
+caught("an exercise from outside with a weight nobody asked about", /not from our bank and has a weight/, morning());
+caught("a doctor's OK that is not a date", /cleared_on must be the date/, (p, o) => { o.doctor = { flag: true, cleared_on: "לא" }; });
+caught("a date that does not exist", /confirmed_on/, (p, o) => { o.confirmed_on = "2026-02-31"; });
+for (const [key, tag] of [["windmill", "spine-load"], ["knee-raise", "overhead"], ["wall-sit", "deep-knee"], ["reverse-lunge", "deep-knee"], ["curl-db", "elbow-load"]]) ok(`${key} says ${tag}`, () => assert.ok(library.exercises[key].tags.includes(tag)));
+
 console.log(`${n} passed`);
