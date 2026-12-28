@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# The training gift, steps 5 to 9 of training/INSTALL-makers.md, end to end, against a REAL Supabase stack started
+# The training gift, from the database step to the phone step, end to end. EDITION=makers (the default) is
+# training/INSTALL-makers.md, EDITION=open is training/INSTALL.md, which has no second-look step, so its numbers from
+# Vercel on are one lower; the step names printed here are the ones of the makers edition. It runs against a REAL Supabase stack started
 # inside the CI runner (supabase start, on Docker), with the app built and served the way Vercel would. Free, gone when
 # the job ends, and nothing of the owner's: no account, no real key.
 # Same rule as ci.sh: the guide's own ```bash blocks run verbatim, only their <placeholders> are filled. What the runner
@@ -10,7 +12,12 @@ set -uo pipefail
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo "runs only on a GitHub runner: it changes /etc/hosts and sysctl"; exit 2; }
 REPO="$(cd "${1:?repo checkout}" && pwd)"; BASE="${2:?empty folder}"; mkdir -p "$BASE"; BASE="$(cd "$BASE" && pwd)"
 HERE="$REPO/.github/training"
-REAL_HOME="$HOME"; export HOME="$BASE/בית עם רווח"; V="$HOME/Documents/MAKERS"
+REAL_HOME="$HOME"; export HOME="$BASE/בית עם רווח"; EDITION="${EDITION:-makers}"
+case "$EDITION" in
+  makers) GUIDE=INSTALL-makers.md; V="$HOME/Documents/MAKERS"; T="$V/3-work/now/training"; APP="$HOME/Documents/MAKERS-code/training"; START=makers-training-install; S7=7; S8=8 ;;
+  open) GUIDE=INSTALL.md; V="$HOME/Documents/עבודה"; T="$HOME/makers-training"; APP="$T/app"; START="בדיקה עצמית"; S7=6; S8=7 ;;
+  *) echo "EDITION is makers or open"; exit 2 ;;
+esac
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 PGCLIENTENCODING=UTF8
 REF=e2elocaltrainingstack; SB_HOST="$REF.supabase.co"          # a made-up project id; resolves to this runner only
 OWNER_EMAIL=owner@example.com; OWNER_PW="e2e-$(openssl rand -hex 12)"
@@ -42,8 +49,11 @@ PW="$BASE/playwright"; export PLAYWRIGHT_BROWSERS_PATH="$PW/browsers"
   && ./node_modules/.bin/playwright install --with-deps chromium ) > "$BASE/playwright.log" 2>&1 & PWJOB=$!
 
 # ── steps 0 to 3, the parts this needs: the copy of the code, the packages, the program ──
-mkdir -p "$V/2-makers/morty" "$V/4-learned" "$V/1-me" "$V/3-work/now"
-for f in CLAUDE.md 2-makers/morty/morty.md 4-learned/state.md tools.md; do echo "# seed" > "$V/$f"; done
+mkdir -p "$V"
+if [ "$EDITION" = makers ]; then
+  mkdir -p "$V/2-makers/morty" "$V/4-learned" "$V/1-me" "$V/3-work/now"
+  for f in CLAUDE.md 2-makers/morty/morty.md 4-learned/state.md tools.md; do echo "# seed" > "$V/$f"; done
+fi
 git -C "$REPO" branch -f ci-under-test HEAD >/dev/null && git clone -q --bare "$REPO" "$BASE/kit.git" && git -C "$BASE/kit.git" symbolic-ref HEAD refs/heads/ci-under-test
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$BASE/kit.git.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/themakers-y-d/makers-bonuses.git"
 B="$BASE/blocks"; mkdir -p "$B"
@@ -52,8 +62,7 @@ awk -v out="$B" '
   step != "" && /^```bash/ { n++; f = sprintf("%s/%02d-step%s.sh", out, n, step); inb = 1; next }
   inb && /^```/ { inb = 0; close(f); next }
   inb { print > f }
-' "$REPO/training/INSTALL-makers.md"
-T="$V/3-work/now/training"; APP="$HOME/Documents/MAKERS-code/training"
+' "$REPO/training/$GUIDE"
 block() { local f; f="$(grep -l -- "$2" "$B"/*-step"$1".sh | head -1)"; [ -n "$f" ] || fail "step $1 has no block with: $2"; echo "$f"; }
 fill() {
   local f="$1"; shift
@@ -62,7 +71,7 @@ fill() {
   return 0
 }
 run() { echo "=== $(basename "$1")" >> "$LOG"; ( cd "$V" && PATH="${2:+$2:}$PATH" bash "$1" ) 2>&1 | tee "$1.out" | redact >> "$LOG"; }
-run "$(block 0 'makers-training-install')"
+run "$(block 0 "$START")"
 run "$(block 1 'cp -R')"
 run "$(block 1 'npm ci')"
 grep -q "^types ok" "$LOG" && ! grep -q "^FAIL " "$LOG" || fail "step 1: the tests did not pass"
@@ -121,7 +130,7 @@ cat > "$SH7/npx" <<EOF
 [ "\${1:-}" = vercel ] || exec "$REAL_NPX" "\$@"
 shift
 case "\$1 \${2:-}" in
-  "link "*) mkdir -p .vercel && echo "{}" > .vercel/project.json; echo "Linked" ;;
+  "link "*) mkdir -p .vercel && printf '{"projectId":"prj_1","orgId":"team_1","projectName":"%s"}' "\$4" > .vercel/project.json; echo "Linked" ;;
   "env add") v="\$(cat)"; printf '%s=%q\n' "\$3" "\$v" >> "$VENV" ;;
   "env ls") cut -d= -f1 "$VENV" | sed 's/\$/   Encrypted   Production/' ;;
   "deploy --prod") ( set -a; . "$VENV"; set +a; "$REAL_NPX" next build ) > "$BASE/build.log" 2>&1 && { tail -5 "$BASE/build.log"; echo "Aliased: $APP_URL"; } || { tail -30 "$BASE/build.log"; exit 1; } ;;
@@ -129,19 +138,19 @@ case "\$1 \${2:-}" in
 esac
 EOF
 chmod +x "$SH7/npx"
-F="$(block 7 'vercel link')"; fill "$F" '<השם שלו>' "דן" '<המייל של Vercel>' ci@example.com; run "$F" "$SH7"; [ -f "$APP/.vercel/project.json" ] || fail "step 7: the app folder is not the one that was linked"
-F="$(block 7 'env add')"; fill "$F" '<מזהה הפרויקט>' "$REF" '<המייל לכניסה>' "$OWNER_EMAIL"; run "$F" "$SH7"
+F="$(block "$S7" 'vercel link')"; fill "$F" '<השם שלו>' "דן" '<המייל של Vercel>' ci@example.com; run "$F" "$SH7"; [ -f "$APP/.vercel/project.json" ] && grep -Eq '^שם הפרויקט: training-app-[0-9a-f]{6}$' "$F.out" || fail "step 7: the app folder is not the one that was linked"
+F="$(block "$S7" 'env add')"; fill "$F" '<מזהה הפרויקט>' "$REF" '<המייל לכניסה>' "$OWNER_EMAIL"; run "$F" "$SH7"
 printf '%s=%q\n' NEXT_PUBLIC_SUPABASE_ANON_KEY "$PK" >> "$VENV"
-F="$(block 7 'env ls')"; run "$F" "$SH7"; [ "$(grep -c . "$F.out")" = 3 ] || fail "step 7: the check does not print three lines: $(cat "$F.out")"
+F="$(block "$S7" 'env ls')"; run "$F" "$SH7"; [ "$(grep -c . "$F.out")" = 3 ] || fail "step 7: the check does not print three lines: $(cat "$F.out")"
 serve() {
   [ -n "$SERVER" ] && { kill "$SERVER"; wait "$SERVER" 2>/dev/null; }
-  F="$(block 7 'deploy --prod')"; run "$F" "$SH7"; grep -q "^Aliased: $APP_URL" "$F.out" || fail "step 7: next build failed"
+  F="$(block "$S7" 'deploy --prod')"; run "$F" "$SH7"; grep -q "^Aliased: $APP_URL" "$F.out" || fail "step 7: next build failed"
   ( cd "$APP" && set -a && . "$VENV" && set +a && NODE_EXTRA_CA_CERTS="$BASE/tls.crt" exec ./node_modules/.bin/next start -p 3000 ) >> "$BASE/server.log" 2>&1 & SERVER=$!
   [ "$(curl -s --retry 30 --retry-delay 1 --retry-connrefused -o /dev/null -w '%{http_code}' "$APP_URL/login")" = 200 ] || { tail -30 "$BASE/server.log" | redact; fail "next start"; }
 }
 serve
 ok "step 7: exactly the three settings, and the app builds and answers"
-F="$(block 8 'locked:')"; fill "$F" 'https://<הכתובת הקבועה>' "$APP_URL" '<מזהה הפרויקט>' "$REF"; run "$F"
+F="$(block "$S8" 'locked:')"; fill "$F" 'https://<הכתובת הקבועה>' "$APP_URL" '<מזהה הפרויקט>' "$REF"; run "$F"
 grep -qx "login: 200" "$F.out" && grep -Eqx "locked: 30[27]" "$F.out" && grep -qx "preview: 404" "$F.out" && grep -qx "project: מחובר ל-$REF" "$F.out" || fail "step 8 prints: $(tr '\n' ' ' < "$F.out")"
 ok "step 8: login 200, locked, no preview, connected to the project"
 
@@ -179,4 +188,4 @@ clip() { curl -s -o /dev/null -w '%{http_code}' -X "$1" "$API_URL/storage/v1/obj
 [ "$(clip POST training-clips/e2e.mp4 "$OT" fake)" = 200 ] && [ "$(clip GET authenticated/training-clips/e2e.mp4 "$OT")" = 200 ] || fail "the owner cannot keep a clip"
 [ "$(clip GET authenticated/training-clips/e2e.mp4 "$IT")" != 200 ] && [ "$(clip POST training-clips/other.mp4 "$IT" fake)" != 200 ] || fail "somebody else reaches the clips"
 ok "another user of the same project, and nobody at all, read 0 of the rows this run wrote and no clip; the owner does (writes by a stranger are not tried here)"
-echo "$UNCOVERED"; echo "e2e OK: $PASSED checks"
+echo "$UNCOVERED"; echo "e2e OK ($GUIDE): $PASSED checks"

@@ -1,4 +1,4 @@
-# The training gift, steps 0-4 of training/INSTALL-makers.md, every bash block verbatim, on Windows (Git Bash,
+# The training gift, both editions (makers: INSTALL-makers.md, open: INSTALL.md), steps 0-4, every bash block verbatim, on Windows (Git Bash,
 # the way Claude Code runs commands there) and on Mac, under a home folder with Hebrew letters and a space.
 # Everything happens in .github/training/ci.sh. The e2e-linux job runs steps 5 to 9 against a real Supabase stack
 # started inside the runner, with the app built and served there: no owner account, nothing kept (.github/training/e2e.sh).
@@ -22,6 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
+        edition: [makers, open]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -36,8 +37,21 @@ jobs:
       - run: |
           D="$RUNNER_TEMP"; command -v cygpath >/dev/null && D="$(cygpath -u "$RUNNER_TEMP")"
           bash .github/training/ci.sh . "$D/ci run"
+        env:
+          EDITION: ${{ matrix.edition }}
+      - name: A project the owner already has on Vercel is not touched
+        run: |
+          D="$RUNNER_TEMP"; command -v cygpath >/dev/null && D="$(cygpath -u "$RUNNER_TEMP")"
+          G=INSTALL.md; [ "$EDITION" = makers ] && G=INSTALL-makers.md
+          bash .github/training/vercel-link-test.sh "training/$G" "$D/link test"
+        env:
+          EDITION: ${{ matrix.edition }}
 
   e2e-linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [makers, open]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -51,3 +65,5 @@ jobs:
         with:
           version: 2.122.1
       - run: bash .github/training/e2e.sh . "$RUNNER_TEMP/e2e run"
+        env:
+          EDITION: ${{ matrix.edition }}
