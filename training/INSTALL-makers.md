@@ -235,7 +235,8 @@ case "$(uname -s)" in Darwin) LANG=en_US.UTF-8 pbpaste ;; *) powershell -NoProfi
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && git config user.name "<השם שלו>" && git config user.email "<המייל של Vercel>" && git commit -q --amend --reset-author --no-edit
+cd "${APP:?}" || exit 1
+git config user.name "<השם שלו>" && git config user.email "<המייל של Vercel>" && git commit -q --amend --reset-author --no-edit
 P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json", "utf8")).projectName || "" } catch { "" }'; }
 case "$(P)" in training-app-??????) ;; *)
 npx vercel link --yes --project "training-app-$(node -p 'require("crypto").randomBytes(3).toString("hex")')"
@@ -249,7 +250,8 @@ case "$(P)" in training-app-??????) echo "שם הפרויקט: $(P)" ;; *) echo 
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && printf %s "https://<מזהה הפרויקט>.supabase.co" | npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
+cd "${APP:?}" || exit 1
+printf %s "https://<מזהה הפרויקט>.supabase.co" | npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
 printf %s "<המייל לכניסה>" | npx vercel env add ALLOWED_EMAIL production
 ```
 
@@ -259,14 +261,16 @@ printf %s "<המייל לכניסה>" | npx vercel env add ALLOWED_EMAIL product
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && npx vercel env ls production 2>&1 | grep -o -E 'NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|ALLOWED_EMAIL' | sort -u
+cd "${APP:?}" || exit 1
+npx vercel env ls production 2>&1 | grep -o -E 'NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|ALLOWED_EMAIL' | sort -u
 ```
 
 שלוש שורות, ורק אז:
 
 ```bash
 VAULT="$(cat "$HOME/.makers-training-install")"; APP="$(dirname "$VAULT")/MAKERS-code/training"; T="$VAULT/3-work/now/training"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && npx vercel deploy --prod --yes 2>&1 | tail -8
+cd "${APP:?}" || exit 1
+npx vercel deploy --prod --yes 2>&1 | tail -8
 ```
 
 מהפלט קח את הכתובת הקבועה, בשורה שמתחילה ב-`Aliased`. הכתובת הארוכה נעולה מאחורי ההתחברות של Vercel, ולא מוסרים אותה. אין שורת `Aliased`? היא ב-Vercel, בפרויקט, תחת Domains.

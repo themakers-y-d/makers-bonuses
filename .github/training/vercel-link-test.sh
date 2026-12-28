@@ -63,6 +63,11 @@ sed '/vercel link --yes/s/$/ --scope dan/' "$LINK" > "$BASE/scoped.sh"; OUT="$(r
 printf %s "$OUT" | grep -q "שם הפרויקט: training-app-" && untouched || fail "several teams, with --scope: $OUT"
 ok "several teams: no name is printed until --scope is added at the end of the link line"
 
+fresh moved; mv "$APP" "$W/gone"; mkdir -p "$HOME/.vercel" "$ACCOUNT/other"; printf '{"projectId":"prj_o","orgId":"team_1","projectName":"other"}' > "$HOME/.vercel/project.json"
+grep -l 'npx vercel' "$B"/*.sh > "$BASE/vblocks"; while IFS= read -r f; do run "$f" >/dev/null </dev/null; done < "$BASE/vblocks"
+[ -z "$(ls "$ACCOUNT/other")" ] && untouched && [ "$(ls "$ACCOUNT" | grep -c .)" = 2 ] && grep -q '"other"' "$HOME/.vercel/project.json" || fail "the app folder is gone and a Vercel command ran in another site's folder: $(ls "$ACCOUNT" "$ACCOUNT/other" | tr '\n' ' ')"
+ok "the app folder is not there: every Vercel block stops, and the other site in the current folder stays as it was"
+
 # the control: with the line as it was until 28.12.2026 the same checks must see the damage
 fresh control; { head -2 "$LINK"; echo 'npx vercel link --yes --project training-app'; } > "$BASE/old.sh"
 run "$BASE/old.sh" >/dev/null; run "$ENVADD" >/dev/null; run "$DEPLOY" >/dev/null; untouched && fail "the control did not catch the old line, so this test proves nothing"
