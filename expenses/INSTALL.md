@@ -315,11 +315,23 @@ case "$(uname -s)" in Darwin) LANG=en_US.UTF-8 pbcopy < "$HOME/.expenses-paste.s
 
 בדוק: `npx vercel whoami` מדפיס את שם המשתמש שלו. אם הוא מדפיס שגיאה, ההתחברות לא נגמרה, ואמור לו להקליד את השורה שוב.
 
-עכשיו מחברים את התיקייה לפרויקט חדש, ומזינים ארבעה משתנים שאינם סודיים. `NEXT_PUBLIC_BOOKS_START` הוא היום הראשון של החודש הנוכחי, הראשון שהאפליקציה מציגה ושואלת עליו:
+עכשיו מחברים את התיקייה לפרויקט חדש:
 
 ```bash
 APP="$(cat "$HOME/.expenses-install")"; for d in "$HOME/.expenses-node/bin" "$HOME/.expenses-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && npx vercel link --yes --project hotzaot
+cd "$APP"
+P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json", "utf8")).projectName || "" } catch { "" }'; }
+[ -n "$(P)" ] || npx vercel link --yes --project "hotzaot-$(node -p 'require("crypto").randomBytes(3).toString("hex")')"
+[ -n "$(P)" ] && echo "שם הפרויקט: $(P)" || echo "עוד לא מחובר"
+```
+
+לשם נוספות שש אותיות וספרות אקראיות בכוונה. אם כבר יש לו ב-Vercel פרויקט בשם הזה, `link` מתחבר אליו בלי לשאול, וההעלאה מחליפה את האתר החי שלו. לכן לא מקצרים את השם ולא מתחברים לפרויקט קיים. התיקייה כבר חוברה בפעם קודמת? הבלוק משאיר את החיבור ומדפיס את השם שלו. רשום את השם שהודפס בקובץ ההתקדמות ובקובץ המתוארך שהבעלים מקבל בסוף: זה הפרויקט שמוחקים כשמבטלים, ורק הוא.
+
+יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את הבלוק שלמעלה, כשבסוף שורת ה-link נוסף `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהודפס `שם הפרויקט:`, מזינים ארבעה משתנים שאינם סודיים. `NEXT_PUBLIC_BOOKS_START` הוא היום הראשון של החודש הנוכחי, הראשון שהאפליקציה מציגה ושואלת עליו:
+
+```bash
+APP="$(cat "$HOME/.expenses-install")"; for d in "$HOME/.expenses-node/bin" "$HOME/.expenses-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
+cd "$APP"
 printf %s "https://<מזהה הפרויקט>.supabase.co" | npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
 printf %s "<ה-UID>" | npx vercel env add ALLOWED_USER_ID production
 printf %s "<המייל מהשאלה השלישית>" | npx vercel env add ALLOWED_EMAIL production
@@ -330,9 +342,9 @@ printf %s "$(date +%Y-%m-01)" | npx vercel env add NEXT_PUBLIC_BOOKS_START produ
 
 10) המשתנה החמישי הוא המפתח הציבורי של Supabase, והבעלים מזין אותו בעצמו במסך של Vercel, כדי שמפתח לא יעבור בשיחה. המפתח הזה ציבורי מעצם הגדרתו: הוא נשלח לכל דפדפן שפותח את האפליקציה, והשמירה על הנתונים היא בכללים של מסד הנתונים. אמור לו:
 
-> תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תיכנס ל-https://vercel.com/d?to=%2F%5Bteam%5D%2Fhotzaot%2Fsettings%2Fenvironment-variables, יש שם שני שדות. בשדה Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ובשדה Value תדביק את המפתח. תסמן Production ותלחץ Save. תגיד לי כשסיימת, אני מחכה.
+> תיכנס ל-https://supabase.com/dashboard/project/_/settings/api-keys ותעתיק את ה-Publishable key, זה שמתחיל ב-sb_publishable. אחר כך תיכנס ל-https://vercel.com/d?to=%2F%5Bteam%5D%2F<שם הפרויקט>%2Fsettings%2Fenvironment-variables, יש שם שני שדות. בשדה Key תכתוב NEXT_PUBLIC_SUPABASE_ANON_KEY, ובשדה Value תדביק את המפתח. תסמן Production ותלחץ Save. תגיד לי כשסיימת, אני מחכה.
 
-אם הלינק של Vercel נוחת במקום אחר: Vercel, הפרויקט `hotzaot`, Settings, Environment Variables. אם Supabase מציג רק מפתח בשם `anon`, גם הוא עובד.
+אם הלינק של Vercel נוחת במקום אחר: Vercel, הפרויקט <שם הפרויקט>, Settings, Environment Variables. אם Supabase מציג רק מפתח בשם `anon`, גם הוא עובד.
 
 בדוק שחמשת השמות שם, בלי להדפיס ערכים:
 
@@ -348,7 +360,7 @@ APP="$(cat "$HOME/.expenses-install")"; for d in "$HOME/.expenses-node/bin" "$HO
 cd "$APP" && npx vercel deploy --prod --yes 2>&1 | tail -8
 ```
 
-הפלט מדפיס שתי כתובות. אחת ארוכה, של הפריסה הספציפית, והיא נעולה מאחורי ההתחברות של Vercel. השנייה היא הכתובת הקבועה, בשורה שמתחילה ב-`Aliased`, בדרך כלל `hotzaot.vercel.app` או וריאציה שלה. **מכאן משתמשים רק בכתובת הקבועה**, וכותבים אותה בקובץ ההתקדמות. אם אין שורת `Aliased`, הכתובת מופיעה ב-Vercel, בפרויקט, תחת Settings ואז Domains. אם הפריסה נדחתה בגלל הכותב של הקומיט, תקן את `git config user.email` בתיקיית הקוד למייל המדויק של חשבון Vercel, הרץ `git commit --amend --reset-author --no-edit`, והעלה שוב.
+הפלט מדפיס שתי כתובות. אחת ארוכה, של הפריסה הספציפית, והיא נעולה מאחורי ההתחברות של Vercel. השנייה היא הכתובת הקבועה, בשורה שמתחילה ב-`Aliased`, בדרך כלל `<שם הפרויקט>.vercel.app`. **מכאן משתמשים רק בכתובת הקבועה**, וכותבים אותה בקובץ ההתקדמות. אם אין שורת `Aliased`, הכתובת מופיעה ב-Vercel, בפרויקט, תחת Settings ואז Domains. אם הפריסה נדחתה בגלל הכותב של הקומיט, תקן את `git config user.email` בתיקיית הקוד למייל המדויק של חשבון Vercel, הרץ `git commit --amend --reset-author --no-edit`, והעלה שוב.
 
 11) עכשיו Supabase צריך לדעת לאן מותר להחזיר אותו אחרי ההתחברות. תן לו את שלוש השורות עם הכתובת שלו בפנים, ואמור לו להיכנס ל-https://supabase.com/dashboard/project/_/auth/url-configuration. ב-Site URL הוא שם את הכתובת. ב-Redirect URLs הוא מוסיף את `<הכתובת>/auth/callback` ואת `<הכתובת>/auth/confirm`, ושומר.
 
@@ -425,9 +437,9 @@ APP="$(cat "$HOME/.expenses-install")"; echo "$APP" > "$HOME/.hotzaot-app"; ls "
 
 • כתובת האפליקציה, הכתובת הקבועה.
 
-• איפה יושב כל דבר: הקוד בתיקייה הזאת, הנתונים בפרויקט `hotzaot` בחשבון Supabase שלו (עם מזהה הפרויקט), השרת בפרויקט `hotzaot` בחשבון Vercel שלו, והמייל שנכנסים איתו.
+• איפה יושב כל דבר: הקוד בתיקייה הזאת, הנתונים בפרויקט `hotzaot` בחשבון Supabase שלו (עם מזהה הפרויקט), השרת בפרויקט <שם הפרויקט> בחשבון Vercel שלו, והמייל שנכנסים איתו.
 
-• איך מבטלים, בסדר הזה, כי אוטומציה שנשארת שולחת כל תשלום לכתובת שכבר לא שלו: קודם, באפליקציה, בכפתור "Apple Pay מחובר · הגדרות" בתחתית מסך הבית, לוחצים "ניתוק Apple Pay", ובאייפון מוחקים את האוטומציה באפליקציית הקיצורים. אחר כך ב-Vercel, בפרויקט `hotzaot`, נכנסים ל-Settings ובתחתית המסך לוחצים Delete Project, וזה מוריד את הכתובת. בסוף, ב-Supabase, בפרויקט `hotzaot`, תחת Project Settings ואז General, לוחצים Delete project, וזה מוחק את כל הנתונים. ההתחברות של המחשב ל-Vercel מבוטלת ב-Vercel תחת Account Settings ואז Tokens.
+• איך מבטלים, בסדר הזה, כי אוטומציה שנשארת שולחת כל תשלום לכתובת שכבר לא שלו: קודם, באפליקציה, בכפתור "Apple Pay מחובר · הגדרות" בתחתית מסך הבית, לוחצים "ניתוק Apple Pay", ובאייפון מוחקים את האוטומציה באפליקציית הקיצורים. אחר כך ב-Vercel, בפרויקט <שם הפרויקט>, עם שש האותיות והספרות שבסוף, נכנסים ל-Settings ובתחתית המסך לוחצים Delete Project, וזה מוריד את הכתובת. בסוף, ב-Supabase, בפרויקט `hotzaot`, תחת Project Settings ואז General, לוחצים Delete project, וזה מוחק את כל הנתונים. ההתחברות של המחשב ל-Vercel מבוטלת ב-Vercel תחת Account Settings ואז Tokens.
 
 • אם חוברו חיבורים בשלב 9: אילו, שמשימת בוקר אחת מריצה את כולם ב-07:00 כשהמחשב דלוק, ושבוקר שנכשל פעמיים ברצף עוצר את אותו חיבור עד שמריצים אותו פעם אחת איתך. איפה היומן, ואיך מפסיקים: חיבור אחד בפקודה `node stop-connection.mjs <המזהה>` בתיקייה `card-import`, וכשמפסיקים את כולם, גם את משימת הבוקר. את הנוסח המדויק לכל מערכת יש בסוף `CONNECT.md`, והוא נשאר בתיקיית הקוד. זה בא לפני מחיקת הפרויקטים.
 

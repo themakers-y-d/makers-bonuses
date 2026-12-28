@@ -450,8 +450,14 @@ echo "תווים: $n"; [ "${n:-999999}" -le 100000 ] && echo "מתחת לתקר�
 ```bash
 VAULT="$(cat "$HOME/.makers-whatsapp-install")"; SRV="$(dirname "$VAULT")/MAKERS-code/whatsapp-agent-server"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
 cd "$SRV" && git init -q && git config user.name "<השם שלו>" && git config user.email "<המייל של Vercel>" && git add . && git commit -qm "whatsapp agent server from MAKERS" && git log --oneline -1
-npx vercel link --yes --project whatsapp-agent
+P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json", "utf8")).projectName || "" } catch { "" }'; }
+[ -n "$(P)" ] || npx vercel link --yes --project "whatsapp-agent-$(node -p 'require("crypto").randomBytes(3).toString("hex")')"
+[ -n "$(P)" ] && echo "שם הפרויקט: $(P)" || echo "עוד לא מחובר"
 ```
+
+לשם נוספות שש אותיות וספרות אקראיות בכוונה. אם כבר יש לו ב-Vercel פרויקט בשם הזה, `link` מתחבר אליו בלי לשאול, וההעלאה מחליפה את האתר החי שלו. לכן לא מקצרים את השם ולא מתחברים לפרויקט קיים. התיקייה כבר חוברה בפעם קודמת? הבלוק משאיר את החיבור ומדפיס את השם שלו. רשום את השם שהודפס בקובץ ההתקדמות ובקובץ המתוארך של שלב 9: זה הפרויקט שמוחקים כשמבטלים, ורק הוא.
+
+יצא `missing_scope`? יש לו יותר מצוות אחד ב-Vercel, והפקודה לא בוחרת לבד. ברשימה `choices` קח את החשבון האישי שלו, זה שהשם שלו דומה לשם ש-`npx vercel whoami` הדפיס, והרץ שוב את הבלוק שלמעלה, כשבסוף שורת ה-link נוסף `--scope <השם הזה>`. לא ברור איזה מהם אישי? שאל אותו. מכאן הבחירה נשמרת. רק כשהודפס `שם הפרויקט:`, ממשיכים.
 
 עכשיו ההגדרות שאינן סוד, ואחת שאתה מייצר בעצמך. `FLOW_WEBHOOK_TOKEN` הוא סיסמה בין Flow לשרת: אתה מייצר אותה, היא לא מודפסת, ונשמרת בקובץ זמני בבית שלו לבקשה 4 בלבד. את `FLOW_INSTANCE_ID` הוא יעתיק לך בבקשה 3, ואותו תזין אז.
 
@@ -471,7 +477,7 @@ npx vercel env add FLOW_WEBHOOK_TOKEN production < "$HOME/.makers-wa-webhook-tok
 
 > בקשה 3 מתוך 5 של השרת. השרת צריך שני קודים סודיים, ואתה מדביק אותם בעצמך במסך של Vercel, כדי שהם לא יעברו בצ'אט. עכשיו את הראשון, הקוד של Claude, ומיד אחריו אני שולח לך את השני, הקוד של Flow:
 >
-> 1) תפתח את מסך ההגדרות של השרת ב-Vercel, ותשאיר אותו פתוח: https://vercel.com/d?to=%2F%5Bteam%5D%2Fwhatsapp-agent%2Fsettings%2Fenvironment-variables
+> 1) תפתח את מסך ההגדרות של השרת ב-Vercel, ותשאיר אותו פתוח: https://vercel.com/d?to=%2F%5Bteam%5D%2F<שם הפרויקט>%2Fsettings%2Fenvironment-variables
 >
 > 2) ב-https://platform.claude.com, ב-API keys: Create key, בשם server, ובשדה Expires התקופה הכי ארוכה. מעתיקים את הקוד. צריך קוד חדש כי את הקודם, שיושב ב-Flow, אי אפשר לראות שוב. התקרה מבקשה 6 חלה גם עליו.
 >
@@ -506,7 +512,7 @@ VAULT="$(cat "$HOME/.makers-whatsapp-install")"; SRV="$(dirname "$VAULT")/MAKERS
 cd "$SRV" && git add -A && git commit -qm "brain" ; npx vercel deploy --prod --yes 2>&1 | tail -6
 ```
 
-הכתובת הקבועה היא זו שבשורה שמתחילה ב-`Aliased`, בדרך כלל `whatsapp-agent-<משהו>.vercel.app`. אם אין שורה כזאת, היא מופיעה ב-Vercel, בפרויקט, תחת Settings ואז Domains. אם הפריסה נדחתה בגלל הכותב של הקומיט, תקן את `git config user.email` למייל המדויק של חשבון Vercel, הרץ `git commit --amend --reset-author --no-edit`, והעלה שוב. כתוב את הכתובת בקובץ ההתקדמות.
+הכתובת הקבועה היא זו שבשורה שמתחילה ב-`Aliased`, בדרך כלל `<שם הפרויקט>.vercel.app`. אם אין שורה כזאת, היא מופיעה ב-Vercel, בפרויקט, תחת Settings ואז Domains. אם הפריסה נדחתה בגלל הכותב של הקומיט, תקן את `git config user.email` למייל המדויק של חשבון Vercel, הרץ `git commit --amend --reset-author --no-edit`, והעלה שוב. כתוב את הכתובת בקובץ ההתקדמות.
 
 ```bash
 curl -s "https://<הכתובת הקבועה>/api/health"
@@ -580,7 +586,7 @@ rm -f "$HOME/.makers-wa-webhook-token"
 
 **10.9 רישום.** שורה ב-`tools.md`, דרך `/connect-a-tool` ובשלב 6 שלו בלבד (Record it), מוסיפים לטבלה הקיימת ולא משנים שום דבר אחר: Vercel, read + write (המחשב מחובר ויכול להעלות גרסה חדשה של השרת), והטוקן של ההתחברות יושב בתיקיית ההגדרות של Vercel במחשב, מחוץ לוולט. מבטלים ב-Vercel, Account Settings, Tokens. הקודים של Claude ושל Flow יושבים רק ב-Vercel, לא במערכת.
 
-ובקובץ המתוארך של שלב 9: כתובת השרת, איפה הקוד ואיפה המוח המלא (`MAKERS-code/whatsapp-agent-server/brain`), ושלוש דרכי כיבוי מהמהירה לאיטית. הכי מהר, בלי מחשב: ב-Flow, ב-Settings, מוחקים את Webhook URL ושומרים, ומדליקים שוב את AI auto-reply, והבוט המובנה חוזר עם ההוראות הקודמות. עצירה בשרת עצמו: `BOT_ENABLED` ל-`false` והעלאה מחדש. מחיקה: ב-Vercel, בפרויקט `whatsapp-agent`, Settings, Delete Project. **ואף פעם לא מדליקים את AI auto-reply כשה-Webhook URL עדיין מוגדר**, כי אז כל ליד מקבל שתי תשובות.
+ובקובץ המתוארך של שלב 9: כתובת השרת, איפה הקוד ואיפה המוח המלא (`MAKERS-code/whatsapp-agent-server/brain`), ושלוש דרכי כיבוי מהמהירה לאיטית. הכי מהר, בלי מחשב: ב-Flow, ב-Settings, מוחקים את Webhook URL ושומרים, ומדליקים שוב את AI auto-reply, והבוט המובנה חוזר עם ההוראות הקודמות. עצירה בשרת עצמו: `BOT_ENABLED` ל-`false` והעלאה מחדש. מחיקה: ב-Vercel, בפרויקט <שם הפרויקט>, עם שש האותיות והספרות שבסוף, Settings, Delete Project. **ואף פעם לא מדליקים את AI auto-reply כשה-Webhook URL עדיין מוגדר**, כי אז כל ליד מקבל שתי תשובות.
 
 עלות, כדי שתוכל לענות לו אם ישאל: אצל אלפרד, עם מוח של כ-79,000 תווים, תשובה עלתה בחציון כסנט, ובממוצע כ-4 סנט, ב-136 תשובות בין 20.11 ל-10.12.2026. התשובה הראשונה אחרי שעה של שקט יקרה יותר, כ-10 עד 20 סנט, כי הסוכן טוען את המוח מחדש.
 

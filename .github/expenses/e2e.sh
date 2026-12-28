@@ -184,7 +184,7 @@ cat > "$SH6/npx" <<EOF
 [ "\${1:-}" = vercel ] || exec "$REAL_NPX" "\$@"
 shift
 case "\$1 \${2:-}" in
-  "link "*) echo "Linked to hotzaot (Vercel stand-in)" ;;
+  "link "*) mkdir -p .vercel; printf '{"projectName":"%s"}' "\$4" > .vercel/project.json; echo "Linked to \$4 (Vercel stand-in)" ;;
   "env add") v="\$(cat)"; printf '%s=%q\n' "\$3" "\$v" >> "$VENV"; echo "Added Environment Variable \$3 to Project hotzaot [\$4]" ;;
   "env ls") echo " name   value   environments"; cut -d= -f1 "$VENV" | sed 's/\$/   Encrypted   Production/' ;;
   "deploy --prod") ( set -a; . "$VENV"; set +a; "$REAL_NPX" next build ) > "$BASE/build.log" 2>&1 \\
@@ -193,6 +193,7 @@ case "\$1 \${2:-}" in
 esac
 EOF
 chmod +x "$SH6/npx"
+F="$(block 6 'vercel link')"; run "$F" "$SH6"; grep -Eq '^שם הפרויקט: hotzaot-[0-9a-f]{6}$' "$F.out" || fail "step 6: the project did not get a name of its own"
 F="$(block 6 'env add')"; fill "$F" '<מזהה הפרויקט>' "$REF" '<ה-UID>' "$OWNER_UID" '<המייל מהשאלה השלישית>' "$OWNER_EMAIL"; run "$F" "$SH6"
 # Step 6.10: the owner types the fifth variable into Vercel's Environment Variables screen himself. Its value is the
 # project's Publishable key from Supabase's API keys screen; here, the local stack's Publishable key.

@@ -121,7 +121,10 @@ Copy `.env.local.example` to `.env.local` and fill the five values
    `! npx vercel login` and finish it in the browser.
 3. Git author: done in step 0. If a deploy is refused with a git author error,
    redo the amend from step 0 with the exact email of the Vercel account.
-4. `npx vercel link --yes --project hotzaot` in this folder.
+4. In this folder: `npx vercel link --yes --project hotzaot-<six random letters
+   and digits>`. Always a new name: `link` connects to an existing project of that
+   name without asking, and the next deploy replaces its live site. Already linked
+   (`.vercel/project.json` exists)? Keep that link.
 5. Set the five variables for Production. The dashboard is the safest way on
    every system: Project, Settings, Environment Variables, one per name, Production.
    From a Mac/Linux shell you may instead pipe the value with no trailing
@@ -131,7 +134,7 @@ Copy `.env.local.example` to `.env.local` and fill the five values
 6. `npx vercel deploy --prod`. It prints two addresses: a one-off deployment
    address (long, behind Vercel's own login) and the production domain. From now
    on use only the production domain, the one listed in the Vercel dashboard
-   under Project, Settings, Domains (usually hotzaot.vercel.app or a variant).
+   under Project, Settings, Domains (usually <project name>.vercel.app).
 7. In Supabase, URL Configuration
    (https://supabase.com/dashboard/project/_/auth/url-configuration): Site URL = that address; add
    `<address>/auth/callback` and `<address>/auth/confirm` to Redirect URLs.

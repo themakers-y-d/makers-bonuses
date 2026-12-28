@@ -12,6 +12,7 @@ on:
       - 'skills/whatsapp-agent-solo/**'
       - '.github/whatsapp-agent/**'
       - '.github/workflows/whatsapp-agent.yml'
+      - '.github/vercel-own-project-test.sh'
 
 permissions:
   contents: read
@@ -31,6 +32,8 @@ jobs:
         with:
           node-version: 22
       - run: bash .github/whatsapp-agent/ci.sh . "$(cygpath -u "$RUNNER_TEMP")/ci run"
+      - name: A project the owner already has on Vercel is not touched
+        run: bash .github/vercel-own-project-test.sh . "$(cygpath -u "$RUNNER_TEMP")/own project"
 
   macos:
     runs-on: macos-latest
@@ -41,3 +44,5 @@ jobs:
         with:
           node-version: 22
       - run: bash .github/whatsapp-agent/ci.sh . "$RUNNER_TEMP/ci run"
+      - name: A project the owner already has on Vercel is not touched
+        run: bash .github/vercel-own-project-test.sh . "$RUNNER_TEMP/own project"
