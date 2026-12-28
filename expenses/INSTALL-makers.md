@@ -252,7 +252,7 @@ src/app/(app)/actions.ts
 
 ```bash
 VAULT="$(cat "$HOME/.makers-expenses-install")"; APP="$(dirname "$VAULT")/MAKERS-code/expenses"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP"
+cd "${APP:?}" || exit 1
 P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json", "utf8")).projectName || "" } catch { "" }'; }
 [ -n "$(P)" ] || npx vercel link --yes --project "hotzaot-$(node -p 'require("crypto").randomBytes(3).toString("hex")')"
 [ -n "$(P)" ] && echo "שם הפרויקט: $(P)" || echo "עוד לא מחובר"
@@ -264,7 +264,7 @@ P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json
 
 ```bash
 VAULT="$(cat "$HOME/.makers-expenses-install")"; APP="$(dirname "$VAULT")/MAKERS-code/expenses"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP"
+cd "${APP:?}" || exit 1
 printf %s "https://<מזהה הפרויקט>.supabase.co" | npx vercel env add NEXT_PUBLIC_SUPABASE_URL production
 printf %s "<ה-UID>" | npx vercel env add ALLOWED_USER_ID production
 printf %s "<המייל מהשאלה השלישית>" | npx vercel env add ALLOWED_EMAIL production
@@ -283,14 +283,16 @@ printf %s "$(date +%Y-%m-01)" | npx vercel env add NEXT_PUBLIC_BOOKS_START produ
 
 ```bash
 VAULT="$(cat "$HOME/.makers-expenses-install")"; APP="$(dirname "$VAULT")/MAKERS-code/expenses"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && npx vercel env ls production 2>&1 | grep -o -E 'NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|ALLOWED_USER_ID|ALLOWED_EMAIL|NEXT_PUBLIC_BOOKS_START' | sort -u
+cd "${APP:?}" || exit 1
+npx vercel env ls production 2>&1 | grep -o -E 'NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|ALLOWED_USER_ID|ALLOWED_EMAIL|NEXT_PUBLIC_BOOKS_START' | sort -u
 ```
 
 חמש שורות, ורק אז מעלים:
 
 ```bash
 VAULT="$(cat "$HOME/.makers-expenses-install")"; APP="$(dirname "$VAULT")/MAKERS-code/expenses"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$APP" && npx vercel deploy --prod --yes 2>&1 | tail -8
+cd "${APP:?}" || exit 1
+npx vercel deploy --prod --yes 2>&1 | tail -8
 ```
 
 הפלט מדפיס שתי כתובות. אחת ארוכה, של הפריסה הספציפית, והיא נעולה מאחורי ההתחברות של Vercel. השנייה היא הכתובת הקבועה, בשורה שמתחילה ב-`Aliased`, בדרך כלל `<שם הפרויקט>.vercel.app`. **מכאן משתמשים רק בכתובת הקבועה.** אם אין שורת `Aliased`, הכתובת מופיעה ב-Vercel, בפרויקט, תחת Settings ואז Domains. אם הפריסה נדחתה בגלל הכותב של הקומיט, תקן את `git config user.email` בתיקיית הקוד למייל המדויק של חשבון Vercel, הרץ `git commit --amend --reset-author --no-edit`, והעלה שוב.

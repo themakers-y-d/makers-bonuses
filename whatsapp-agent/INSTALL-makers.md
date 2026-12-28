@@ -449,7 +449,8 @@ echo "תווים: $n"; [ "${n:-999999}" -le 100000 ] && echo "מתחת לתקר�
 
 ```bash
 VAULT="$(cat "$HOME/.makers-whatsapp-install")"; SRV="$(dirname "$VAULT")/MAKERS-code/whatsapp-agent-server"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$SRV" && git init -q && git config user.name "<השם שלו>" && git config user.email "<המייל של Vercel>" && git add . && git commit -qm "whatsapp agent server from MAKERS" && git log --oneline -1
+cd "${SRV:?}" || exit 1
+git init -q && git config user.name "<השם שלו>" && git config user.email "<המייל של Vercel>" && git add . && git commit -qm "whatsapp agent server from MAKERS" && git log --oneline -1
 P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json", "utf8")).projectName || "" } catch { "" }'; }
 [ -n "$(P)" ] || npx vercel link --yes --project "whatsapp-agent-$(node -p 'require("crypto").randomBytes(3).toString("hex")')"
 [ -n "$(P)" ] && echo "שם הפרויקט: $(P)" || echo "עוד לא מחובר"
@@ -463,7 +464,7 @@ P() { node -p 'try { JSON.parse(require("fs").readFileSync(".vercel/project.json
 
 ```bash
 VAULT="$(cat "$HOME/.makers-whatsapp-install")"; SRV="$(dirname "$VAULT")/MAKERS-code/whatsapp-agent-server"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$SRV"
+cd "${SRV:?}" || exit 1
 printf %s "<המספר הפרטי שלו>" | npx vercel env add OWNER_CHAT_ID production
 printf %s "<המספר של טלפון הבדיקה>" | npx vercel env add ALLOWED_CHAT_IDS production
 printf %s "true" | npx vercel env add BOT_ENABLED production
@@ -499,7 +500,8 @@ npx vercel env add FLOW_WEBHOOK_TOKEN production < "$HOME/.makers-wa-webhook-tok
 
 ```bash
 VAULT="$(cat "$HOME/.makers-whatsapp-install")"; SRV="$(dirname "$VAULT")/MAKERS-code/whatsapp-agent-server"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$SRV" && printf %s "<המספר מ-idInstance>" | npx vercel env add FLOW_INSTANCE_ID production
+cd "${SRV:?}" || exit 1
+printf %s "<המספר מ-idInstance>" | npx vercel env add FLOW_INSTANCE_ID production
 npx vercel env ls production 2>&1 | grep -o -E 'ANTHROPIC_API_KEY|FLOW_API_TOKEN|FLOW_INSTANCE_ID|FLOW_WEBHOOK_TOKEN|OWNER_CHAT_ID|ALLOWED_CHAT_IDS|BOT_ENABLED' | sort -u | wc -l
 ```
 
@@ -509,7 +511,8 @@ npx vercel env ls production 2>&1 | grep -o -E 'ANTHROPIC_API_KEY|FLOW_API_TOKEN
 
 ```bash
 VAULT="$(cat "$HOME/.makers-whatsapp-install")"; SRV="$(dirname "$VAULT")/MAKERS-code/whatsapp-agent-server"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$SRV" && git add -A && git commit -qm "brain" ; npx vercel deploy --prod --yes 2>&1 | tail -6
+cd "${SRV:?}" || exit 1
+git add -A && git commit -qm "brain" ; npx vercel deploy --prod --yes 2>&1 | tail -6
 ```
 
 הכתובת הקבועה היא זו שבשורה שמתחילה ב-`Aliased`, בדרך כלל `<שם הפרויקט>.vercel.app`. אם אין שורה כזאת, היא מופיעה ב-Vercel, בפרויקט, תחת Settings ואז Domains. אם הפריסה נדחתה בגלל הכותב של הקומיט, תקן את `git config user.email` למייל המדויק של חשבון Vercel, הרץ `git commit --amend --reset-author --no-edit`, והעלה שוב. כתוב את הכתובת בקובץ ההתקדמות.
@@ -578,7 +581,8 @@ case "$(uname -s)" in Darwin) pbcopy < "$HOME/.makers-wa-webhook-token" ;; *) po
 
 ```bash
 VAULT="$(cat "$HOME/.makers-whatsapp-install")"; SRV="$(dirname "$VAULT")/MAKERS-code/whatsapp-agent-server"; for d in "$HOME/.makers-node/bin" "$HOME/.makers-node"; do [ -x "$d/node" ] || [ -x "$d/node.exe" ] && PATH="$d:$PATH"; done
-cd "$SRV" && npx vercel env rm ALLOWED_CHAT_IDS production --yes && printf %s "*,<המספר של טלפון הבדיקה>" | npx vercel env add ALLOWED_CHAT_IDS production && npx vercel deploy --prod --yes 2>&1 | tail -2
+cd "${SRV:?}" || exit 1
+npx vercel env rm ALLOWED_CHAT_IDS production --yes && printf %s "*,<המספר של טלפון הבדיקה>" | npx vercel env add ALLOWED_CHAT_IDS production && npx vercel deploy --prod --yes 2>&1 | tail -2
 rm -f "$HOME/.makers-wa-webhook-token"
 ```
 
