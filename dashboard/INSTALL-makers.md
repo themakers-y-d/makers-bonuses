@@ -445,6 +445,7 @@ node -p "require(process.cwd() + '/.vercel/project.json').projectName"
 חייב להיות מודפס השם המלא שבחרת, עם שש האותיות והספרות בסוף, או השם מההתקנה הקודמת. שגיאה או שם אחר: אין חיבור, ולא מריצים את השורה הבאה. בלי חיבור היא בוחרת את השם `app`, ומחליפה פרויקט אחר שלו אם יש לו אחד כזה. השם נכון:
 
 ```bash
+cd ~/makers-dashboard/app
 npx vercel deploy --prod --yes
 ```
 

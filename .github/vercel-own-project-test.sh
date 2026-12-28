@@ -53,4 +53,11 @@ grep -q 'ronit-dashboard-4f9c1e' "$REPO/dashboard/INSTALL-makers.md" && ! grep -
 ok "dashboard/INSTALL-makers.md: random ending on the name, no deploy without a link"
 awk '/^```bash/ { inb = 1; buf = ""; next } inb && /^```/ { if (buf ~ /vercel link/ && buf ~ /vercel deploy/) bad = 1; inb = 0; next } inb { buf = buf $0 "\n" } END { exit bad }' "$REPO/dashboard/INSTALL-makers.md" && grep -q "projectName\"$" "$REPO/dashboard/INSTALL-makers.md" || fail "dashboard: link and deploy in one block, or no check of the name between them"
 ok "dashboard/INSTALL-makers.md: the name is checked between link and deploy"
+# every block runs in a shell of its own, and Claude Code may start it in another folder: the deploy has to go to the app
+W="$BASE/dash"; export HOME="$W/בית עם רווח" ACCOUNT="$W"; mkdir -p "$HOME/makers-dashboard/app/.vercel" "$HOME/MAKERS" "$W/bin"
+echo '{"projectName":"ronit-dashboard-4f9c1e"}' > "$HOME/makers-dashboard/app/.vercel/project.json"
+printf '#!/usr/bin/env bash\n[ "$1 $2" = "vercel deploy" ] && pwd > "$ACCOUNT/deployed-from"\n' > "$W/bin/npx"; chmod +x "$W/bin/npx"
+awk '/^```bash/ { inb = 1; buf = ""; next } inb && /^```/ { if (buf ~ /vercel deploy/) printf "%s", buf; inb = 0; next } inb { buf = buf $0 "\n" }' "$REPO/dashboard/INSTALL-makers.md" > "$W/deploy.sh"
+( cd "$HOME/MAKERS" && PATH="$W/bin:$PATH" bash "$W/deploy.sh" ); grep -q 'makers-dashboard/app$' "$W/deployed-from" || fail "dashboard: the deploy block ran in $(cat "$W/deployed-from")"
+export HOME="$R"; ok "dashboard/INSTALL-makers.md: the deploy block goes to the app folder from any folder"
 echo "OWN PROJECT OK: $N checks, $(uname -s)"
