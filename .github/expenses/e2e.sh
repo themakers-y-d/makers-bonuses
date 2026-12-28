@@ -74,7 +74,7 @@ awk -v out="$B" '
   inb { print > f }
 ' "$REPO/expenses/INSTALL.md"
 ls "$B" | tee -a "$LOG"
-for s in 5:2 6:3 7:1; do
+for s in 5:2 6:4 7:1; do
   [ "$(ls "$B" | grep -c "step${s%%:*}\.sh$")" = "${s##*:}" ] || fail "INSTALL.md step ${s%%:*} no longer has ${s##*:} bash blocks; this script reads them by content, update it"
 done
 block() { grep -l -- "$2" "$B"/*-step"$1".sh | head -1; }    # the block of step $1 that contains $2
