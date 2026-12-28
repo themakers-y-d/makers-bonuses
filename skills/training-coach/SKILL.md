@@ -215,8 +215,10 @@ For someone starting, lower the sets of a library workout too. The command does 
 5. Put it in the app:
 
 ```bash
-(cd "$APP" && git add plan/plan.json && git commit -qm "program: <what changed, no health details>" && npx vercel deploy --prod --yes 2>&1 | tail -3)
+(cd "$APP" && git add plan/plan.json && git commit -qm "program: <what changed, no health details>" && if [ -f .vercel/project.json ]; then npx vercel deploy --prod --yes 2>&1 | tail -3; else echo "not online yet"; fi)
 ```
+
+`not online yet` means the phone part of the installation was never done. Never deploy then: without a link Vercel picks a project by the folder's name, and that can be another site of theirs. The change is saved. Tell them so, and that it reaches the phone once the installation is finished.
 
 6. Add the dated line to `log.md`, and tell them what changed and where to look:
 
