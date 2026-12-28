@@ -4,7 +4,7 @@
 
 **מה זה, בשורה אחת.** כל פגישה שהבעלים מקליט נכנסת לצוות לבד, פעמיים ביום, בלי שהוא מעתיק כלום. הצוות קורא אותה, מחליט מה באמת נסגר בה, וכל מייקר לומד את מה ששייך לו.
 
-**איך לקרוא את הקובץ הזה.** ארבעה עשר שלבים ממוספרים, 0 עד 13, לפי הסדר. **יש בדיוק דילוג אחד מותר והוא נאמר מפורשות בשלב 3**, ועוד הפיצול בין מק לווינדוס, שנאמר מפורשות בשלבים 0, 1, 2, 4, 7, 10 ו-12, בפסקאות שמסומנות **במק** ו**בווינדוס**, ובשורות בודדות שמסומנות כך גם בשלבים אחרים. כל מה שחשוב יושב בתוך שלב ממוספר ולא בפסקת פתיח, בכוונה, וגם ההוראה הזאת: הבעלים לא קורא את הקובץ הזה, אתה כן.
+**איך לקרוא את הקובץ הזה.** ארבעה עשר שלבים ממוספרים, 0 עד 13, לפי הסדר. **יש בדיוק דילוג אחד מותר והוא נאמר מפורשות בשלב 3**, חוץ ממי שהתיקייה שלו עברה מקום אחרי ההתקנה, שנאמר בשלב 0, ועוד הפיצול בין מק לווינדוס, שנאמר מפורשות בשלבים 0, 1, 2, 4, 7, 10 ו-12, בפסקאות שמסומנות **במק** ו**בווינדוס**, ובשורות בודדות שמסומנות כך גם בשלבים אחרים. כל מה שחשוב יושב בתוך שלב ממוספר ולא בפסקת פתיח, בכוונה, וגם ההוראה הזאת: הבעלים לא קורא את הקובץ הזה, אתה כן.
 
 **וכל מה שהבעלים קורא, בעברית**, גם משפט לפני פקודה וגם תוצאה של בדיקה, ופלט באנגלית אתה אומר לו במשפט עברי. פנה אליו בלשון זכר, אלא אם הוא כותב על עצמו בלשון נקבה.
 
@@ -31,6 +31,49 @@ ls CLAUDE.md 2-makers/morty/morty.md 4-learned/state.md .claude/rules/records.md
 ```
 
 הדפס לבעלים את שם התיקייה ואת מה שמצאת. אם אחד מהם חסר, אמור במשפט אחד שזו אינה תיקיית MAKERS שלו, בקש ממנו לפתוח את קלוד קוד בתיקייה שהוא פותח בכל יום, **ועצור בלי לגעת בכלום.**
+
+**במק, ולפני שקובעים את הנתיב: איפה התיקייה יושבת.** מק חוסם ריצות ברקע מלקרוא את המסמכים, שולחן העבודה, ההורדות, iCloud וכונן חיצוני. מתוך השיחה הזאת הכל עובד שם, ולכן בלי הבדיקה הזאת החסימה מתגלה רק בשלב 10, אחרי שהכל כבר מותקן, בשורה `Operation not permitted`. בווינדוס הבלוק לא עושה כלום, ודלג ישר לקביעת הנתיב.
+
+```bash
+case "$(uname -s)" in Darwin)
+  P="$(/bin/pwd -P)"; H="$(cd "$HOME" && /bin/pwd -P)"; Q="$(printf '%s' "$P" | sed 's/&/\&amp;/g')"
+  case "$P/" in
+    "$H/Documents/"*|"$H/Desktop/"*|"$H/Downloads/"*|"$H/Library/Mobile Documents/"*|"$H/Library/CloudStorage/"*|/Volumes/*)
+      echo "PROTECTED: $P"
+      [ -e "$H/$(basename "$P")" ] && echo "NAME-TAKEN: $H/$(basename "$P")"
+      find "$H/Library/LaunchAgents" "$H/.config" -maxdepth 2 -type f \( -name '*.plist' -o -path '*/makers*' \) -exec grep -lF -e "$P" -e "$Q" {} + 2>/dev/null | sed 's/^/USED-BY: /' ;;
+    *) echo "FOLDER-OK: $P"
+      V="$(env -u VAULT /bin/bash -c '. ./.claude/scripts/config.sh; echo "$VAULT"' 2>/dev/null)"
+      case "$V" in ""|*CHANGE-ME*) ;; *) [ "$V" -ef "$P" ] || echo "MOVED-FROM: $V" ;; esac ;;
+  esac ;;
+esac
+```
+
+**`FOLDER-OK` לבדו:** המיקום תקין. המשך ישר לקביעת הנתיב, ואל תזכיר לו את זה.
+
+**`FOLDER-OK` ואחריו `MOVED-FROM`:** הצינור כבר הותקן כאן, והתיקייה עברה מאז. אל תתקין מחדש ואל תקבע נתיב כאן. עבור ישר לשלב 10, לבלוק שמתחת ל"אחרי שהתיקייה עברה".
+
+**`PROTECTED`:** אל תזיז ואל תעתיק את התיקייה בעצמך, כי אתה עומד בתוכה. הבעלים גורר אותה, וזו דקה. אמור לו מילה במילה, ובמקום [המקום] אמור מסמכים, שולחן העבודה, הורדות, iCloud או כונן חיצוני, לפי הנתיב שהודפס:
+
+> לפני שממשיכים, דבר אחד. תיקיית [שם התיקייה] יושבת ב[המקום], ושם המק לא נותן לשום דבר לרוץ לבד ברקע. כדי שהפגישות ייכנסו לבד, צריך להעביר אותה לתיקיית הבית שלך. כל מה שהצוות יודע נמצא בתוכה ועובר איתה. השיחות הישנות שלך איתי לא יופיעו ברשימה בתיקייה החדשה. אם היא מגובה היום דרך iCloud, אחרי ההעברה היא תצטרך גיבוי אחר.
+>
+> תשמור לך את שלושת הצעדים האלה בפתק, כי אתה עומד לסגור אותי:
+>
+> 1) תסגור את קלוד קוד לגמרי.
+>
+> 2) תפתח ב-Finder את [המקום], ותפתח חלון Finder שני עם Command ו-N. בחלון השני תלחץ Command, Shift ו-H יחד, וזו תיקיית הבית. תגרור לשם את [שם התיקייה].
+>
+> 3) תפתח את קלוד קוד בתיקייה מהמקום החדש, תיכנס ל-github.com/themakers-y-d/makers-bonuses/blob/main/transcripts/INSTALL-makers.md, תלחץ על כפתור ההעתקה ותדביק לי את הקובץ שוב.
+
+ועצור. בפתיחה הבאה הבדיקה תדפיס `FOLDER-OK`.
+
+**ואם הנתיב מתחיל ב-`/Volumes/`**, זה כונן חיצוני, וגרירה רגילה ממנו משאירה שם עותק. בצעד 2 הוסף: "תחזיק את Command לחוץ בזמן הגרירה, ותוודא שהתיקייה נעלמה מהכונן."
+
+**ואם הודפס גם `NAME-TAKEN`**, כבר יש בתיקיית הבית תיקייה בשם הזה, והגרירה תציע להחליף אותה. ⛔ לפני צעד 2 אמור לו לשנות לתיקייה שלו את השם, למשל להוסיף לו 2, ושאם המק שואל אם להחליף, הוא לוחץ ביטול.
+
+**ואם הודפסה שורת `USED-BY`** על קובץ שאינו `-uploader.plist` או `-absorber.plist` של הצינור הזה, כלי אחר במחשב עובד עם הנתיב הזה וההעברה תשבור אותו. אל תבקש ממנו להעביר. אמור לו מילה במילה: "יש אצלך עוד כלי שמחובר לתיקייה הזאת, ואם נעביר אותה הוא יפסיק לעבוד. תשלח לדניאל הודעה פרטית בוואטסאפ עם השורות האלה, ונמשיך אחרי שהוא עונה." הדפס את השורות, ועצור.
+
+**ואם הוא לא רוצה להעביר**, זו החלטה שלו, וההתקנה נעצרת כאן: כל המתנה הזאת היא שהפגישות נכנסות לבד, ומשם היא לא תרוץ. אמור לו את זה בשורה אחת, ושאפשר לחזור לזה מתי שירצה. ⛔ **אל תציע לתת ל-`/bin/bash` גישה מלאה לדיסק:** זה פותח את כל הקבצים שלו לכל סקריפט שירוץ כך ברקע.
 
 **⛔ ואם הכל שם, קבע את נתיב המערכת ושמור אותו גם מחוץ לסשן:**
 
@@ -462,7 +505,42 @@ VAULT="$(cat "$HOME/.makers-transcript-install")"
 which claude node git python3
 ```
 
-**במק:** ⛔ **ואם המערכת שלו יושבת בתוך iCloud** (נתיב שמכיל `Library/Mobile Documents`), אמור לו את זה במשפט אחד: ריצה מתוזמנת צריכה הרשאת גישה מלאה לדיסק כדי לכתוב לשם, וקובץ שהענן פינה מהמחשב נראה לסקריפט כמו קובץ חסר. זה לא חוסם, אבל זה מסביר תקלה שאחרת נראית אקראית.
+**במק:** ⛔ **ואם הלוג אומר `Operation not permitted`**, זו חסימת הפרטיות של המק על המקום שבו התיקייה יושבת, ולא `PATH`. זה קורה למי שהתחיל להתקין לפני 28.12.2026, כששלב 0 עוד לא בדק את זה. אם אין שורה כזאת בלוג ולא נשלחת לכאן משלב 0, דלג לטעינה. מה שכבר הותקן נשאר, ורק התיקייה עוברת:
+
+1) הרץ את בלוק הבדיקה של שלב 0 מתוך המערכת, ופעל לפי מה שהודפס. לפני שאתה נותן לו את שלושת הצעדים, כבה את שתי הריצות, `launchctl bootout gui/$(id -u)/<LABEL_PREFIX>-uploader` ואותו דבר ל-`-absorber` (שגיאה שהן לא טעונות היא בסדר), וכתוב אל `3-work/now/transcript-absorption/_process/move-notes.md` את מה שהסגירה תמחק: מזהה קומיט ההתקנה, מזהה הריצה משלב 9, המזהה שמחקת מקובץ המעקב אם מחקת, ואם יש stash שלא הוחזר.
+
+2) **אחרי שהתיקייה עברה**, הבלוק הזה כותב את הנתיב החדש בכל מקום שהישן היה כתוב בו, מרוקן את לוג השגיאות הישן, ומוכיח:
+
+```bash
+case "$(uname -s)" in Darwin)
+  OLD="$(env -u VAULT /bin/bash -c '. ./.claude/scripts/config.sh; echo "$VAULT"')" python3 - <<'PY'
+import glob, os, plistlib, re
+old, new = os.environ["OLD"].rstrip("/"), os.path.realpath(".")
+if not old or "CHANGE-ME" in old: raise SystemExit("NO-OLD-PATH")
+p = ".claude/scripts/config.sh"; s = open(p, encoding="utf-8").read()
+q = re.sub(r'([\\"$`])', r"\\\1", new)
+s, n = re.subn(r"(?m)^(export )?VAULT=.*$", lambda m: 'VAULT="' + q + '"', s)
+open(p, "w", encoding="utf-8").write(s); print("config:", n)
+def fix(v):
+    if isinstance(v, str): return new + v[len(old):] if v == old or v.startswith(old + "/") else v
+    if isinstance(v, list): return [fix(x) for x in v]
+    if isinstance(v, dict): return {k: fix(x) for k, x in v.items()}
+    return v
+for f in glob.glob(os.path.expanduser("~/Library/LaunchAgents/*er.plist")):
+    if not f.endswith(("-uploader.plist", "-absorber.plist")): continue
+    d = plistlib.load(open(f, "rb")); e = fix(d)
+    if e != d: plistlib.dump(e, open(f, "wb")); print("plist:", os.path.basename(f))
+PY
+  /bin/pwd -P > "$HOME/.makers-transcript-install"
+  for f in "$HOME/Library/Logs/transcript-uploader.stderr.log" "$HOME/Library/Logs/transcript-absorber.stderr.log"; do [ -f "$f" ] && : > "$f"; done
+  A="$(cat "$HOME/.makers-transcript-install")"; B="$(env -u VAULT /bin/bash -c '. ./.claude/scripts/config.sh; echo "$VAULT"')"
+  echo "$A"; echo "$B"; [ -n "$A" ] && [ "$A" = "$B" ] && echo PATHS-OK || echo PATHS-DIFFER ;;
+esac
+```
+
+3) `PATHS-DIFFER` או `NO-OLD-PATH`: פתח את `.claude/scripts/config.sh`, כתוב בו ביד `VAULT="<הנתיב המלא החדש>"`, והרץ שוב. אם זה עדיין לא `PATHS-OK`, עצור, ושיכתוב לדניאל הודעה פרטית בוואטסאפ עם הפלט.
+
+4) עם `PATHS-OK`, בדוק קודם את `.claude/scripts/absorber-state.txt`: אם הוא חסר או בלי אף מזהה, ההתקנה נעצרה לפני שלב 9, אז חזור לשלב 8 והמשך משם לפי הסדר. אחרת, קרא את `move-notes.md` אם הוא קיים. שתי שורות `plist:` אומרות שהתבניות כבר מולאו ומצביעות למקום החדש: אל תמלא אותן שוב. פחות משתיים, מלא את החסרה כמו שכתוב למעלה, ואם `~/transcript-pipeline` כבר נמחק, הבא אותו קודם כמו בשלב 2. ואז טען את שתיהן והמשך עד סוף השלב. ⛔ אם ב-`move-notes.md` כבר רשום מזהה שנמחק מקובץ המעקב, אל תמחק עוד שורה: זו הפגישה שהדוח צריך להזכיר. **ומי שההתקנה שלו כבר הסתיימה פעם**, מסיים כאן, אחרי שני בלוקי ההמתנה, ובנקיון של סוף שלב 12.
 
 **במק**, הטעינה עצמה:
 
@@ -520,7 +598,7 @@ esac
 for i in $(seq 1 36); do
   AFTER="$(cat "$HB" 2>/dev/null)"; [ "$AFTER" != "$BEFORE" ] && break; /bin/sleep 15
 done
-if [ "$AFTER" = "$BEFORE" ]; then echo "לא השתנה אחרי תשע דקות. קודם בדוק אם הג'וב עדיין רץ (במק launchctl print, בווינדוס -Action status): רץ = חכה עוד, לא רץ = לא התחיל, ואז במק בדוק PATH ותווית, בווינדוס ראה את האבחון מתחת לבלוק"
+if [ "$AFTER" = "$BEFORE" ]; then echo "לא השתנה אחרי תשע דקות. קודם בדוק אם הג'וב עדיין רץ (במק launchctl print, בווינדוס -Action status): רץ = חכה עוד, לא רץ = לא התחיל, ואז במק קרא את סוף transcript-absorber.stderr.log: Operation not permitted = התיקייה חסומה והתיקון למעלה בשלב הזה, אחרת בדוק PATH ותווית, בווינדוס ראה את האבחון מתחת לבלוק"
 elif printf '%s' "$AFTER" | grep -q "LAST RUN FAILED"; then echo "רץ ונכשל. קרא את השורה ואת הלוג"
 else echo "רץ והצליח דרך המתזמן"; fi
 ```
@@ -568,7 +646,7 @@ for i in $(seq 1 36); do
   [ "$AFTER" != "$BEFORE" ] && break
   /bin/sleep 15
 done
-if [ "$AFTER" = "$BEFORE" ]; then echo "לא השתנה אחרי תשע דקות. קודם בדוק אם הג'וב עדיין רץ (במק launchctl print, בווינדוס -Action status): רץ = חכה עוד, לא רץ = לא התחיל, ואז במק בדוק PATH ותווית, בווינדוס ראה את האבחון מתחת לבלוק"
+if [ "$AFTER" = "$BEFORE" ]; then echo "לא השתנה אחרי תשע דקות. קודם בדוק אם הג'וב עדיין רץ (במק launchctl print, בווינדוס -Action status): רץ = חכה עוד, לא רץ = לא התחיל, ואז במק קרא את סוף transcript-uploader.stderr.log: Operation not permitted = התיקייה חסומה והתיקון למעלה בשלב הזה, אחרת בדוק PATH ותווית, בווינדוס ראה את האבחון מתחת לבלוק"
 elif printf '%s' "$AFTER" | grep -q "LAST RUN FAILED"; then echo "רץ ונכשל. קרא את השורה ואת הלוג"
 else echo "רץ והצליח דרך המתזמן"; fi
 ```
@@ -683,7 +761,7 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) powershell.exe -NoProfile -Execution
 
 ```bash
 VAULT="$(cat "$HOME/.makers-transcript-install")"
-rm -f "$VAULT/3-work/now/transcript-absorption/_process/INSTALL-makers.md"
+rm -f "$VAULT/3-work/now/transcript-absorption/_process/INSTALL-makers.md" "$VAULT/3-work/now/transcript-absorption/_process/move-notes.md"
 rm -rf ~/transcript-pipeline "$HOME/.makers-transcript-install" "$HOME/.makers-transcript-python"
 ```
 
